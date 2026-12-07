@@ -34,11 +34,11 @@ export default async function OwnerSetup({ searchParams }) {
             <label>البريد الإلكتروني
               <input name="email" type="email" required dir="ltr" autoComplete="username" />
             </label>
-            <label>كلمة المرور (10 أحرف على الأقل، حروف وأرقام)
-              <input name="password" type="password" required minLength={10} dir="ltr" autoComplete="new-password" />
+            <label>كلمة المرور (8 أحرف على الأقل، حروف وأرقام)
+              <input name="password" type="password" required minLength={8} dir="ltr" autoComplete="new-password" />
             </label>
             <label>تأكيد كلمة المرور
-              <input name="password2" type="password" required minLength={10} dir="ltr" autoComplete="new-password" />
+              <input name="password2" type="password" required minLength={8} dir="ltr" autoComplete="new-password" />
             </label>
             <SubmitButton className="btn btn-block">حفظ</SubmitButton>
           </form>

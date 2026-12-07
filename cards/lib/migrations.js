@@ -96,4 +96,21 @@ alter table cs_products add column sort int not null default 0;
 create table cs_flags (key text primary key, at timestamptz not null default now());
 `,
   },
+  {
+    // Supabase publishes tables of the public schema through its Data API (anon / authenticated
+    // roles). Row level security with no policies closes that door: only this app's server
+    // connection (the table owner) can read or write. Harmless on other Postgres hosts.
+    id: "003_row_level_security",
+    sql: `
+alter table cs_owner enable row level security;
+alter table cs_agents enable row level security;
+alter table cs_products enable row level security;
+alter table cs_orders enable row level security;
+alter table cs_wallet_tx enable row level security;
+alter table cs_sessions enable row level security;
+alter table cs_login_failures enable row level security;
+alter table cs_flags enable row level security;
+alter table cs_migrations enable row level security;
+`,
+  },
 ];

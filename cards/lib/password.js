@@ -34,7 +34,7 @@ export function dummyHash() {
 }
 
 export function ownerPasswordProblem(pw) {
-  if (pw.length < 10) return "كلمة المرور يجب أن تكون 10 أحرف على الأقل";
+  if (pw.length < 8) return "كلمة المرور يجب أن تكون 8 أحرف على الأقل";
   if (pw.length > 200) return "كلمة المرور طويلة جداً";
   if (!/[A-Za-z؀-ۿ]/.test(pw) || !/[0-9]/.test(pw)) return "كلمة المرور يجب أن تحتوي على حروف وأرقام";
   return null;

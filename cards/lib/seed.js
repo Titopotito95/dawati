@@ -1,4 +1,5 @@
 import { CATALOG, CATALOG_UPDATES } from "./catalog.js";
+import { hashPassword, ownerPasswordProblem } from "./password.js";
 
 /**
  * Adds the ready-made cards (lib/catalog.js) that are not in the store yet, matched by name.
@@ -30,4 +31,27 @@ export async function seedOnce(q) {
   for (const u of CATALOG_UPDATES) {
     if ((await mark(q, u.key)) && !fresh) await addMissingCatalog(q, u.names);
   }
+}
+
+/**
+ * Creates the owner account from the OWNER_EMAIL and OWNER_PASSWORD settings (Vercel →
+ * Environment Variables) the first time the site starts with an empty database.
+ * Only when no owner exists yet, so a password changed later in «حسابي» is never overwritten.
+ */
+export async function ownerFromEnv(q) {
+  const email = String(process.env.OWNER_EMAIL || "").trim().toLowerCase();
+  const password = String(process.env.OWNER_PASSWORD || "");
+  if (!email || !password) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    console.error("OWNER_EMAIL is not a valid email address; owner account not created.");
+    return;
+  }
+  const problem = ownerPasswordProblem(password);
+  if (problem) {
+    console.error("OWNER_PASSWORD is too weak; owner account not created.");
+    return;
+  }
+  const exists = await q.query(`select 1 from cs_owner limit 1`);
+  if (exists.rows.length) return;
+  await q.query(`insert into cs_owner(email, password_hash) values ($1,$2) on conflict (email) do nothing`, [email, await hashPassword(password)]);
 }

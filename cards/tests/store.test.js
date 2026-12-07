@@ -132,3 +132,28 @@ test("quick price change", async () => {
   assert.equal((await store.getProduct(p.id)).price, 1234);
   await assert.rejects(store.setProductPrice(p.id, 0), store.UserError);
 });
+
+test("every table has row level security on (Supabase Data API sees nothing)", async () => {
+  const { getDb } = await import("../lib/db.js");
+  const db = await getDb();
+  const r = await db.query(`select relname from pg_class where relname like 'cs\\_%' and relkind = 'r' and not relrowsecurity`);
+  assert.deepEqual(r.rows, []);
+});
+
+test("owner account from OWNER_EMAIL / OWNER_PASSWORD, only when none exists", async () => {
+  const { getDb } = await import("../lib/db.js");
+  const { ownerFromEnv } = await import("../lib/seed.js");
+  const db = await getDb();
+  await db.query(`delete from cs_owner`);
+  process.env.OWNER_EMAIL = "Boss@Example.com";
+  process.env.OWNER_PASSWORD = "short1";
+  await db.tx((q) => ownerFromEnv(q));
+  assert.equal(await store.ownerExists(), false); // too weak: not created
+  process.env.OWNER_PASSWORD = "Abcd1234.";
+  await db.tx((q) => ownerFromEnv(q));
+  assert.ok(await store.checkOwnerLogin("boss@example.com", "Abcd1234."));
+  process.env.OWNER_PASSWORD = "Other9999x";
+  await db.tx((q) => ownerFromEnv(q));
+  assert.equal(await store.checkOwnerLogin("boss@example.com", "Other9999x"), null); // existing owner untouched
+  delete process.env.OWNER_EMAIL; delete process.env.OWNER_PASSWORD;
+});

@@ -20,10 +20,10 @@ export default async function OwnerAccount({ searchParams }) {
             <input name="email" type="email" required defaultValue={owner.email} dir="ltr" autoComplete="username" />
           </label>
           <label>كلمة مرور جديدة (اتركها فارغة إن لم ترد تغييرها)
-            <input name="newPassword" type="password" minLength={10} dir="ltr" autoComplete="new-password" />
+            <input name="newPassword" type="password" minLength={8} dir="ltr" autoComplete="new-password" />
           </label>
           <label>تأكيد كلمة المرور الجديدة
-            <input name="newPassword2" type="password" minLength={10} dir="ltr" autoComplete="new-password" />
+            <input name="newPassword2" type="password" minLength={8} dir="ltr" autoComplete="new-password" />
           </label>
           <label>كلمة المرور الحالية (مطلوبة للحفظ)
             <input name="currentPassword" type="password" required dir="ltr" autoComplete="current-password" />

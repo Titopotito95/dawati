@@ -34,22 +34,16 @@ Open http://localhost:3100/owner/setup, create your owner account, then http://l
 
 `npm test` runs the money / wallet tests.
 
-## Put it online (Vercel) — a second project, Dawati stays as it is
+## Put it online (Supabase + Vercel) — a second project, Dawati stays as it is
 
-1. Vercel → **Add New… → Project** → import the **same** `dawati` repository again.
-2. **Root Directory → `cards`** (important: this is what makes it a separate site). Framework: Next.js.
-3. **Environment Variables**: `OWNER_SETUP_TOKEN` (a long secret, at least 16 characters),
-   and optionally `NEXT_PUBLIC_STORE_NAME`, `NEXT_PUBLIC_CURRENCY`.
-4. **Deploy**, then **Storage → Create Database → Neon (Postgres)**, region Frankfurt, connect it
-   to this project, and **Redeploy**. Use a **new** database for this project, not Dawati's.
-   Tables are created automatically on the first visit.
-5. Open `https://<this-project>.vercel.app/owner/setup` → enter `OWNER_SETUP_TOKEN`, your email and a
-   password → log in at `/owner`.
-6. Optional: your own domain in **Settings → Domains** (e.g. `cards.yourdomain.ly`).
+Step-by-step guide in Arabic: **[DEPLOY.md](DEPLOY.md)**. In short: create a Supabase project, copy its
+*Transaction pooler* connection string; import the `dawati` repo again in Vercel with **Root Directory
+= `cards`** and set `DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; deploy. Tables, ready-made cards
+and the owner account are created on the first visit. Every table has row level security on, so
+Supabase's public Data API cannot read them.
 
 Tip: so that Dawati is not rebuilt when only `cards/` changes, in the **Dawati** Vercel project set
-*Settings → Git → Ignored Build Step* to `git diff --quiet HEAD^ HEAD -- . ':!cards'`. In the cards
-project you can use `git diff --quiet HEAD^ HEAD -- .` so it only rebuilds when `cards/` changes.
+*Settings → Git → Ignored Build Step* to `git diff --quiet HEAD^ HEAD -- . ':!cards'`.
 
 ## Forgot the owner password?
 
