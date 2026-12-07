@@ -6,6 +6,7 @@ import { requireOwner, startSession, endSession, clientIp } from "@/lib/auth";
 import { parseMoney } from "@/lib/money";
 import { generateAgentPassword } from "@/lib/password";
 import * as store from "@/lib/store";
+import { imageFromLink } from "@/lib/fetchImage";
 
 const { UserError } = store;
 
@@ -162,10 +163,12 @@ export async function wallet(fd) {
 
 // ---------------------------------------------------------------- cards
 
+/** The picture from the file chosen, or else from the pasted link, or null. */
 async function readImage(fd) {
   const file = store.checkImage(fd.get("image"));
-  if (!file) return null;
-  return { bytes: Buffer.from(await file.arrayBuffer()), type: file.type };
+  if (file) return { bytes: Buffer.from(await file.arrayBuffer()), type: file.type };
+  const link = str(fd, "imageUrl").trim();
+  return link ? imageFromLink(link) : null;
 }
 
 function productFields(fd) {
@@ -190,11 +193,20 @@ export async function editProduct(fd) {
   await requireOwner();
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
-  await attempt(async () => store.updateProduct(id, { ...productFields(fd), image: await readImage(fd) }), {
-    okPath: "/owner/cards",
-    okMsg: "تم حفظ الكرت",
-    errPath: `/owner/cards/${id}`,
-  });
+  await attempt(
+    async () => {
+      const image = await readImage(fd);
+      await store.updateProduct(id, { ...productFields(fd), image });
+      const brand = str(fd, "brand");
+      if (image && brand && str(fd, "wholeBrand") === "1") return store.setBrandImage(brand, image);
+      return 0;
+    },
+    {
+      okPath: "/owner/cards",
+      okMsg: (n) => (n > 1 ? `تم حفظ الكرت ووضع الصورة على ${n} كروت من نفس الشركة` : "تم حفظ الكرت"),
+      errPath: `/owner/cards/${id}`,
+    },
+  );
 }
 
 export async function quickPrice(fd) {

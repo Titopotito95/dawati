@@ -71,6 +71,7 @@ const ROWS = [
   ["almadar", "المدار 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["almadar", "المدار 40 دينار", TELECOM, 5.9, "40", "LYD", "كرت تعبئة رصيد المدار الجديد", 82],
   ["almadar", "المدار 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت تعبئة رصيد المدار الجديد", 85],
   ["ltt", "LTT إنترنت 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
   ["ltt", "LTT إنترنت 25 دينار", TELECOM, 3.7, "25", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
@@ -165,6 +166,23 @@ const ROWS = [
 ];
 
 let n = 0;
+/**
+ * Real card pictures in public/cards/ (made from the photos the owner sent). A card listed here
+ * shows that picture; the others show the drawn card until the owner sets one with «تعديل».
+ */
+export const PICTURES = {
+  "ليبيانا 5 دينار": "/cards/libyana-5.webp",
+  "ليبيانا 10 دينار": "/cards/libyana-10.webp",
+  "ليبيانا 20 دينار": "/cards/libyana-20.webp",
+  "ليبيانا 30 دينار": "/cards/libyana-30.webp",
+  "ليبيانا 50 دينار": "/cards/libyana-50.webp",
+  "رازر جولد 10$": "/cards/razer-10.webp",
+  "رازر جولد 25$": "/cards/razer-25.webp",
+  "رازر جولد 50$": "/cards/razer-50.webp",
+};
+/** Bump when PICTURES changes, so running stores pick up the new pictures once. */
+export const PICTURES_VERSION = 1;
+
 export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, description, sort]) => ({
   brand,
   name,
@@ -174,6 +192,7 @@ export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, des
   unit,
   description,
   sort: sort ?? (++n) * 10,
+  picture: PICTURES[name] || null,
 }));
 
 /**
@@ -193,4 +212,5 @@ export const CATALOG_UPDATES = [
       "تيليجرام بريميوم 3 أشهر", "تيليجرام بريميوم سنة", "سناب شات بلس شهر",
     ],
   },
+  { key: "catalog_add_almadar_40", names: ["المدار 40 دينار"] },
 ];

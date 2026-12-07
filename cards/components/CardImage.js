@@ -1,5 +1,8 @@
 /** Card picture, or a coloured tile with the card's name when there is no picture. */
 export default function CardImage({ product }) {
+  if (product.picture) {
+    return <img className="card-img card-photo" src={product.picture} alt={product.name} loading="lazy" />;
+  }
   if (product.has_image) {
     return <img className="card-img" src={`/img/${product.id}?v=${product.v}`} alt={product.name} loading="lazy" />;
   }

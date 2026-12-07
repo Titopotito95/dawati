@@ -14,9 +14,19 @@ export default function ProductForm({ action, product, submitLabel }) {
       <label>السعر للوكيل
         <input name="price" required inputMode="decimal" dir="ltr" defaultValue={product ? centsToInput(product.price) : ""} placeholder="10" />
       </label>
-      <label>صورة الكرت (اختياري، حتى 1.5 ميغابايت)
+      <label>صورة الكرت من جهازك (اختياري، حتى 1.5 ميغابايت)
         <input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
       </label>
+      <label>أو رابط صورة من قوقل (اضغط على الصورة في قوقل ← «نسخ عنوان الصورة»)
+        <input name="imageUrl" type="url" dir="ltr" placeholder="https://…/card.jpg" />
+      </label>
+      {product?.art_brand ? (
+        <label className="check">
+          <input type="hidden" name="brand" value={product.art_brand} />
+          <input type="checkbox" name="wholeBrand" value="1" />
+          ضع نفس الصورة على كل كروت هذه الشركة (مثلاً كل فئات ليبيانا)
+        </label>
+      ) : null}
       <label className="span-2">الوصف (اختياري)
         <textarea name="description" rows={2} maxLength={500} defaultValue={product?.description} />
       </label>

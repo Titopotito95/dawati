@@ -113,4 +113,9 @@ alter table cs_flags enable row level security;
 alter table cs_migrations enable row level security;
 `,
   },
+  {
+    // Real card pictures shipped with the site (public/cards/…), used until the owner uploads one.
+    id: "004_card_pictures",
+    sql: `alter table cs_products add column art_image text;`,
+  },
 ];

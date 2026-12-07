@@ -257,10 +257,22 @@ export async function updateProduct(id, { name, category, description, price, im
   await db.query(
     `update cs_products set name = $2, category = $3, description = $4, price = $5,
             image = case when $6::bytea is null then image else $6::bytea end,
-            image_type = coalesce($7, image_type), updated_at = now()
+            image_type = coalesce($7, image_type),
+            art_image = case when $6::bytea is null then art_image end, updated_at = now()
       where id = $1`,
     [id, name, clip(category, 40), clip(description, 500), price, image ? image.bytes : null, image ? image.type : null],
   );
+}
+
+/** Same picture on every card of one company (e.g. all Libyana cards). Returns how many. */
+export async function setBrandImage(brand, image) {
+  if (!brand || !image) return 0;
+  const db = await getDb();
+  const r = await db.query(
+    `update cs_products set image = $2, image_type = $3, art_image = null, updated_at = now() where art_brand = $1`,
+    [brand, image.bytes, image.type],
+  );
+  return r.rowCount;
 }
 
 /** Quick price change from the owner's card grid. */
@@ -285,7 +297,8 @@ export async function deleteProduct(id) {
 export async function listProducts({ includeHidden = false } = {}) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null or art_brand is not null) as has_image,
+    `select id, name, category, description, price, active, (image is not null or art_brand is not null or art_image is not null) as has_image,
+            case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products ${includeHidden ? "" : "where active"}
       order by sort, created_at desc`,
@@ -296,7 +309,8 @@ export async function listProducts({ includeHidden = false } = {}) {
 export async function getProduct(id) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null or art_brand is not null) as has_image,
+    `select id, name, category, description, price, active, (image is not null or art_brand is not null or art_image is not null) as has_image,
+            case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products where id = $1`,
     [id],
