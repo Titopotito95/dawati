@@ -1,0 +1,99 @@
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+
+process.env.CARDS_TEST = "1";
+const store = await import("../lib/store.js");
+const { parseMoney, formatMoney } = await import("../lib/money.js");
+
+let agentId;
+let productId;
+
+before(async () => {
+  agentId = await store.createAgent({ username: "  Ahmed   Tripoli ", phone: "0912345678", password: "secret1" });
+  productId = await store.createProduct({ name: "Shahid VIP", category: "اشتراكات", description: "", price: 1000 });
+});
+
+test("money parsing", () => {
+  assert.equal(parseMoney("300"), 30000);
+  assert.equal(parseMoney("٣٠٠"), 30000);
+  assert.equal(parseMoney("1,250.5"), 125050);
+  assert.equal(parseMoney("0"), null);
+  assert.equal(parseMoney("-5"), null);
+  assert.equal(parseMoney("abc"), null);
+  assert.equal(formatMoney(30000), "300.00 $");
+});
+
+test("agent logs in by name (any case / spacing), not by email", async () => {
+  assert.equal((await store.checkAgentLogin("ahmed tripoli", "secret1")).ok, true);
+  assert.equal((await store.checkAgentLogin("Ahmed Tripoli", "wrong")).ok, false);
+  await assert.rejects(store.createAgent({ username: "AHMED TRIPOLI", password: "xxxxxx" }), store.UserError);
+});
+
+test("cannot buy with an empty wallet", async () => {
+  await assert.rejects(
+    store.placeOrder({ agentId, productId, quantity: 1, note: "", idempotencyKey: "k0" }),
+    /رصيدك غير كافٍ/,
+  );
+  assert.equal((await store.listOrders({ agentId })).length, 0);
+});
+
+test("owner top-up, purchase debits the wallet, double tap buys once", async () => {
+  assert.equal(await store.adjustWallet(agentId, 30000, "topup", "cash"), 30000);
+  const o1 = await store.placeOrder({ agentId, productId, quantity: 3, note: "", idempotencyKey: "k1" });
+  assert.equal(o1.total, 3000);
+  assert.equal(o1.balance, 27000);
+  const again = await store.placeOrder({ agentId, productId, quantity: 3, note: "", idempotencyKey: "k1" });
+  assert.equal(again.duplicate, true);
+  assert.equal((await store.getAgent(agentId)).balance, 27000);
+  assert.equal(await store.countPending(), 1);
+});
+
+test("deliver shows code; cancel refunds the full amount once", async () => {
+  const [pending] = await store.listOrders({ status: "pending" });
+  await store.deliverOrder(pending.id, "AAAA-1111\nBBBB-2222\nCCCC-3333", "");
+  await assert.rejects(store.cancelOrder(pending.id, ""), store.UserError);
+  assert.equal((await store.getAgent(agentId)).balance, 27000);
+
+  const o2 = await store.placeOrder({ agentId, productId, quantity: 2, note: "", idempotencyKey: "k2" });
+  assert.equal(o2.balance, 25000);
+  assert.equal(await store.cancelOrder(o2.id, "out of stock"), 27000);
+  await assert.rejects(store.cancelOrder(o2.id, ""), store.UserError);
+  const kinds = (await store.walletHistory(agentId)).map((t) => t.kind).sort();
+  assert.deepEqual(kinds, ["purchase", "purchase", "refund", "topup"]);
+});
+
+test("parallel purchases never overdraw the wallet", async () => {
+  const id = await store.createAgent({ username: "racer", password: "secret1" });
+  await store.adjustWallet(id, 2500, "topup", "");
+  const results = await Promise.allSettled(
+    Array.from({ length: 5 }, (_, i) => store.placeOrder({ agentId: id, productId, quantity: 1, note: "", idempotencyKey: "race" + i })),
+  );
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 2);
+  assert.equal((await store.getAgent(id)).balance, 500);
+});
+
+test("deduct cannot go below zero; hidden or deleted cards cannot be bought", async () => {
+  await assert.rejects(store.adjustWallet(agentId, 9999999, "deduct", ""), /أقل من المبلغ/);
+  await store.setProductActive(productId, false);
+  await assert.rejects(store.placeOrder({ agentId, productId, quantity: 1, note: "", idempotencyKey: "k3" }), /غير متوفر/);
+  await store.deleteProduct(productId);
+  await assert.rejects(store.placeOrder({ agentId, productId, quantity: 1, note: "", idempotencyKey: "k4" }), /غير متوفر/);
+  // past orders keep the card name after it is deleted
+  assert.ok((await store.listOrders({ agentId })).every((o) => o.product_name === "Shahid VIP"));
+});
+
+test("owner setup, login by email, password reset, and agent password change", async () => {
+  await assert.rejects(store.setupOwner("not-an-email", "abcdef12345"), store.UserError);
+  await store.setupOwner("Owner@Example.com", "abcdef12345");
+  assert.ok(await store.checkOwnerLogin("owner@example.com", "abcdef12345"));
+  assert.equal(await store.checkOwnerLogin("owner@example.com", "nope"), null);
+  await store.setupOwner("owner@example.com", "newpass98765");
+  assert.equal(await store.checkOwnerLogin("owner@example.com", "abcdef12345"), null);
+  assert.ok(await store.checkOwnerLogin("owner@example.com", "newpass98765"));
+
+  await store.setAgentPassword(agentId, "brandnew1");
+  assert.equal((await store.checkAgentLogin("ahmed tripoli", "secret1")).ok, false);
+  assert.equal((await store.checkAgentLogin("ahmed tripoli", "brandnew1")).ok, true);
+  await store.setAgentActive(agentId, false);
+  assert.equal((await store.checkAgentLogin("ahmed tripoli", "brandnew1")).disabled, true);
+});

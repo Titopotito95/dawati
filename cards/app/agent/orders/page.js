@@ -1,0 +1,49 @@
+import { requireAgent } from "@/lib/auth";
+import { listOrders } from "@/lib/store";
+import { formatMoney } from "@/lib/money";
+import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
+import AgentShell from "@/components/AgentShell";
+import Flash from "@/components/Flash";
+import CopyButton from "@/components/CopyButton";
+import AutoRefresh from "@/components/AutoRefresh";
+
+export const dynamic = "force-dynamic";
+
+export default async function AgentOrders({ searchParams }) {
+  const agent = await requireAgent();
+  const f = flash(await searchParams);
+  const orders = await listOrders({ agentId: agent.id, limit: 200 });
+  const waiting = orders.some((o) => o.status === "pending");
+  return (
+    <AgentShell active="orders" agent={agent}>
+      {waiting ? <AutoRefresh seconds={15} /> : null}
+      <Flash {...f} />
+      {orders.length === 0 ? <div className="empty">لا توجد طلبات بعد</div> : (
+        <div className="list">
+          {orders.map((o) => (
+            <div key={o.id} className={`order order-${o.status}`}>
+              <div className="order-head">
+                <div>
+                  <b>#{o.no} — {o.product_name}</b> <span className="muted">× {o.quantity}</span>
+                  <div className="muted small">{formatDate(o.created_at)}</div>
+                </div>
+                <div className="order-side">
+                  <b>{formatMoney(o.total)}</b>
+                  <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                </div>
+              </div>
+              {o.status === "pending" ? <p className="muted small">⏳ طلبك وصل للإدارة، سيظهر الكود هنا عند التنفيذ.</p> : null}
+              {o.status === "delivered" && o.codes ? (
+                <div className="codes-box">
+                  <pre className="codes" dir="ltr">{o.codes}</pre>
+                  <CopyButton text={o.codes} label="نسخ الكود" />
+                </div>
+              ) : null}
+              {o.owner_note ? <p className="note">من الإدارة: {o.owner_note}</p> : null}
+            </div>
+          ))}
+        </div>
+      )}
+    </AgentShell>
+  );
+}

@@ -1,0 +1,36 @@
+import { requireOwner } from "@/lib/auth";
+import { flash } from "@/lib/format";
+import { changeOwnerAccount } from "../actions";
+import OwnerShell from "@/components/OwnerShell";
+import Flash from "@/components/Flash";
+import SubmitButton from "@/components/SubmitButton";
+
+export const dynamic = "force-dynamic";
+
+export default async function OwnerAccount({ searchParams }) {
+  const owner = await requireOwner();
+  const f = flash(await searchParams);
+  return (
+    <OwnerShell active="account" owner={owner}>
+      <Flash {...f} />
+      <section className="panel narrow-panel">
+        <h2>حسابي</h2>
+        <form action={changeOwnerAccount} className="form">
+          <label>البريد الإلكتروني
+            <input name="email" type="email" required defaultValue={owner.email} dir="ltr" autoComplete="username" />
+          </label>
+          <label>كلمة مرور جديدة (اتركها فارغة إن لم ترد تغييرها)
+            <input name="newPassword" type="password" minLength={10} dir="ltr" autoComplete="new-password" />
+          </label>
+          <label>تأكيد كلمة المرور الجديدة
+            <input name="newPassword2" type="password" minLength={10} dir="ltr" autoComplete="new-password" />
+          </label>
+          <label>كلمة المرور الحالية (مطلوبة للحفظ)
+            <input name="currentPassword" type="password" required dir="ltr" autoComplete="current-password" />
+          </label>
+          <SubmitButton className="btn">حفظ</SubmitButton>
+        </form>
+      </section>
+    </OwnerShell>
+  );
+}

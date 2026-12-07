@@ -1,0 +1,215 @@
+"use server";
+import crypto from "node:crypto";
+import { redirect } from "next/navigation";
+import { attempt, str, isUuid, withMsg } from "@/lib/actionHelpers";
+import { requireOwner, startSession, endSession, clientIp } from "@/lib/auth";
+import { parseMoney } from "@/lib/money";
+import { generateAgentPassword } from "@/lib/password";
+import * as store from "@/lib/store";
+
+const { UserError } = store;
+
+// ---------------------------------------------------------------- login / setup
+
+export async function ownerLogin(fd) {
+  const email = str(fd, "email");
+  const password = str(fd, "password");
+  const key = "owner:" + (await clientIp());
+  if (await store.tooManyFailures(key)) {
+    redirect(withMsg("/owner/login", "err", "محاولات كثيرة خاطئة. انتظر 15 دقيقة ثم حاول مجدداً"));
+  }
+  const id = await store.checkOwnerLogin(email, password);
+  if (!id) {
+    await store.recordFailure(key);
+    redirect(withMsg("/owner/login", "err", "البريد الإلكتروني أو كلمة المرور غير صحيحة"));
+  }
+  await store.clearFailures(key);
+  await startSession("owner", id);
+  redirect("/owner");
+}
+
+export async function ownerLogout() {
+  await endSession("owner");
+  redirect("/owner/login");
+}
+
+function setupTokenOk(given) {
+  const expected = process.env.OWNER_SETUP_TOKEN || "";
+  if (expected.length < 16) return false;
+  const a = crypto.createHash("sha256").update(String(given)).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+/** Create the owner account the first time, or reset a lost owner password. */
+export async function ownerSetup(fd) {
+  const key = "setup:" + (await clientIp());
+  if (await store.tooManyFailures(key)) {
+    redirect(withMsg("/owner/setup", "err", "محاولات كثيرة خاطئة. انتظر 15 دقيقة"));
+  }
+  if (!setupTokenOk(str(fd, "token"))) {
+    await store.recordFailure(key);
+    redirect(withMsg("/owner/setup", "err", "رمز الإعداد غير صحيح"));
+  }
+  if (str(fd, "password") !== str(fd, "password2")) {
+    redirect(withMsg("/owner/setup", "err", "كلمتا المرور غير متطابقتين"));
+  }
+  await attempt(() => store.setupOwner(str(fd, "email"), str(fd, "password")), {
+    okPath: "/owner/login",
+    okMsg: "تم حفظ حساب المالك. سجّل الدخول الآن",
+    errPath: "/owner/setup",
+  });
+}
+
+export async function changeOwnerAccount(fd) {
+  const owner = await requireOwner();
+  const newPassword = str(fd, "newPassword");
+  if (newPassword && newPassword !== str(fd, "newPassword2")) {
+    redirect(withMsg("/owner/account", "err", "كلمتا المرور الجديدتان غير متطابقتين"));
+  }
+  await attempt(
+    () => store.changeOwnerCredentials(owner.id, { currentPassword: str(fd, "currentPassword"), email: str(fd, "email"), newPassword }),
+    { okPath: "/owner/account", okMsg: "تم حفظ التغييرات", errPath: "/owner/account" },
+  );
+}
+
+// ---------------------------------------------------------------- orders
+
+export async function deliver(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.deliverOrder(id, str(fd, "codes"), str(fd, "note")), {
+    okPath: "/owner",
+    okMsg: "تم تسليم الطلب للوكيل",
+    errPath: "/owner",
+  });
+}
+
+export async function cancel(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.cancelOrder(id, str(fd, "note")), {
+    okPath: "/owner",
+    okMsg: "تم إلغاء الطلب وإرجاع المبلغ لمحفظة الوكيل",
+    errPath: "/owner",
+  });
+}
+
+// ---------------------------------------------------------------- agents
+
+export async function addAgent(fd) {
+  await requireOwner();
+  const password = str(fd, "password").trim() || generateAgentPassword();
+  await attempt(() => store.createAgent({ username: str(fd, "username"), phone: str(fd, "phone"), password }), {
+    okPath: (id) => `/owner/agents/${id}?pw=${encodeURIComponent(password)}`,
+    okMsg: "تم إنشاء الوكيل. أرسل له الاسم والرمز",
+    errPath: "/owner/agents",
+  });
+}
+
+export async function resetAgentPassword(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const password = str(fd, "password").trim() || generateAgentPassword();
+  await attempt(() => store.setAgentPassword(id, password), {
+    okPath: `/owner/agents/${id}?pw=${encodeURIComponent(password)}`,
+    okMsg: "تم تغيير رمز الوكيل",
+    errPath: `/owner/agents/${id}`,
+  });
+}
+
+export async function editAgent(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.updateAgent(id, { username: str(fd, "username"), phone: str(fd, "phone") }), {
+    okPath: `/owner/agents/${id}`,
+    okMsg: "تم حفظ بيانات الوكيل",
+    errPath: `/owner/agents/${id}`,
+  });
+}
+
+export async function toggleAgent(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const active = str(fd, "active") === "1";
+  await store.setAgentActive(id, active);
+  redirect(withMsg(`/owner/agents/${id}`, "ok", active ? "تم تفعيل الوكيل" : "تم إيقاف الوكيل"));
+}
+
+export async function wallet(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const kind = str(fd, "kind") === "deduct" ? "deduct" : "topup";
+  const cents = parseMoney(str(fd, "amount"));
+  await attempt(
+    () => {
+      if (!cents) throw new UserError("اكتب مبلغاً صحيحاً، مثلاً 300");
+      return store.adjustWallet(id, cents, kind, str(fd, "note"));
+    },
+    {
+      okPath: `/owner/agents/${id}`,
+      okMsg: kind === "topup" ? "تم إرسال الرصيد إلى محفظة الوكيل" : "تم خصم المبلغ من محفظة الوكيل",
+      errPath: `/owner/agents/${id}`,
+    },
+  );
+}
+
+// ---------------------------------------------------------------- cards
+
+async function readImage(fd) {
+  const file = store.checkImage(fd.get("image"));
+  if (!file) return null;
+  return { bytes: Buffer.from(await file.arrayBuffer()), type: file.type };
+}
+
+function productFields(fd) {
+  return {
+    name: str(fd, "name"),
+    category: str(fd, "category"),
+    description: str(fd, "description"),
+    price: parseMoney(str(fd, "price")) ?? 0,
+  };
+}
+
+export async function addProduct(fd) {
+  await requireOwner();
+  await attempt(async () => store.createProduct({ ...productFields(fd), image: await readImage(fd) }), {
+    okPath: "/owner/cards",
+    okMsg: "تمت إضافة الكرت",
+    errPath: "/owner/cards",
+  });
+}
+
+export async function editProduct(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(async () => store.updateProduct(id, { ...productFields(fd), image: await readImage(fd) }), {
+    okPath: "/owner/cards",
+    okMsg: "تم حفظ الكرت",
+    errPath: `/owner/cards/${id}`,
+  });
+}
+
+export async function toggleProduct(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const active = str(fd, "active") === "1";
+  await store.setProductActive(id, active);
+  redirect(withMsg("/owner/cards", "ok", active ? "الكرت ظاهر للوكلاء الآن" : "تم إخفاء الكرت عن الوكلاء"));
+}
+
+export async function removeProduct(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await store.deleteProduct(id);
+  redirect(withMsg("/owner/cards", "ok", "تم حذف الكرت"));
+}
