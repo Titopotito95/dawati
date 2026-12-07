@@ -37,10 +37,20 @@ export const BRANDS = {
   anghami: { word: "anghami PLUS", ar: "اشتراك أنغامي بلس", c1: "#1d0630", c2: "#7b1fa2", accent: "#e9a8ff", ink: "#ffffff" },
   chatgpt: { word: "ChatGPT Plus", ar: "اشتراك شات جي بي تي", c1: "#0d0d0d", c2: "#0b3b30", accent: "#10a37f", ink: "#ffffff" },
   discord: { word: "Discord Nitro", ar: "ديسكورد نيترو", c1: "#23277a", c2: "#5865f2", accent: "#ffffff", ink: "#ffffff" },
+  bein: { word: "beIN SPORTS", ar: "باقات بي إن سبورت", c1: "#2a0b4d", c2: "#6d2fa8", accent: "#ffffff", ink: "#ffffff" },
+  todsport: { word: "TOD SPORTS", ar: "اشتراك TOD الرياضي", c1: "#1a0638", c2: "#6a1bd1", accent: "#ff3d8b", ink: "#ffffff" },
+  shahidsport: { word: "SHAHID SPORT", ar: "شاهد VIP رياضة", c1: "#03130f", c2: "#0b5c3d", accent: "#00e3a5", ink: "#ffffff" },
+  efootball: { word: "eFootball", ar: "كوينز إي فوتبول", c1: "#071a3d", c2: "#0a56c2", accent: "#7fe3ff", ink: "#ffffff" },
+  fcmobile: { word: "FC MOBILE", ar: "نقاط FC موبايل", c1: "#050a0a", c2: "#0d3b2a", accent: "#00ff87", ink: "#ffffff" },
+  valorant: { word: "VALORANT", ar: "نقاط فالورانت", c1: "#0f1923", c2: "#5a1820", accent: "#ff4655", ink: "#ffffff" },
+  shein: { word: "SHEIN", ar: "بطاقة شي إن", c1: "#ffffff", c2: "#e9e9e9", accent: "#111111", ink: "#111111" },
+  telegram: { word: "Telegram Premium", ar: "تيليجرام بريميوم", c1: "#0b4a75", c2: "#229ed9", accent: "#c9ecff", ink: "#ffffff" },
+  snapchat: { word: "Snapchat+", ar: "سناب شات بلس", c1: "#fffc00", c2: "#ffd600", accent: "#111111", ink: "#111111" },
   tiktok: { word: "TikTok", ar: "عملات تيك توك", c1: "#050505", c2: "#1a1a1a", accent: "#25f4ee", ink: "#ffffff", stripes: ["#25f4ee", "#fe2c55"] },
 };
 
 const TELECOM = "شحن رصيد ليبيا";
+const SPORTS = "قنوات الكرة والرياضة";
 const GAMES = "ألعاب";
 const CONSOLES = "بلايستيشن وإكس بوكس وستيم";
 const STORES = "بطاقات متاجر";
@@ -66,6 +76,14 @@ const ROWS = [
   ["ltt", "LTT إنترنت 25 دينار", TELECOM, 3.7, "25", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
   ["ltt", "LTT إنترنت 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
 
+  ["bein", "بي إن سبورت شهر", SPORTS, 20, "1", "MONTH", "تجديد باقة beIN SPORTS — اكتب رقم كرت/رسيفر beIN في الملاحظة", 111],
+  ["bein", "بي إن سبورت 3 أشهر", SPORTS, 55, "3", "MONTHS", "تجديد باقة beIN SPORTS — اكتب رقم كرت/رسيفر beIN في الملاحظة", 112],
+  ["bein", "بي إن سبورت 6 أشهر", SPORTS, 95, "6", "MONTHS", "تجديد باقة beIN SPORTS — اكتب رقم كرت/رسيفر beIN في الملاحظة", 113],
+  ["bein", "بي إن سبورت سنة", SPORTS, 170, "12", "MONTHS", "تجديد باقة beIN SPORTS — اكتب رقم كرت/رسيفر beIN في الملاحظة", 114],
+  ["todsport", "TOD رياضة 3 أشهر", SPORTS, 40, "3", "MONTHS", "اشتراك TOD لمشاهدة مباريات beIN على الجوال والتلفاز الذكي", 115],
+  ["todsport", "TOD رياضة سنة", SPORTS, 140, "12", "MONTHS", "اشتراك TOD لمشاهدة مباريات beIN على الجوال والتلفاز الذكي", 116],
+  ["shahidsport", "شاهد VIP رياضة شهر", SPORTS, 12, "1", "MONTH", "اشتراك شاهد VIP مع باقة الرياضة", 117],
+
   ["pubg", "ببجي 60 شدة", GAMES, 1.1, "60", "UC", "شدات ببجي موبايل (كود)"],
   ["pubg", "ببجي 325 شدة", GAMES, 5.2, "325", "UC", "شدات ببجي موبايل (كود)"],
   ["pubg", "ببجي 660 شدة", GAMES, 10.4, "660", "UC", "شدات ببجي موبايل (كود)"],
@@ -89,6 +107,12 @@ const ROWS = [
   ["fortnite", "فورتنايت 2800 في-باكس", GAMES, 24, "2800", "V-BUCKS", "في-باكس فورتنايت"],
   ["roblox", "روبلوكس 10$", GAMES, 10.5, "$10", "ROBUX CARD", "بطاقة روبلوكس (روبوكس)"],
   ["roblox", "روبلوكس 25$", GAMES, 26, "$25", "ROBUX CARD", "بطاقة روبلوكس (روبوكس)"],
+  ["efootball", "إي فوتبول 550 كوين", GAMES, 5.3, "550", "COINS", "كوينز eFootball (بيس)", 341],
+  ["efootball", "إي فوتبول 1040 كوين", GAMES, 10.4, "1040", "COINS", "كوينز eFootball (بيس)", 342],
+  ["efootball", "إي فوتبول 2130 كوين", GAMES, 21, "2130", "COINS", "كوينز eFootball (بيس)", 343],
+  ["fcmobile", "FC موبايل 500 نقطة", GAMES, 5.3, "500", "FC POINTS", "نقاط EA SPORTS FC Mobile", 344],
+  ["fcmobile", "FC موبايل 1070 نقطة", GAMES, 10.4, "1070", "FC POINTS", "نقاط EA SPORTS FC Mobile", 345],
+  ["valorant", "فالورانت 475 نقطة", GAMES, 5.3, "475", "VP", "نقاط فالورانت", 346],
 
   ["psn", "بلايستيشن 10$ (أمريكي)", CONSOLES, 10.5, "$10", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
   ["psn", "بلايستيشن 25$ (أمريكي)", CONSOLES, 26, "$25", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
@@ -116,6 +140,9 @@ const ROWS = [
   ["apple", "آيتونز 50$ (أمريكي)", STORES, 51.5, "$50", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
   ["apple", "آيتونز 100$ (أمريكي)", STORES, 102, "$100", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
   ["amazon", "أمازون 25$ (أمريكي)", STORES, 26, "$25", "GIFT CARD", "بطاقة أمازون — حساب أمريكي"],
+  ["shein", "شي إن 25$", STORES, 26, "$25", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 591],
+  ["shein", "شي إن 50$", STORES, 51.5, "$50", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 592],
+  ["shein", "شي إن 100$", STORES, 102, "$100", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 593],
 
   ["shahid", "شاهد VIP شهر", SUBS, 7, "1", "MONTH", "اشتراك شاهد VIP"],
   ["shahid", "شاهد VIP 3 أشهر", SUBS, 19, "3", "MONTHS", "اشتراك شاهد VIP"],
@@ -132,6 +159,9 @@ const ROWS = [
   ["discord", "ديسكورد نيترو شهر", APPS, 10.5, "1", "MONTH", "اشتراك ديسكورد نيترو"],
   ["tiktok", "تيك توك 350 عملة", APPS, 5, "350", "COINS", "عملات تيك توك"],
   ["tiktok", "تيك توك 1400 عملة", APPS, 19, "1400", "COINS", "عملات تيك توك"],
+  ["telegram", "تيليجرام بريميوم 3 أشهر", APPS, 14, "3", "MONTHS", "اشتراك تيليجرام بريميوم — اكتب يوزر الزبون في الملاحظة"],
+  ["telegram", "تيليجرام بريميوم سنة", APPS, 38, "12", "MONTHS", "اشتراك تيليجرام بريميوم — اكتب يوزر الزبون في الملاحظة"],
+  ["snapchat", "سناب شات بلس شهر", APPS, 4.5, "1", "MONTH", "اشتراك سناب شات بلس"],
 ];
 
 let n = 0;
@@ -152,4 +182,15 @@ export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, des
  */
 export const CATALOG_UPDATES = [
   { key: "catalog_add_50_lyd", names: ["ليبيانا 50 دينار", "المدار 50 دينار"] },
+  {
+    key: "catalog_add_sports_shein",
+    names: [
+      "بي إن سبورت شهر", "بي إن سبورت 3 أشهر", "بي إن سبورت 6 أشهر", "بي إن سبورت سنة",
+      "TOD رياضة 3 أشهر", "TOD رياضة سنة", "شاهد VIP رياضة شهر",
+      "إي فوتبول 550 كوين", "إي فوتبول 1040 كوين", "إي فوتبول 2130 كوين",
+      "FC موبايل 500 نقطة", "FC موبايل 1070 نقطة", "فالورانت 475 نقطة",
+      "شي إن 25$", "شي إن 50$", "شي إن 100$",
+      "تيليجرام بريميوم 3 أشهر", "تيليجرام بريميوم سنة", "سناب شات بلس شهر",
+    ],
+  },
 ];
