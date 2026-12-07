@@ -197,6 +197,17 @@ export async function editProduct(fd) {
   });
 }
 
+export async function quickPrice(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.setProductPrice(id, parseMoney(str(fd, "price")) ?? 0), {
+    okPath: "/owner/cards",
+    okMsg: "تم حفظ السعر الجديد",
+    errPath: "/owner/cards",
+  });
+}
+
 export async function toggleProduct(fd) {
   await requireOwner();
   const id = str(fd, "id");

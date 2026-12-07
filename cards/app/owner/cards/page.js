@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { listProducts } from "@/lib/store";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, centsToInput, CURRENCY } from "@/lib/money";
 import { flash } from "@/lib/format";
-import { addProduct, toggleProduct, removeProduct, removeSelected, removeCategory, restoreCards } from "../actions";
+import { addProduct, quickPrice, toggleProduct, removeProduct, removeSelected, removeCategory, restoreCards } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
@@ -46,7 +46,7 @@ export default async function OwnerCards({ searchParams }) {
           </form>
         </div>
       </div>
-      <p className="muted small">علّم ☑ على الكروت التي لا تريدها ثم اضغط «حذف المحدد»، أو احذف قسماً كاملاً. الأسعار تقديرية: عدّلها بالضغط على «تعديل».</p>
+      <p className="muted small">علّم ☑ على الكروت التي لا تريدها ثم اضغط «حذف المحدد»، أو احذف قسماً كاملاً. غيّر السعر مباشرة من خانة السعر ثم «حفظ»، أو اضغط «تعديل» لتغيير الاسم والصورة والوصف. الوكلاء يرون الكروت فقط ولا يستطيعون تعديلها.</p>
 
       {products.length === 0 ? <div className="empty">لا توجد كروت. اضغط «إضافة الكروت الجاهزة» أو أضف كرتاً جديداً.</div> : null}
       {groups(products).map(([cat, items]) => (
@@ -67,7 +67,12 @@ export default async function OwnerCards({ searchParams }) {
                 <CardImage product={p} />
                 <div className="card-body">
                   <h3>{p.name}</h3>
-                  <div className="price">{formatMoney(p.price)}</div>
+                  <form action={quickPrice} className="price-form" title="تعديل السعر بسرعة">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input name="price" defaultValue={centsToInput(p.price)} inputMode="decimal" dir="ltr" required aria-label={`سعر ${p.name}`} />
+                    <span className="muted small">{CURRENCY}</span>
+                    <SubmitButton className="btn btn-small" pendingText="…">حفظ</SubmitButton>
+                  </form>
                   {!p.active ? <span className="status status-cancelled">مخفي عن الوكلاء</span> : null}
                   <div className="card-actions">
                     <Link className="btn btn-small btn-ghost" href={`/owner/cards/${p.id}`}>تعديل</Link>

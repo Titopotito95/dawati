@@ -125,3 +125,10 @@ test("cards added to the list later reach a store that already exists, once", as
   await db.tx((q) => seedOnce(q));
   assert.ok(!(await store.listProducts()).some((p) => p.name === "ليبيانا 50 دينار"));
 });
+
+test("quick price change", async () => {
+  const p = (await store.listProducts())[0];
+  await store.setProductPrice(p.id, 1234);
+  assert.equal((await store.getProduct(p.id)).price, 1234);
+  await assert.rejects(store.setProductPrice(p.id, 0), store.UserError);
+});

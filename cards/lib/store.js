@@ -263,6 +263,14 @@ export async function updateProduct(id, { name, category, description, price, im
   );
 }
 
+/** Quick price change from the owner's card grid. */
+export async function setProductPrice(id, price) {
+  if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
+  const db = await getDb();
+  const r = await db.query(`update cs_products set price = $2, updated_at = now() where id = $1 returning id`, [id, price]);
+  if (!r.rows[0]) throw new UserError("الكرت غير موجود");
+}
+
 export async function setProductActive(id, active) {
   const db = await getDb();
   await db.query(`update cs_products set active = $2, updated_at = now() where id = $1`, [id, !!active]);
