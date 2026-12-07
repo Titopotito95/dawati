@@ -49,16 +49,19 @@ const APPS = "تطبيقات وتواصل";
 
 const $ = (n) => Math.round(n * 100);
 
-// [brand, name, category, price in $, label printed on the card, unit printed under it, description]
+// [brand, name, category, price in $, label printed on the card, unit printed under it, description, sort?]
+// Rows added later carry their own sort number so cards already in a store keep their order.
 const ROWS = [
   ["libyana", "ليبيانا 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد ليبيانا"],
+  ["libyana", "ليبيانا 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت تعبئة رصيد ليبيانا", 45],
   ["almadar", "المدار 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["almadar", "المدار 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت تعبئة رصيد المدار الجديد", 85],
   ["ltt", "LTT إنترنت 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
   ["ltt", "LTT إنترنت 25 دينار", TELECOM, 3.7, "25", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
   ["ltt", "LTT إنترنت 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
@@ -131,7 +134,8 @@ const ROWS = [
   ["tiktok", "تيك توك 1400 عملة", APPS, 19, "1400", "COINS", "عملات تيك توك"],
 ];
 
-export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, description], i) => ({
+let n = 0;
+export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, description, sort]) => ({
   brand,
   name,
   category,
@@ -139,5 +143,13 @@ export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, des
   label,
   unit,
   description,
-  sort: (i + 1) * 10,
+  sort: sort ?? (++n) * 10,
 }));
+
+/**
+ * Cards added to the list after stores were already running. Each group is added once,
+ * automatically, to every store that started before it (names must match CATALOG).
+ */
+export const CATALOG_UPDATES = [
+  { key: "catalog_add_50_lyd", names: ["ليبيانا 50 دينار", "المدار 50 دينار"] },
+];

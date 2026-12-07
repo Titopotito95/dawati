@@ -111,3 +111,17 @@ test("ready-made Libya cards: added once, deleted ones come back only on request
   assert.match(img.body.toString(), /SHAHID VIP/);
   assert.ok(await store.restoreCatalog() >= pubg.length);
 });
+
+test("cards added to the list later reach a store that already exists, once", async () => {
+  const { getDb } = await import("../lib/db.js");
+  const { seedOnce } = await import("../lib/seed.js");
+  const db = await getDb();
+  await db.query(`delete from cs_products where name in ('ليبيانا 50 دينار','المدار 50 دينار')`);
+  await db.query(`insert into cs_flags(key) values ('catalog_seeded') on conflict do nothing`);
+  await db.tx((q) => seedOnce(q));
+  const names = (await store.listProducts({ includeHidden: true })).map((p) => p.name);
+  assert.ok(names.includes("ليبيانا 50 دينار") && names.includes("المدار 50 دينار"));
+  await store.deleteProducts((await store.listProducts()).filter((p) => p.name.endsWith("50 دينار") && !p.name.startsWith("LTT")).map((p) => p.id));
+  await db.tx((q) => seedOnce(q));
+  assert.ok(!(await store.listProducts()).some((p) => p.name === "ليبيانا 50 دينار"));
+});
