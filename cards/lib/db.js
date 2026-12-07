@@ -1,6 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import { MIGRATIONS } from "./migrations.js";
+import { seedOnce } from "./seed.js";
 
 /**
  * Database layer.
@@ -63,6 +64,7 @@ async function createPg(rawUrl) {
       await c.query(m.sql);
       await c.query("insert into cs_migrations(id) values ($1)", [m.id]);
     }
+    if (process.env.CARDS_TEST !== "1") await seedOnce({ query: (s, p) => c.query(s, p) });
     await c.query("COMMIT");
   } catch (e) {
     await c.query("ROLLBACK").catch(() => undefined);
@@ -105,6 +107,7 @@ async function createPglite() {
     if (done.has(m.id)) continue;
     await pg.exec(`begin;\n${m.sql}\ninsert into cs_migrations(id) values ('${m.id}');\ncommit;`);
   }
+  if (process.env.CARDS_TEST !== "1") await db.tx((q) => seedOnce(q));
   return db;
 }
 

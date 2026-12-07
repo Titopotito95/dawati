@@ -213,3 +213,25 @@ export async function removeProduct(fd) {
   await store.deleteProduct(id);
   redirect(withMsg("/owner/cards", "ok", "تم حذف الكرت"));
 }
+
+export async function removeSelected(fd) {
+  await requireOwner();
+  const ids = fd.getAll("ids").filter((x) => typeof x === "string");
+  await attempt(() => store.deleteProducts(ids), {
+    okPath: "/owner/cards",
+    okMsg: (n) => `تم حذف ${n} كرت`,
+    errPath: "/owner/cards",
+  });
+}
+
+export async function removeCategory(fd) {
+  await requireOwner();
+  const n = await store.deleteCategory(str(fd, "category"));
+  redirect(withMsg("/owner/cards", "ok", `تم حذف القسم (${n} كرت)`));
+}
+
+export async function restoreCards() {
+  await requireOwner();
+  const n = await store.restoreCatalog();
+  redirect(withMsg("/owner/cards", "ok", n ? `تمت إضافة ${n} كرت جاهز` : "كل الكروت الجاهزة موجودة بالفعل"));
+}

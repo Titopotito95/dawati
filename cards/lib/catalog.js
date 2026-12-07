@@ -1,0 +1,143 @@
+/**
+ * Ready-made card list (what card shops in Libya usually sell). The owner deletes what they do
+ * not want, edits prices, and can bring deleted ones back with «إضافة الكروت الجاهزة».
+ *
+ * PRICES ARE STARTING ESTIMATES in the store currency ($): edit them to your real buying price
+ * + profit. Libyan top-up cards (dinar value) were converted at about 7 LYD = 1 $.
+ *
+ * brand → artwork style (lib/cardArt.js). label → the big value printed on the card.
+ */
+
+export const BRANDS = {
+  libyana: { word: "LIBYANA", ar: "ليبيانا", c1: "#5b1d8f", c2: "#c2187a", accent: "#ffd34d", ink: "#ffffff" },
+  almadar: { word: "ALMADAR", ar: "المدار الجديد", c1: "#0b4fa3", c2: "#f26a21", accent: "#ffe08a", ink: "#ffffff" },
+  ltt: { word: "LTT 4G", ar: "ليبيا للاتصالات والتقنية", c1: "#0f3d5e", c2: "#14a3c7", accent: "#9be7ff", ink: "#ffffff" },
+  pubg: { word: "PUBG MOBILE", ar: "شدات ببجي", c1: "#1a1a1a", c2: "#3a2f12", accent: "#f2a900", ink: "#f8e7b0" },
+  freefire: { word: "FREE FIRE", ar: "جواهر فري فاير", c1: "#2a0b02", c2: "#ff6a00", accent: "#ffd000", ink: "#ffffff" },
+  jawaker: { word: "JAWAKER", ar: "توكنز جواكر", c1: "#063d2a", c2: "#0f7a4c", accent: "#f5c542", ink: "#ffffff" },
+  mlbb: { word: "MOBILE LEGENDS", ar: "جواهر موبايل ليجندز", c1: "#0b1f4d", c2: "#1f5fbf", accent: "#f3c96b", ink: "#ffffff" },
+  fortnite: { word: "FORTNITE", ar: "في-باكس فورتنايت", c1: "#2b0a63", c2: "#1c7ff0", accent: "#ffe14d", ink: "#ffffff" },
+  roblox: { word: "ROBLOX", ar: "بطاقة روبلوكس", c1: "#111418", c2: "#3d434b", accent: "#ffffff", ink: "#ffffff" },
+  cod: { word: "CALL OF DUTY", ar: "نقاط كول أوف ديوتي موبايل", c1: "#0d0d0d", c2: "#3b4a2a", accent: "#c8f04a", ink: "#ffffff" },
+  steam: { word: "STEAM", ar: "بطاقة ستيم", c1: "#0e1520", c2: "#2a475e", accent: "#66c0f4", ink: "#ffffff" },
+  psn: { word: "PlayStation", ar: "بطاقة بلايستيشن (أمريكي)", c1: "#00246b", c2: "#0070d1", accent: "#ffffff", ink: "#ffffff" },
+  psplus: { word: "PS Plus", ar: "اشتراك بلايستيشن بلس", c1: "#1b1b1b", c2: "#0050a8", accent: "#ffc43d", ink: "#ffffff" },
+  xbox: { word: "XBOX", ar: "بطاقة إكس بوكس", c1: "#0b3d0b", c2: "#107c10", accent: "#d9f5d9", ink: "#ffffff" },
+  gamepass: { word: "GAME PASS", ar: "إكس بوكس جيم باس ألتميت", c1: "#0a0a0a", c2: "#107c10", accent: "#9bf09b", ink: "#ffffff" },
+  razer: { word: "RAZER GOLD", ar: "رازر جولد", c1: "#050505", c2: "#1d2b12", accent: "#44d62c", ink: "#ffffff" },
+  googleplay: { word: "Google Play", ar: "بطاقة جوجل بلاي (أمريكي)", c1: "#f4f6f8", c2: "#dfe7ef", accent: "#01875f", ink: "#202124", stripes: ["#34a853", "#4285f4", "#fbbc04", "#ea4335"] },
+  apple: { word: "App Store & iTunes", ar: "بطاقة آيتونز (أمريكي)", c1: "#f2f2f7", c2: "#d6d6de", accent: "#0a84ff", ink: "#1c1c1e", stripes: ["#ff375f", "#ff9f0a", "#30d158", "#0a84ff", "#bf5af2"] },
+  amazon: { word: "amazon", ar: "بطاقة أمازون (أمريكي)", c1: "#131921", c2: "#232f3e", accent: "#ff9900", ink: "#ffffff" },
+  shahid: { word: "SHAHID VIP", ar: "اشتراك شاهد", c1: "#03130f", c2: "#0a4a3a", accent: "#00e3a5", ink: "#ffffff" },
+  netflix: { word: "NETFLIX", ar: "اشتراك نتفليكس", c1: "#0a0a0a", c2: "#3a0507", accent: "#e50914", ink: "#ffffff" },
+  osn: { word: "OSN+", ar: "اشتراك أو إس إن بلس", c1: "#140a24", c2: "#3d1a6e", accent: "#ff7a1a", ink: "#ffffff" },
+  tod: { word: "TOD", ar: "اشتراك TOD (رياضة وأفلام)", c1: "#1a0638", c2: "#6a1bd1", accent: "#ff3d8b", ink: "#ffffff" },
+  youtube: { word: "YouTube Premium", ar: "اشتراك يوتيوب بريميوم", c1: "#141414", c2: "#3b0b0b", accent: "#ff0033", ink: "#ffffff" },
+  spotify: { word: "Spotify Premium", ar: "اشتراك سبوتيفاي", c1: "#0b0b0b", c2: "#123d22", accent: "#1ed760", ink: "#ffffff" },
+  anghami: { word: "anghami PLUS", ar: "اشتراك أنغامي بلس", c1: "#1d0630", c2: "#7b1fa2", accent: "#e9a8ff", ink: "#ffffff" },
+  chatgpt: { word: "ChatGPT Plus", ar: "اشتراك شات جي بي تي", c1: "#0d0d0d", c2: "#0b3b30", accent: "#10a37f", ink: "#ffffff" },
+  discord: { word: "Discord Nitro", ar: "ديسكورد نيترو", c1: "#23277a", c2: "#5865f2", accent: "#ffffff", ink: "#ffffff" },
+  tiktok: { word: "TikTok", ar: "عملات تيك توك", c1: "#050505", c2: "#1a1a1a", accent: "#25f4ee", ink: "#ffffff", stripes: ["#25f4ee", "#fe2c55"] },
+};
+
+const TELECOM = "شحن رصيد ليبيا";
+const GAMES = "ألعاب";
+const CONSOLES = "بلايستيشن وإكس بوكس وستيم";
+const STORES = "بطاقات متاجر";
+const SUBS = "اشتراكات ومشاهدة";
+const APPS = "تطبيقات وتواصل";
+
+const $ = (n) => Math.round(n * 100);
+
+// [brand, name, category, price in $, label printed on the card, unit printed under it, description]
+const ROWS = [
+  ["libyana", "ليبيانا 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد ليبيانا"],
+  ["libyana", "ليبيانا 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد ليبيانا"],
+  ["libyana", "ليبيانا 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد ليبيانا"],
+  ["libyana", "ليبيانا 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد ليبيانا"],
+  ["almadar", "المدار 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["almadar", "المدار 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["almadar", "المدار 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["almadar", "المدار 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد المدار الجديد"],
+  ["ltt", "LTT إنترنت 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
+  ["ltt", "LTT إنترنت 25 دينار", TELECOM, 3.7, "25", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
+  ["ltt", "LTT إنترنت 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت شحن إنترنت ليبيا للاتصالات والتقنية"],
+
+  ["pubg", "ببجي 60 شدة", GAMES, 1.1, "60", "UC", "شدات ببجي موبايل (كود)"],
+  ["pubg", "ببجي 325 شدة", GAMES, 5.2, "325", "UC", "شدات ببجي موبايل (كود)"],
+  ["pubg", "ببجي 660 شدة", GAMES, 10.4, "660", "UC", "شدات ببجي موبايل (كود)"],
+  ["pubg", "ببجي 1800 شدة", GAMES, 26, "1800", "UC", "شدات ببجي موبايل (كود)"],
+  ["pubg", "ببجي 3850 شدة", GAMES, 52, "3850", "UC", "شدات ببجي موبايل (كود)"],
+  ["pubg", "ببجي 8100 شدة", GAMES, 104, "8100", "UC", "شدات ببجي موبايل (كود)"],
+  ["freefire", "فري فاير 100 جوهرة", GAMES, 1.1, "100", "DIAMONDS", "جواهر فري فاير"],
+  ["freefire", "فري فاير 210 جوهرة", GAMES, 2.2, "210", "DIAMONDS", "جواهر فري فاير"],
+  ["freefire", "فري فاير 530 جوهرة", GAMES, 5.3, "530", "DIAMONDS", "جواهر فري فاير"],
+  ["freefire", "فري فاير 1080 جوهرة", GAMES, 10.5, "1080", "DIAMONDS", "جواهر فري فاير"],
+  ["freefire", "فري فاير 2200 جوهرة", GAMES, 21, "2200", "DIAMONDS", "جواهر فري فاير"],
+  ["jawaker", "جواكر 10,000 توكنز", GAMES, 2.2, "10K", "TOKENS", "توكنز جواكر"],
+  ["jawaker", "جواكر 30,000 توكنز", GAMES, 6.3, "30K", "TOKENS", "توكنز جواكر"],
+  ["jawaker", "جواكر 100,000 توكنز", GAMES, 20, "100K", "TOKENS", "توكنز جواكر"],
+  ["mlbb", "موبايل ليجندز 86 جوهرة", GAMES, 1.7, "86", "DIAMONDS", "جواهر موبايل ليجندز"],
+  ["mlbb", "موبايل ليجندز 172 جوهرة", GAMES, 3.3, "172", "DIAMONDS", "جواهر موبايل ليجندز"],
+  ["mlbb", "موبايل ليجندز 514 جوهرة", GAMES, 9.6, "514", "DIAMONDS", "جواهر موبايل ليجندز"],
+  ["cod", "كول أوف ديوتي 80 نقطة", GAMES, 1.1, "80", "CP", "نقاط كول أوف ديوتي موبايل"],
+  ["cod", "كول أوف ديوتي 420 نقطة", GAMES, 5.3, "420", "CP", "نقاط كول أوف ديوتي موبايل"],
+  ["fortnite", "فورتنايت 1000 في-باكس", GAMES, 9.5, "1000", "V-BUCKS", "في-باكس فورتنايت"],
+  ["fortnite", "فورتنايت 2800 في-باكس", GAMES, 24, "2800", "V-BUCKS", "في-باكس فورتنايت"],
+  ["roblox", "روبلوكس 10$", GAMES, 10.5, "$10", "ROBUX CARD", "بطاقة روبلوكس (روبوكس)"],
+  ["roblox", "روبلوكس 25$", GAMES, 26, "$25", "ROBUX CARD", "بطاقة روبلوكس (روبوكس)"],
+
+  ["psn", "بلايستيشن 10$ (أمريكي)", CONSOLES, 10.5, "$10", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
+  ["psn", "بلايستيشن 25$ (أمريكي)", CONSOLES, 26, "$25", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
+  ["psn", "بلايستيشن 50$ (أمريكي)", CONSOLES, 51.5, "$50", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
+  ["psn", "بلايستيشن 100$ (أمريكي)", CONSOLES, 102, "$100", "PSN US", "بطاقة بلايستيشن ستور — حساب أمريكي"],
+  ["psplus", "بلايستيشن بلس 3 أشهر", CONSOLES, 26, "3", "MONTHS", "اشتراك PS Plus Essential"],
+  ["psplus", "بلايستيشن بلس 12 شهر", CONSOLES, 82, "12", "MONTHS", "اشتراك PS Plus Essential"],
+  ["xbox", "إكس بوكس 10$ (أمريكي)", CONSOLES, 10.5, "$10", "XBOX US", "بطاقة إكس بوكس — حساب أمريكي"],
+  ["xbox", "إكس بوكس 25$ (أمريكي)", CONSOLES, 26, "$25", "XBOX US", "بطاقة إكس بوكس — حساب أمريكي"],
+  ["gamepass", "جيم باس ألتميت شهر", CONSOLES, 18, "1", "MONTH", "Xbox Game Pass Ultimate"],
+  ["steam", "ستيم 10$", CONSOLES, 10.8, "$10", "STEAM WALLET", "بطاقة محفظة ستيم"],
+  ["steam", "ستيم 20$", CONSOLES, 21, "$20", "STEAM WALLET", "بطاقة محفظة ستيم"],
+  ["steam", "ستيم 50$", CONSOLES, 52, "$50", "STEAM WALLET", "بطاقة محفظة ستيم"],
+  ["razer", "رازر جولد 10$", CONSOLES, 10.5, "$10", "RAZER GOLD", "رصيد رازر جولد (لشحن الألعاب)"],
+  ["razer", "رازر جولد 25$", CONSOLES, 26, "$25", "RAZER GOLD", "رصيد رازر جولد (لشحن الألعاب)"],
+  ["razer", "رازر جولد 50$", CONSOLES, 51.5, "$50", "RAZER GOLD", "رصيد رازر جولد (لشحن الألعاب)"],
+
+  ["googleplay", "جوجل بلاي 5$ (أمريكي)", STORES, 5.4, "$5", "GIFT CARD", "بطاقة جوجل بلاي — حساب أمريكي"],
+  ["googleplay", "جوجل بلاي 10$ (أمريكي)", STORES, 10.6, "$10", "GIFT CARD", "بطاقة جوجل بلاي — حساب أمريكي"],
+  ["googleplay", "جوجل بلاي 25$ (أمريكي)", STORES, 26, "$25", "GIFT CARD", "بطاقة جوجل بلاي — حساب أمريكي"],
+  ["googleplay", "جوجل بلاي 50$ (أمريكي)", STORES, 51.5, "$50", "GIFT CARD", "بطاقة جوجل بلاي — حساب أمريكي"],
+  ["apple", "آيتونز 5$ (أمريكي)", STORES, 5.4, "$5", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
+  ["apple", "آيتونز 10$ (أمريكي)", STORES, 10.6, "$10", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
+  ["apple", "آيتونز 25$ (أمريكي)", STORES, 26, "$25", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
+  ["apple", "آيتونز 50$ (أمريكي)", STORES, 51.5, "$50", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
+  ["apple", "آيتونز 100$ (أمريكي)", STORES, 102, "$100", "GIFT CARD", "بطاقة آبل / آيتونز — حساب أمريكي"],
+  ["amazon", "أمازون 25$ (أمريكي)", STORES, 26, "$25", "GIFT CARD", "بطاقة أمازون — حساب أمريكي"],
+
+  ["shahid", "شاهد VIP شهر", SUBS, 7, "1", "MONTH", "اشتراك شاهد VIP"],
+  ["shahid", "شاهد VIP 3 أشهر", SUBS, 19, "3", "MONTHS", "اشتراك شاهد VIP"],
+  ["shahid", "شاهد VIP سنة", SUBS, 65, "12", "MONTHS", "اشتراك شاهد VIP"],
+  ["netflix", "نتفليكس شهر", SUBS, 10, "1", "MONTH", "اشتراك نتفليكس"],
+  ["netflix", "نتفليكس 3 أشهر", SUBS, 28, "3", "MONTHS", "اشتراك نتفليكس"],
+  ["osn", "OSN+ شهر", SUBS, 8, "1", "MONTH", "اشتراك أو إس إن بلس"],
+  ["tod", "TOD شهر", SUBS, 15, "1", "MONTH", "اشتراك TOD — رياضة وأفلام"],
+  ["youtube", "يوتيوب بريميوم شهر", SUBS, 8, "1", "MONTH", "اشتراك يوتيوب بريميوم"],
+  ["spotify", "سبوتيفاي بريميوم شهر", SUBS, 6, "1", "MONTH", "اشتراك سبوتيفاي بريميوم"],
+  ["anghami", "أنغامي بلس شهر", SUBS, 5, "1", "MONTH", "اشتراك أنغامي بلس"],
+
+  ["chatgpt", "ChatGPT Plus شهر", APPS, 22, "1", "MONTH", "اشتراك شات جي بي تي بلس"],
+  ["discord", "ديسكورد نيترو شهر", APPS, 10.5, "1", "MONTH", "اشتراك ديسكورد نيترو"],
+  ["tiktok", "تيك توك 350 عملة", APPS, 5, "350", "COINS", "عملات تيك توك"],
+  ["tiktok", "تيك توك 1400 عملة", APPS, 19, "1400", "COINS", "عملات تيك توك"],
+];
+
+export const CATALOG = ROWS.map(([brand, name, category, price, label, unit, description], i) => ({
+  brand,
+  name,
+  category,
+  price: $(price),
+  label,
+  unit,
+  description,
+  sort: (i + 1) * 10,
+}));

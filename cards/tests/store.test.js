@@ -97,3 +97,17 @@ test("owner setup, login by email, password reset, and agent password change", a
   await store.setAgentActive(agentId, false);
   assert.equal((await store.checkAgentLogin("ahmed tripoli", "brandnew1")).disabled, true);
 });
+
+test("ready-made Libya cards: added once, deleted ones come back only on request", async () => {
+  const { CATALOG } = await import("../lib/catalog.js");
+  assert.equal(await store.restoreCatalog(), CATALOG.length);
+  assert.equal(await store.restoreCatalog(), 0);
+  const all = await store.listProducts({ includeHidden: true });
+  const pubg = all.filter((p) => p.name.startsWith("ببجي"));
+  assert.equal(await store.deleteProducts(pubg.map((p) => p.id)), pubg.length);
+  assert.ok(await store.deleteCategory("شحن رصيد ليبيا") > 0);
+  const img = await store.getProductImage(all.find((p) => p.name === "شاهد VIP شهر").id);
+  assert.equal(img.type, "image/svg+xml");
+  assert.match(img.body.toString(), /SHAHID VIP/);
+  assert.ok(await store.restoreCatalog() >= pubg.length);
+});

@@ -86,4 +86,14 @@ create table cs_login_failures (
 create index cs_login_failures_key on cs_login_failures(key, at);
 `,
   },
+  {
+    id: "002_card_art",
+    sql: `
+alter table cs_products add column art_brand text;
+alter table cs_products add column art_label text;
+alter table cs_products add column art_unit text;
+alter table cs_products add column sort int not null default 0;
+create table cs_flags (key text primary key, at timestamptz not null default now());
+`,
+  },
 ];

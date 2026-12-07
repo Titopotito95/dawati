@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { listProducts } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
 import { flash } from "@/lib/format";
-import { addProduct, toggleProduct, removeProduct } from "../actions";
+import { addProduct, toggleProduct, removeProduct, removeSelected, removeCategory, restoreCards } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
@@ -12,6 +12,17 @@ import ProductForm from "@/components/ProductForm";
 
 export const dynamic = "force-dynamic";
 
+/** Cards grouped by section, keeping the list order. */
+function groups(products) {
+  const map = new Map();
+  for (const p of products) {
+    const k = p.category || "بدون قسم";
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(p);
+  }
+  return [...map.entries()];
+}
+
 export default async function OwnerCards({ searchParams }) {
   const owner = await requireOwner();
   const f = flash(await searchParams);
@@ -19,39 +30,63 @@ export default async function OwnerCards({ searchParams }) {
   return (
     <OwnerShell active="cards" owner={owner}>
       <Flash {...f} />
-      <section className="panel">
-        <h2>إضافة كرت جديد</h2>
+      <details className="panel add-panel">
+        <summary><h2>+ إضافة كرت جديد</h2></summary>
         <ProductForm action={addProduct} submitLabel="إضافة الكرت" />
-      </section>
+      </details>
 
-      <h2 className="section-title">الكروت ({products.length})</h2>
-      {products.length === 0 ? <div className="empty">لم تُضف أي كروت بعد</div> : (
-        <div className="grid">
-          {products.map((p) => (
-            <div key={p.id} className={p.active ? "card" : "card card-hidden"}>
-              <CardImage product={p} />
-              <div className="card-body">
-                {p.category ? <span className="cat">{p.category}</span> : null}
-                <h3>{p.name}</h3>
-                <div className="price">{formatMoney(p.price)}</div>
-                {!p.active ? <span className="status status-cancelled">مخفي عن الوكلاء</span> : null}
-                <div className="card-actions">
-                  <Link className="btn btn-small btn-ghost" href={`/owner/cards/${p.id}`}>تعديل</Link>
-                  <form action={toggleProduct}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <input type="hidden" name="active" value={p.active ? "0" : "1"} />
-                    <SubmitButton className="btn btn-small btn-ghost">{p.active ? "إخفاء" : "إظهار"}</SubmitButton>
-                  </form>
-                  <form action={removeProduct}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <SubmitButton className="btn btn-small btn-danger" confirm={`حذف «${p.name}» نهائياً؟`}>حذف</SubmitButton>
-                  </form>
+      <div className="toolbar">
+        <h2 className="section-title">الكروت ({products.length})</h2>
+        <div className="toolbar-actions">
+          <form id="bulk" action={removeSelected}>
+            <SubmitButton className="btn btn-danger btn-small" confirm="حذف كل الكروت المحددة نهائياً؟">🗑 حذف المحدد</SubmitButton>
+          </form>
+          <form action={restoreCards}>
+            <SubmitButton className="btn btn-ghost btn-small" confirm="إضافة الكروت الجاهزة الناقصة (التي حذفتها سابقاً)؟">↺ إضافة الكروت الجاهزة</SubmitButton>
+          </form>
+        </div>
+      </div>
+      <p className="muted small">علّم ☑ على الكروت التي لا تريدها ثم اضغط «حذف المحدد»، أو احذف قسماً كاملاً. الأسعار تقديرية: عدّلها بالضغط على «تعديل».</p>
+
+      {products.length === 0 ? <div className="empty">لا توجد كروت. اضغط «إضافة الكروت الجاهزة» أو أضف كرتاً جديداً.</div> : null}
+      {groups(products).map(([cat, items]) => (
+        <section key={cat} className="cat-group">
+          <div className="cat-head">
+            <h3>{cat} <span className="muted small">({items.length})</span></h3>
+            <form action={removeCategory}>
+              <input type="hidden" name="category" value={cat === "بدون قسم" ? "" : cat} />
+              <SubmitButton className="btn btn-danger btn-small" confirm={`حذف قسم «${cat}» كاملاً (${items.length} كرت)؟`}>حذف القسم</SubmitButton>
+            </form>
+          </div>
+          <div className="grid">
+            {items.map((p) => (
+              <div key={p.id} className={p.active ? "card" : "card card-hidden"}>
+                <label className="pick" title="تحديد للحذف">
+                  <input type="checkbox" name="ids" value={p.id} form="bulk" />
+                </label>
+                <CardImage product={p} />
+                <div className="card-body">
+                  <h3>{p.name}</h3>
+                  <div className="price">{formatMoney(p.price)}</div>
+                  {!p.active ? <span className="status status-cancelled">مخفي عن الوكلاء</span> : null}
+                  <div className="card-actions">
+                    <Link className="btn btn-small btn-ghost" href={`/owner/cards/${p.id}`}>تعديل</Link>
+                    <form action={toggleProduct}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="active" value={p.active ? "0" : "1"} />
+                      <SubmitButton className="btn btn-small btn-ghost">{p.active ? "إخفاء" : "إظهار"}</SubmitButton>
+                    </form>
+                    <form action={removeProduct}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <SubmitButton className="btn btn-small btn-danger" confirm={`حذف «${p.name}» نهائياً؟`}>حذف</SubmitButton>
+                    </form>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        </section>
+      ))}
     </OwnerShell>
   );
 }

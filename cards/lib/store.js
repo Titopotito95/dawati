@@ -1,4 +1,6 @@
 import { getDb } from "./db.js";
+import { addMissingCatalog } from "./seed.js";
+import { cardSvg } from "./cardArt.js";
 import { hashPassword, verifyPassword, dummyHash, agentPasswordProblem, ownerPasswordProblem } from "./password.js";
 
 /**
@@ -275,10 +277,10 @@ export async function deleteProduct(id) {
 export async function listProducts({ includeHidden = false } = {}) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null) as has_image,
+    `select id, name, category, description, price, active, (image is not null or art_brand is not null) as has_image,
             extract(epoch from updated_at)::bigint as v
        from cs_products ${includeHidden ? "" : "where active"}
-      order by category, name`,
+      order by sort, created_at desc`,
   );
   return r.rows;
 }
@@ -286,7 +288,7 @@ export async function listProducts({ includeHidden = false } = {}) {
 export async function getProduct(id) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null) as has_image,
+    `select id, name, category, description, price, active, (image is not null or art_brand is not null) as has_image,
             extract(epoch from updated_at)::bigint as v
        from cs_products where id = $1`,
     [id],
@@ -294,10 +296,37 @@ export async function getProduct(id) {
   return r.rows[0] || null;
 }
 
+/** The uploaded picture, or else the drawn card picture (SVG) of a ready-made card. */
 export async function getProductImage(id) {
   const db = await getDb();
-  const r = await db.query(`select image, image_type from cs_products where id = $1 and image is not null`, [id]);
-  return r.rows[0] || null;
+  const r = await db.query(`select image, image_type, art_brand, art_label, art_unit from cs_products where id = $1`, [id]);
+  const row = r.rows[0];
+  if (!row) return null;
+  if (row.image) return { body: Buffer.from(row.image), type: row.image_type || "application/octet-stream" };
+  if (row.art_brand) return { body: Buffer.from(cardSvg(row.art_brand, row.art_label, row.art_unit)), type: "image/svg+xml" };
+  return null;
+}
+
+/** Delete several cards at once. */
+export async function deleteProducts(ids) {
+  const list = (ids || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (!list.length) throw new UserError("اختر كرتاً واحداً على الأقل");
+  const db = await getDb();
+  const r = await db.query(`delete from cs_products where id = any($1::uuid[])`, [list]);
+  return r.rowCount;
+}
+
+/** Delete every card in one section (category). */
+export async function deleteCategory(category) {
+  const db = await getDb();
+  const r = await db.query(`delete from cs_products where category = $1`, [String(category)]);
+  return r.rowCount;
+}
+
+/** Bring back the ready-made Libya cards that are missing (deleted ones come back). */
+export async function restoreCatalog() {
+  const db = await getDb();
+  return db.tx((q) => addMissingCatalog(q));
 }
 
 // ---------------------------------------------------------------- orders

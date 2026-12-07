@@ -10,7 +10,7 @@ Its database tables all start with `cs_`, so they can never clash with Dawati's.
 |---|---|---|
 | **Owner (you)** | `/owner` | Log in with your **real email + password**, log out. See new orders (the page refreshes itself, with a red counter). Give the card code(s) to the agent, or cancel an order (the money goes back to the agent's wallet automatically). |
 | | `/owner/agents` | Add agents (name + code). **Send balance to an agent's wallet** (e.g. the agent pays you 300 $ cash → you send 300). Deduct by mistake-correction. **Change an agent's code if they lose it** (they are logged out everywhere). Stop / re-enable an agent. Wallet and order history per agent. |
-| | `/owner/cards` | **Add cards** (name, section, price, picture, description), edit, hide, **delete**. |
+| | `/owner/cards` | **73 ready-made Libya cards** come pre-loaded (Libyana, Almadar, LTT, PUBG, Free Fire, Jawaker, PlayStation, Xbox, Steam, Google Play, iTunes, Shahid, Netflix…). Tick ☑ the ones you don't want → «حذف المحدد», or delete a whole section. «إضافة الكروت الجاهزة» brings deleted ones back. **Add your own cards** (name, section, price, picture), edit prices, hide. |
 | | `/owner/account` | Change your email or password. |
 | **Agent** | `/agent/login` | Log in with **name + code** (no email). Log out. |
 | | `/agent` | See all cards with prices and sections. Tap a card → choose quantity → **«تأكيد الشراء»**: the price is **taken from the wallet automatically** and the order reaches you. |
@@ -55,6 +55,13 @@ project you can use `git diff --quiet HEAD^ HEAD -- .` so it only rebuilds when 
 
 Open `/owner/setup` again, enter `OWNER_SETUP_TOKEN` (keep it in Vercel), your email and a new
 password. If you deleted the token from Vercel, add it again and redeploy first.
+
+## Ready-made cards and prices
+
+The list is in `lib/catalog.js`; the card pictures are drawn by `lib/cardArt.js` in each brand's
+colours (our own drawings, not the official logos; upload an official photo with «تعديل» if you
+want). **Prices are starting estimates** (Libyan dinar cards converted at about 7 LYD = 1 $): set your
+real prices with «تعديل».
 
 ## Telegram notification for each new order (optional)
 

@@ -5,9 +5,10 @@ export async function GET(_req, { params }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
   const img = await getProductImage(id);
   if (!img) return new Response("Not found", { status: 404 });
-  return new Response(Buffer.from(img.image), {
+  return new Response(img.body, {
     headers: {
-      "Content-Type": img.image_type || "application/octet-stream",
+      "Content-Type": img.type,
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     },
