@@ -69,8 +69,17 @@ const AGENT_KINDS = ["order", "codes", "cancel", "topup", "deduct", "login", "ag
  * History, newest first. agentId: one agent only; group: a key of HISTORY_GROUPS;
  * forAgent: only what that agent may see; before: id of the last line already shown (next page).
  */
+/**
+ * SQL for the start of a period of `p` days (a bound parameter): 0 means «today», since midnight
+ * in Libya; otherwise the last p days.
+ */
+function SINCE(p) {
+  return `(case when ${p}::int = 0 then (date_trunc('day', now() at time zone 'Africa/Tripoli') at time zone 'Africa/Tripoli') else now() - make_interval(days => ${p}::int) end)`;
+}
+
 /** Periods for the history filter: key → [label, days]. */
 export const HISTORY_PERIODS = {
+  today: ["اليوم", 0],
   week: ["آخر أسبوع", 7],
   month: ["آخر شهر", 30],
   "3m": ["3 شهور", 91],
@@ -82,7 +91,7 @@ export async function listHistory({ agentId, group, forAgent = false, before, pe
   const db = await getDb();
   const where = [];
   const params = [];
-  const add = (sql, v) => { params.push(v); where.push(sql.replace("?", `$${params.length}`)); };
+  const add = (sql, v) => { params.push(v); where.push(sql.replaceAll("?", `$${params.length}`)); };
   if (agentId) add("e.agent_id = ?", agentId);
   if (forAgent) add("e.kind = any(?::text[])", AGENT_KINDS);
   if (group && HISTORY_GROUPS[group]) {
@@ -91,7 +100,7 @@ export async function listHistory({ agentId, group, forAgent = false, before, pe
     if (group === "agents") where.push("e.agent_id is not null");
   }
   if (before) add("e.id < ?", Number(before));
-  if (period && HISTORY_PERIODS[period]) add("e.at > now() - make_interval(days => ?::int)", HISTORY_PERIODS[period][1]);
+  if (period && HISTORY_PERIODS[period]) add(`e.at > ${SINCE("?")}`, HISTORY_PERIODS[period][1]);
   params.push(Math.min(Math.max(Number(limit) || 100, 1), 300));
   const r = await db.query(
     `select e.id, e.at, e.actor, e.kind, e.message, e.amount, e.balance_after, e.detail, e.agent_id, a.username as agent_name
@@ -240,10 +249,14 @@ export async function setAgentPassword(agentId, password) {
   const db = await getDb();
   const hash = await hashPassword(password);
   await db.tx(async (q) => {
-    const r = await q.query(`update cs_agents set password_hash = $2, password_box = $3 where id = $1 returning id`, [agentId, hash, seal(password)]);
+    const r = await q.query(`update cs_agents set password_hash = $2, password_box = $3 where id = $1 returning username`, [agentId, hash, seal(password)]);
     if (!r.rows[0]) throw new UserError("الوكيل غير موجود");
     await q.query(`delete from cs_sessions where role = 'agent' and subject_id = $1`, [agentId]);
-    await logEvent(q, { actor: "owner", agentId, kind: "agent_password", message: "تغيير كلمة مرور الوكيل" });
+    await logEvent(q, {
+      actor: "owner", agentId, kind: "agent_password",
+      message: `تغيير رمز الوكيل ${r.rows[0].username}`,
+      detail: "رمز دخول جديد (الرمز القديم لم يعد يعمل، وخرج الوكيل من كل الأجهزة)",
+    });
   });
 }
 
@@ -262,19 +275,37 @@ export async function updateAgent(agentId, { username, phone }) {
   if (clash.rows[0]) throw new UserError("يوجد وكيل بنفس الاسم، اختر اسماً آخر");
   const old = (await db.query(`select username, phone from cs_agents where id = $1`, [agentId])).rows[0];
   await db.query(`update cs_agents set username = $2, username_key = $3, phone = $4 where id = $1`, [agentId, name, usernameKey(name), clip(phone, 30)]);
-  if (old && (old.username !== name || (old.phone || "") !== clip(phone, 30))) {
-    await logEvent(db, { actor: "owner", agentId, kind: "agent_edit", message: old.username === name ? `تعديل بيانات الوكيل ${name}` : `تغيير اسم الوكيل من ${old.username} إلى ${name}`, detail: clip(phone, 30) });
+  if (!old) return;
+  // One clear history line per change: «تغيير اسم الوكيل…» and/or «تغيير هاتف الوكيل…».
+  if (old.username !== name) {
+    await logEvent(db, {
+      actor: "owner", agentId, kind: "agent_edit",
+      message: `تغيير اسم الوكيل من ${old.username} إلى ${name}`,
+      detail: `الاسم القديم: ${old.username}\nالاسم الجديد: ${name}`,
+    });
+  }
+  const oldPhone = old.phone || "";
+  const newPhone = clip(phone, 30);
+  if (oldPhone !== newPhone) {
+    await logEvent(db, {
+      actor: "owner", agentId, kind: "agent_edit",
+      message: !newPhone ? `حذف هاتف الوكيل ${name}`
+        : !oldPhone ? `إضافة هاتف للوكيل ${name}: ${newPhone}`
+        : `تغيير هاتف الوكيل ${name} من ${oldPhone} إلى ${newPhone}`,
+      detail: `الهاتف القديم: ${oldPhone || "—"}\nالهاتف الجديد: ${newPhone || "—"}`,
+    });
   }
 }
 
 export async function setAgentActive(agentId, active) {
   const db = await getDb();
   await db.tx(async (q) => {
-    await q.query(`update cs_agents set active = $2 where id = $1`, [agentId, !!active]);
+    const r = await q.query(`update cs_agents set active = $2 where id = $1 returning username`, [agentId, !!active]);
     if (!active) await q.query(`delete from cs_sessions where role = 'agent' and subject_id = $1`, [agentId]);
+    const who = r.rows[0]?.username || "";
     await logEvent(q, active
-      ? { actor: "owner", agentId, kind: "agent_on", message: "تفعيل حساب الوكيل" }
-      : { actor: "owner", agentId, kind: "agent_off", message: "إيقاف حساب الوكيل" });
+      ? { actor: "owner", agentId, kind: "agent_on", message: `تفعيل حساب الوكيل ${who}`, detail: "يستطيع الدخول والشراء من جديد" }
+      : { actor: "owner", agentId, kind: "agent_off", message: `إيقاف حساب الوكيل ${who}`, detail: "لا يستطيع الدخول أو الشراء، وخرج من كل الأجهزة" });
   });
 }
 
@@ -313,7 +344,7 @@ export async function walletHistory(agentId, limit = 100, period) {
   const r = await db.query(
     `select t.id, t.amount, t.balance_after, t.kind, t.note, t.created_at, o.no as order_no
        from cs_wallet_tx t left join cs_orders o on o.id = t.order_id
-      where t.agent_id = $1 and ($3::int is null or t.created_at > now() - make_interval(days => $3::int))
+      where t.agent_id = $1 and ($3::int is null or t.created_at > ${SINCE("$3")})
       order by t.created_at desc, t.id limit $2`,
     [agentId, limit, days],
   );
@@ -641,7 +672,7 @@ export async function listRefunds({ agentId, period, limit = 300 } = {}) {
   }
   if (period && HISTORY_PERIODS[period]) {
     params.push(HISTORY_PERIODS[period][1]);
-    where += ` and e.at > now() - make_interval(days => $${params.length}::int)`;
+    where += ` and e.at > ${SINCE("$" + params.length)}`;
   }
   const totals = (await db.query(
     `select count(*)::int as n, coalesce(sum(e.amount),0)::bigint as amount,
@@ -707,6 +738,7 @@ export async function countPending() {
 
 /** Periods for the sales figure on the owner's orders page: key → [label, days]. */
 export const SALES_PERIODS = {
+  today: ["اليوم", 0],
   week: ["آخر أسبوع", 7],
   "3w": ["آخر 3 أسابيع", 21],
   month: ["آخر شهر", 30],
@@ -722,7 +754,7 @@ export async function stats(salesPeriod = "month") {
     `select
        (select count(*)::int from cs_orders o where ${TODO}) as pending,
        (select coalesce(sum(total - refunded * unit_price),0)::bigint from cs_orders
-         where status = 'delivered' and created_at > now() - make_interval(days => $1::int)) as sales30,
+         where status = 'delivered' and created_at > ${SINCE("$1")}) as sales30,
        (select coalesce(sum(balance),0)::bigint from cs_agents) as wallets,
        (select count(*)::int from cs_agents where active) as agents`,
     [days],

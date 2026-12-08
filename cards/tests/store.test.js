@@ -364,3 +364,30 @@ test("the owner can see an agent's code again (kept encrypted), logins still use
   const old = await store.createAgent({ username: "No Key Agent", password: "nokey123" });
   assert.equal(await store.getAgentCode(old), null);
 });
+
+test("history says exactly what changed on an agent: phone, name, code", async () => {
+  const ag = await store.createAgent({ username: "Edit Me", phone: "0911111111", password: "edit1234" });
+  await store.updateAgent(ag, { username: "Edit Me", phone: "0922222222" });
+  await store.updateAgent(ag, { username: "Edited", phone: "0922222222" });
+  await store.setAgentPassword(ag, "edit5678");
+  const h = (await store.listHistory({ agentId: ag })).map((e) => e.message);
+  assert.equal(h[0], "تغيير رمز الوكيل Edited");
+  assert.equal(h[1], "تغيير اسم الوكيل من Edit Me إلى Edited");
+  assert.equal(h[2], "تغيير هاتف الوكيل Edit Me من 0911111111 إلى 0922222222");
+  await store.updateAgent(ag, { username: "Edited", phone: "0922222222" }); // nothing changed: no line
+  assert.equal((await store.listHistory({ agentId: ag })).length, h.length);
+});
+
+test("«اليوم»: since midnight in Libya, for history, wallet, refunds and sales", async () => {
+  const ag = await store.createAgent({ username: "Today Agent", password: "today123" });
+  await store.adjustWallet(ag, 1000, "topup", "now");
+  await store.adjustWallet(ag, 500, "topup", "yesterday");
+  const { getDb } = await import("../lib/db.js");
+  const db = await getDb();
+  await db.query(`update cs_wallet_tx set created_at = now() - interval '2 days' where agent_id = $1 and note = 'yesterday'`, [ag]);
+  await db.query(`update cs_events set at = now() - interval '2 days' where agent_id = $1 and detail = 'yesterday'`, [ag]);
+  assert.equal((await store.walletHistory(ag, 100, "today")).length, 1);
+  assert.equal((await store.listHistory({ agentId: ag, period: "today" })).filter((e) => e.kind === "topup").length, 1);
+  assert.equal((await store.listRefunds({ agentId: ag, period: "today" })).totals.n, 0);
+  assert.ok(Number((await store.stats("today")).sales30) >= 0);
+});
