@@ -36,14 +36,17 @@ function packSvg(b, label, unit) {
 <path d="M44 72 H120 M69 44 V100 M95 44 V100" stroke="#a87f24" stroke-opacity="0.6" stroke-width="2"/>
 <circle cx="490" cy="150" r="92" fill="url(#coin)" stroke="#4a4d57" stroke-width="6"/>
 <circle cx="490" cy="150" r="76" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
-<g transform="translate(490 150) rotate(45)" fill="${a}">
-  <rect x="-13" y="-13" width="26" height="26"/>
-  <rect x="-47" y="-13" width="20" height="26"/>
-  <rect x="27" y="-13" width="20" height="26"/>
-  <rect x="-13" y="-47" width="26" height="20"/>
-  <rect x="-13" y="27" width="26" height="20"/>
+<g transform="translate(490 150) scale(80)" fill="${a}">
+  <path d="M0 -0.17 L0.17 0 L0 0.17 L-0.17 0 Z"/>
+  <path d="M-0.58 -0.17 L-0.41 0 L-0.58 0.17 L-0.75 0 Z"/>
+  <path d="M0.58 -0.17 L0.75 0 L0.58 0.17 L0.41 0 Z"/>
+  <path d="M-0.48 -0.30 L0 -0.78 L0.48 -0.30 L0.31 -0.13 L0 -0.44 L-0.31 -0.13 Z"/>
+  <path d="M-0.48 0.30 L0 0.78 L0.48 0.30 L0.31 0.13 L0 0.44 L-0.31 0.13 Z"/>
 </g>
-<path d="M58 226 L72 240 L58 254 L44 240 Z" fill="${a}"/>
+<g transform="translate(60 240) scale(17)" fill="${a}">
+  <path d="M0 -0.17 L0.17 0 L0 0.17 L-0.17 0 Z"/><path d="M-0.58 -0.17 L-0.41 0 L-0.58 0.17 L-0.75 0 Z"/><path d="M0.58 -0.17 L0.75 0 L0.58 0.17 L0.41 0 Z"/>
+  <path d="M-0.48 -0.30 L0 -0.78 L0.48 -0.30 L0.31 -0.13 L0 -0.44 L-0.31 -0.13 Z"/><path d="M-0.48 0.30 L0 0.78 L0.48 0.30 L0.31 0.13 L0 0.44 L-0.31 0.13 Z"/>
+</g>
 <text x="84" y="256" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="800" font-size="46" letter-spacing="4" fill="${a}">${esc(b.word)}</text>
 <rect x="44" y="296" width="${pillW}" height="62" rx="18" fill="#e6ead2"/>
 <text x="${44 + pillW / 2}" y="340" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="900" font-size="36"><tspan fill="#5d6a45">${esc(label)}</tspan><tspan fill="#0b0b0b"> ${esc(unit)}</tspan></text>
