@@ -84,26 +84,24 @@ function almadarSvg(label) {
   <circle cx="70" cy="345" r="14"/><circle cx="150" cy="372" r="10"/>
 </g>`;
   const logo = (x, y, size) => `<g transform="translate(${x} ${y})">
-  <g transform="translate(${-size * 1.6} ${-size * 1.25}) scale(${size / 60})" fill="none" stroke="#ffffff" stroke-linecap="round">
+  <g transform="translate(${-size * 0.75} ${size * 0.55}) scale(${size / 75})" fill="none" stroke="#ffffff" stroke-linecap="round">
     <path d="M-30 30 C -5 0, 25 -14, 58 -20" stroke-width="9"/><path d="M-20 48 C 5 22, 32 10, 62 6" stroke-width="6" stroke-opacity="0.85"/>
   </g>
   <text text-anchor="end" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-weight="800" font-size="${size}" fill="#ffffff">المدار الجديد</text>
 </g>`;
   if (!label) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">${bg}
-${logo(470, 215, 76)}
-<text x="320" y="270" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="26" letter-spacing="2" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
+${logo(500, 160, 76)}
+<text x="320" y="300" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="26" letter-spacing="2" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
 </svg>`;
   }
-  const big = String(label).length > 2 ? 170 : 230;
+  const long = String(label).length > 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">${bg}
-<text x="${408}" y="${big > 200 ? 262 : 250}" text-anchor="middle" font-family="Helvetica Neue, Arial Black, Arial, sans-serif" font-weight="900" font-size="${big}" fill="#9fc9cc" transform="translate(9 9)">${esc(label)}</text>
-<text x="${408}" y="${big > 200 ? 262 : 250}" text-anchor="middle" font-family="Helvetica Neue, Arial Black, Arial, sans-serif" font-weight="900" font-size="${big}" fill="url(#num)">${esc(label)}</text>
-<circle cx="120" cy="150" r="82" fill="#ffe44d"/>
-<text x="120" y="${String(label).length > 2 ? 160 : 166}" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="${String(label).length > 2 ? 56 : 72}" fill="#1b1b1b">${esc(label)}</text>
-<text x="120" y="204" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="700" font-size="24" fill="#1b1b1b">د.ل</text>
-${logo(608, 350, 36)}
-<text x="608" y="382" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="17" letter-spacing="1" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
+<circle cx="160" cy="170" r="108" fill="#ffe44d"/>
+<text x="160" y="${long ? 186 : 196}" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="${long ? 82 : 104}" fill="#1b1b1b">${esc(label)}</text>
+<text x="160" y="240" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="700" font-size="30" fill="#1b1b1b">د.ل</text>
+${logo(600, 170, 58)}
+<text x="520" y="272" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="22" letter-spacing="1" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
 </svg>`;
 }
 
