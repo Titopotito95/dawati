@@ -312,3 +312,8 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .table .money-net { align-items: center; }
 .qty-note { white-space: nowrap; }
 @media (max-width: 600px) { .acc-main .qty-note { display: block; } }
+@media (min-width: 601px) {
+  .table-center th, .table-center td, .table-center .num { text-align: center; vertical-align: middle; }
+  .agents-table td:first-child, .agents-table th:first-child { text-align: start; }
+  .agents-table td b { overflow-wrap: anywhere; }
+}

@@ -130,7 +130,7 @@ export default async function OwnerAgent({ params, searchParams }) {
         <h2>آخر الطلبات</h2>
         {orders.length === 0 ? <div className="empty">لا توجد طلبات</div> : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-center">
               <thead><tr><th className="num">#</th><th>الكرت</th><th className="num">الكمية</th><th className="num">المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {orders.map((o) => (

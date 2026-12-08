@@ -39,7 +39,7 @@ export default async function OwnerAgents({ searchParams }) {
           <div className="empty">لا يوجد وكلاء بعد</div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-center agents-table">
               <thead>
                 <tr><th>الوكيل</th><th>الهاتف</th><th>الرصيد</th><th>إجمالي المشتريات</th><th>طلبات تنتظر</th><th>الحالة</th><th></th></tr>
               </thead>
@@ -47,9 +47,9 @@ export default async function OwnerAgents({ searchParams }) {
                 {agents.map((a) => (
                   <tr key={a.id}>
                     <td><b>{a.username}</b></td>
-                    <td dir="ltr">{a.phone || "—"}</td>
-                    <td><b>{formatMoney(a.balance)}</b></td>
-                    <td>{formatMoney(a.spent)}</td>
+                    <td><bdi className="nowrap">{a.phone || "—"}</bdi></td>
+                    <td><b><bdi className="nowrap">{formatMoney(a.balance)}</bdi></b></td>
+                    <td><bdi className="nowrap">{formatMoney(a.spent)}</bdi></td>
                     <td>{a.pending ? <span className="badge">{a.pending}</span> : "—"}</td>
                     <td>{a.active ? <span className="status status-delivered">نشط</span> : <span className="status status-cancelled">موقوف</span>}</td>
                     <td><Link className="btn btn-small" href={`/owner/agents/${a.id}`}>إدارة / شحن</Link></td>
