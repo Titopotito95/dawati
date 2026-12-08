@@ -33,58 +33,110 @@ function heroCards(all) {
 
 /**
  * The public website: anyone can open it. Cards, pictures and prices, nothing about any agent.
- * The ☰ menu (top left) holds «دخول الوكلاء»: only agents the owner created can log in.
+ * The 👤 button (top left) holds the agent login: only agents the owner created can log in.
+ * The ☰ menu lists the sections; the search bar filters the cards (?q=).
  * `base` is the path the section links point to.
  */
+/** Arabic-friendly match: أ/إ/آ→ا, ة→ه, ى→ي, no diacritics, any case. */
+function norm(t) {
+  return String(t || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/\s+/g, " ").trim();
+}
+
+/** Quick searches under the search bar. */
+const QUICK = ["ليبيانا", "المدار", "LTT", "beIN", "ببجي", "فري فاير", "بلايستيشن", "إكس بوكس", "ستيم", "جوجل بلاي", "شاهد", "نتفليكس"];
+
 export default async function Storefront({ searchParams, base = "/" }) {
   const sp = await searchParams;
   const [all, agentId] = await Promise.all([listProducts(), currentAgentId()]);
   const categories = [...new Set(all.map((p) => p.category).filter(Boolean))];
   const cat = typeof sp?.c === "string" && categories.includes(sp.c) ? sp.c : null;
-  const products = cat ? all.filter((p) => p.category === cat) : all;
+  const q = typeof sp?.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const words = norm(q).split(" ").filter(Boolean);
+  const products = all.filter((p) => {
+    if (cat && p.category !== cat) return false;
+    if (!words.length) return true;
+    const hay = norm(`${p.name} ${p.category} ${p.description} ${p.art_brand || ""}`);
+    return words.every((w) => hay.includes(w));
+  });
   const available = all.filter((p) => p.in_stock).length;
   const href = (c) => (c ? `${base}?c=${encodeURIComponent(c)}#cards` : `${base}#cards`);
+  const searching = !!q;
   return (
     <div className="site">
+      <div className="site-strip">
+        <span>🇱🇾 كروت الشحن والألعاب في ليبيا</span>
+        <span className="hide-sm">⚡ الكود يصلك في لوحتك فور تجهيزه</span>
+        <span>{available} كرت متوفر</span>
+      </div>
       <header className="site-nav">
-        <Link href={base} className="site-brand">
-          <span className="site-logo" aria-hidden="true">🎴</span>
-          <span>{STORE_NAME}</span>
-        </Link>
-        <details className="menu">
-          <summary aria-label="القائمة">
-            <span className="burger" aria-hidden="true"><i /><i /><i /></span>
-          </summary>
-          <nav className="menu-panel">
-            {agentId ? (
-              <div className="menu-login">
-                <Link href="/agent/orders" className="menu-item menu-main">👤 لوحتي</Link>
-                <form action={agentLogout}>
-                  <button type="submit" className="btn btn-small btn-ghost btn-block">تسجيل الخروج</button>
+        <div className="nav-start">
+          <details className="menu">
+            <summary aria-label="القائمة">
+              <span className="burger" aria-hidden="true"><i /><i /><i /></span>
+            </summary>
+            <nav className="menu-panel">
+              <b className="menu-title menu-pad">الأقسام</b>
+              <Link href={href(null)} className="menu-item">🎴 كل الكروت</Link>
+              {categories.map((c) => (
+                <Link key={c} href={href(c)} className="menu-item">{ICONS[c] || "•"} {c}</Link>
+              ))}
+            </nav>
+          </details>
+          <Link href={base} className="site-brand">
+            <span className="site-logo" aria-hidden="true">🎴</span>
+            <span>{STORE_NAME}</span>
+          </Link>
+        </div>
+        <div className="nav-end">
+          <details className="menu account">
+            <summary aria-label={agentId ? "حسابي" : "دخول الوكلاء"} className={agentId ? "icon-btn icon-on" : "icon-btn"}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </summary>
+            <div className="menu-panel">
+              {agentId ? (
+                <div className="menu-login">
+                  <b className="menu-title">👤 حسابي</b>
+                  <Link href="/agent/orders" className="menu-item menu-main">لوحتي</Link>
+                  <Link href="/agent/orders" className="menu-item">📦 طلباتي</Link>
+                  <Link href="/agent/wallet" className="menu-item">💳 محفظتي</Link>
+                  <form action={agentLogout}>
+                    <button type="submit" className="btn btn-small btn-ghost btn-block">تسجيل الخروج</button>
+                  </form>
+                </div>
+              ) : (
+                <form action={agentLogin} className="menu-login form">
+                  <b className="menu-title">🔐 تسجيل دخول الوكلاء</b>
+                  <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على اسم الدخول والرمز من الإدارة.</p>
+                  <label>اسم الوكيل
+                    <input name="username" required autoComplete="username" />
+                  </label>
+                  <label>الرمز
+                    <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
+                  </label>
+                  <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
                 </form>
-              </div>
-            ) : (
-              <form action={agentLogin} className="menu-login form">
-                <b className="menu-title">🔐 تسجيل دخول الوكلاء</b>
-                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على اسم الدخول والرمز من الإدارة.</p>
-                <label>اسم الوكيل
-                  <input name="username" required autoComplete="username" />
-                </label>
-                <label>الرمز
-                  <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
-                </label>
-                <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
-              </form>
-            )}
-            <div className="menu-sep" />
-            <Link href={href(null)} className="menu-item">🎴 كل الكروت</Link>
-            {categories.map((c) => (
-              <Link key={c} href={href(c)} className="menu-item">{ICONS[c] || "•"} {c}</Link>
-            ))}
-          </nav>
-        </details>
+              )}
+            </div>
+          </details>
+        </div>
       </header>
+      <form className="site-search" action={base} role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
+        {cat ? <input type="hidden" name="c" value={cat} /> : null}
+        <button className="btn btn-small" type="submit">بحث</button>
+      </form>
+      <div className="quick">
+        {QUICK.map((w) => (
+          <Link key={w} href={`${base}?q=${encodeURIComponent(w)}#cards`} className={norm(q) === norm(w) ? "quick-chip quick-on" : "quick-chip"}>{w}</Link>
+        ))}
+      </div>
 
+      {searching ? null : (<>
       <section className="hero">
         <div className="hero-text">
           <span className="hero-tag">🇱🇾 ليبيا</span>
@@ -95,9 +147,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
           </p>
           <div className="hero-actions">
             <a href="#cards" className="btn">تصفح الكروت</a>
-            {agentId
-              ? <Link href="/agent/orders" className="btn btn-ghost">لوحتي</Link>
-              : <Link href="/agent/login" className="btn btn-ghost">دخول الوكلاء</Link>}
+            {agentId ? <Link href="/agent/orders" className="btn btn-ghost">لوحتي</Link> : null}
           </div>
         </div>
         <div className="hero-cards" aria-hidden="true">
@@ -112,9 +162,16 @@ export default async function Storefront({ searchParams, base = "/" }) {
         <div className="feature"><b>🔒 آمن</b><span>حسابات الوكلاء تنشئها الإدارة فقط</span></div>
         <div className="feature"><b>💳 محفظة</b><span>رصيد الوكيل يُخصم تلقائياً عند الشراء</span></div>
       </section>
+      </>)}
 
       <section id="cards" className="site-cards">
-        <h2>الكروت والأسعار</h2>
+        {searching ? (
+          <div className="search-head">
+            <h2>نتائج البحث عن «{q}»</h2>
+            <span className="muted">{products.length ? `${products.length} كرت` : ""}</span>
+            <Link href={base} className="link-small">✕ مسح البحث</Link>
+          </div>
+        ) : <h2>الكروت والأسعار</h2>}
         {categories.length > 1 ? (
           <div className="chips">
             <Link href={href(null)} className={!cat ? "chip chip-on" : "chip"}>الكل</Link>
@@ -123,7 +180,9 @@ export default async function Storefront({ searchParams, base = "/" }) {
             ))}
           </div>
         ) : null}
-        {products.length === 0 ? <div className="empty">لا توجد كروت حالياً</div> : (
+        {products.length === 0 ? (
+          <div className="empty">{searching ? `لا يوجد كرت باسم «${q}». جرّب كلمة أخرى.` : "لا توجد كروت حالياً"}</div>
+        ) : (
           <div className="grid">
             {products.map((p) => (
               <Link key={p.id} href={`/agent/buy/${p.id}`} className={p.in_stock ? "card card-link" : "card card-link card-out"}>

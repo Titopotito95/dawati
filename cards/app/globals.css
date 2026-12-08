@@ -478,3 +478,29 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .menu-title { font-size: 1rem; }
 .menu-login .menu-note { margin: 0; }
 .menu-sep { height: 1px; background: var(--line); margin: .45rem .2rem; }
+
+/* ---------- website header: strip, account, search */
+.site-strip { display: flex; justify-content: center; gap: 1.4rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted);
+  padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.site-strip span:first-child { color: var(--accent); font-weight: 600; }
+.nav-start, .nav-end { display: flex; align-items: center; gap: .7rem; }
+.nav-end .menu-panel { inset-inline-end: auto; inset-inline-start: 0; }
+.site-nav .menu:not(.account) .menu-panel { inset-inline-end: auto; inset-inline-start: 0; }
+.icon-btn { width: 46px; height: 42px; border: 1px solid var(--line); border-radius: 12px; display: grid; place-items: center; background: var(--panel); color: var(--text); }
+.icon-on { border-color: var(--accent); color: var(--accent); }
+.menu.account[open] .icon-btn { border-color: var(--accent); }
+.menu-pad { padding: .4rem .8rem .2rem; }
+.site-search { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 .6rem; padding: .35rem .4rem .35rem .9rem; padding-inline-start: .9rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--muted); }
+.site-search:focus-within { border-color: var(--accent); }
+.site-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .55rem 0; font-size: 1rem; color: var(--text); outline: none; box-shadow: none; }
+.site-search input::-webkit-search-cancel-button { filter: invert(1) opacity(.5); }
+.quick { display: flex; gap: .45rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: none; }
+.quick::-webkit-scrollbar { display: none; }
+.quick-chip { white-space: nowrap; font-size: .85rem; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.quick-chip:hover { color: var(--text); border-color: var(--muted); }
+.quick-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.search-head { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin: 1.2rem 0 .6rem; }
+.search-head h2 { margin: 0; }
+@media (max-width: 600px) { .site-brand { font-size: 1.05rem; } .site-strip { gap: .8rem; } }
+.site-nav .menu.account .menu-panel { inset-inline-start: auto; inset-inline-end: 0; }
