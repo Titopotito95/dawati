@@ -1,21 +1,16 @@
-import { cardSvg } from "@/lib/cardArt";
+import { imageSrc } from "@/lib/cardImage";
 
 /**
- * Card picture. Real photos (/cards/…) and uploaded pictures (/img/…) are files; the drawn
- * pictures of ready-made cards are put straight into the page (no extra request), so rows of
- * cards show at once while swiping.
+ * Card picture: a photo (/cards/…), the company's picture, an uploaded picture (/img/…) or our
+ * drawn art put straight into the page; a coloured tile with the name when there is nothing.
  */
 export default function CardImage({ product, eager = false }) {
-  const loading = eager ? "eager" : "lazy";
-  if (product.picture) {
-    return <img className="card-img card-photo" src={product.picture} alt={product.name} loading={loading} decoding="async" />;
-  }
-  if (product.art_brand && !product.uploaded) {
-    const src = "data:image/svg+xml;utf8," + encodeURIComponent(cardSvg(product.art_brand, product.art_label, product.art_unit));
-    return <img className="card-img" src={src} alt={product.name} decoding="async" />;
-  }
-  if (product.has_image) {
-    return <img className="card-img" src={`/img/${product.id}?v=${product.v}`} alt={product.name} loading={loading} decoding="async" />;
+  const img = imageSrc(product);
+  if (img) {
+    return (
+      <img className={img.photo ? "card-img card-photo" : "card-img"} src={img.src} alt={product.name}
+        loading={eager ? "eager" : "lazy"} decoding="async" />
+    );
   }
   let h = 0;
   for (const ch of product.name) h = (h * 31 + ch.charCodeAt(0)) % 360;

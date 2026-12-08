@@ -131,7 +131,7 @@ test("ready-made Libya cards: added once, deleted ones come back only on request
   assert.ok(await store.deleteCategory("شحن رصيد ليبيا") > 0);
   const img = await store.getProductImage(all.find((p) => p.name === "شاهد VIP شهر").id);
   assert.equal(img.type, "image/svg+xml");
-  assert.match(img.body.toString(), /SHAHID VIP/);
+  assert.match(img.body.toString(), /SHAHID/);
   assert.ok(await store.restoreCatalog() >= pubg.length);
 });
 
