@@ -692,14 +692,27 @@ export async function countPending() {
   return r.rows[0].n;
 }
 
-export async function stats() {
+/** Periods for the sales figure on the owner's orders page: key → [label, days]. */
+export const SALES_PERIODS = {
+  week: ["آخر أسبوع", 7],
+  "3w": ["آخر 3 أسابيع", 21],
+  month: ["آخر شهر", 30],
+  "3m": ["آخر 3 شهور", 91],
+  "6m": ["آخر 6 شهور", 182],
+  year: ["آخر سنة", 365],
+};
+
+export async function stats(salesPeriod = "month") {
+  const days = (SALES_PERIODS[salesPeriod] || SALES_PERIODS.month)[1];
   const db = await getDb();
   const r = await db.query(
     `select
        (select count(*)::int from cs_orders o where ${TODO}) as pending,
-       (select coalesce(sum(total - refunded * unit_price),0)::bigint from cs_orders where status = 'delivered' and created_at > now() - interval '30 days') as sales30,
+       (select coalesce(sum(total - refunded * unit_price),0)::bigint from cs_orders
+         where status = 'delivered' and created_at > now() - make_interval(days => $1::int)) as sales30,
        (select coalesce(sum(balance),0)::bigint from cs_agents) as wallets,
        (select count(*)::int from cs_agents where active) as agents`,
+    [days],
   );
   return r.rows[0];
 }

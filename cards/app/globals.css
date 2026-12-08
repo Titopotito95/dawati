@@ -304,3 +304,5 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .wallet-table td:nth-child(5):empty { display: none; }
 }
 .period-chips { align-items: center; margin: .3rem 0 .5rem; }
+.stat-head { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.stat-select { width: auto; padding: .15rem 1.6rem .15rem .5rem; font-size: .85rem; border-radius: 8px; background-color: var(--bg, #0b1222); color: var(--accent); border: 1px solid var(--line); cursor: pointer; min-height: 0; }

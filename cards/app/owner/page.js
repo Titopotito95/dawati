@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
-import { listOrders, stats } from "@/lib/store";
+import { listOrders, stats, SALES_PERIODS } from "@/lib/store";
+import SalesPeriod from "@/components/SalesPeriod";
 import { formatMoney } from "@/lib/money";
 import { flash, formatDate } from "@/lib/format";
 import { deliver, cancel, saveCodes, refundRest, refundOne } from "./actions";
@@ -27,21 +28,25 @@ export default async function OwnerOrders({ searchParams }) {
   const sp = await searchParams;
   const f = flash(sp);
   const filter = FILTERS.some(([k]) => k === sp?.s) ? sp.s : "pending";
-  const [orders, s] = await Promise.all([listOrders({ status: filter === "all" ? undefined : filter }), stats()]);
+  const salesPeriod = SALES_PERIODS[sp?.sp] ? sp.sp : "month";
+  const [orders, s] = await Promise.all([listOrders({ status: filter === "all" ? undefined : filter }), stats(salesPeriod)]);
   const firstTodo = orders.find((o) => o.status === "pending" || o.missing > 0)?.id;
   return (
     <OwnerShell active="orders" owner={owner}>
       <AutoRefresh seconds={20} />
       <div className="stats">
         <div className="stat"><span>طلبات تنتظر</span><b className={s.pending ? "hot" : ""}>{s.pending}</b></div>
-        <div className="stat"><span>مبيعات آخر 30 يوم</span><b>{formatMoney(s.sales30)}</b></div>
+        <div className="stat">
+          <span className="stat-head">مبيعات <SalesPeriod value={salesPeriod} options={Object.entries(SALES_PERIODS).map(([k, [l]]) => [k, l])} /></span>
+          <b>{formatMoney(s.sales30)}</b>
+        </div>
         <div className="stat"><span>أرصدة الوكلاء</span><b>{formatMoney(s.wallets)}</b></div>
         <div className="stat"><span>وكلاء نشطون</span><b>{s.agents}</b></div>
       </div>
       <Flash {...f} />
       <div className="chips">
         {FILTERS.map(([k, label]) => (
-          <Link key={k} href={k === "pending" ? "/owner" : `/owner?s=${k}`} className={filter === k ? "chip chip-on" : "chip"}>{label}</Link>
+          <Link key={k} href={(k === "pending" ? "/owner" : `/owner?s=${k}`) + (salesPeriod !== "month" ? `${k === "pending" ? "?" : "&"}sp=${salesPeriod}` : "")} className={filter === k ? "chip chip-on" : "chip"}>{label}</Link>
         ))}
       </div>
       {orders.length === 0 ? (

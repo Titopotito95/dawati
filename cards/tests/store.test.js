@@ -318,3 +318,17 @@ test("wallet movements period filter", async () => {
   assert.equal((await store.walletHistory(ag, 100, "month")).length, 1);
   assert.equal((await store.walletHistory(ag, 100, "6m")).length, 2);
 });
+
+test("sales figure follows the chosen period", async () => {
+  const ag = await store.createAgent({ username: "Sales Period", password: "secret8" });
+  const pid = await store.createProduct({ name: "Sales card", category: "x", description: "", price: 1000 });
+  await store.adjustWallet(ag, 5000, "topup", "");
+  const o = await store.placeOrder({ agentId: ag, productId: pid, quantity: 1, note: "", idempotencyKey: "sp1" });
+  await store.deliverOrder(o.id, ["S1"], "");
+  const { getDb } = await import("../lib/db.js");
+  await (await getDb()).query(`update cs_orders set created_at = now() - interval '60 days' where id = $1`, [o.id]);
+  const month = Number((await store.stats("month")).sales30);
+  const three = Number((await store.stats("3m")).sales30);
+  assert.equal(three - month, 1000);
+  assert.equal(Number((await store.stats()).sales30), month);
+});
