@@ -1,9 +1,10 @@
 /**
- * Cloudflare entry point. Static files (/_next/static/…, /cards/…) are kept in Workers KV
- * (uploaded by scripts/upload-static.mjs) and served here; every other request goes to the
- * Next.js app built by OpenNext.
+ * Cloudflare entry point. Static files (/_next/static/…, /cards/…) are packed into the Worker
+ * (scripts/embed-static.mjs) and served here, with Workers KV as a fallback; every other
+ * request goes to the Next.js app built by OpenNext.
  */
 import openNext from "./.open-next/worker.js";
+import EMBEDDED from "./.open-next/static-files.mjs";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -22,9 +23,8 @@ const TYPES = {
 };
 
 async function fromKv(env, pathname) {
-  if (!env.STATIC) return null;
   const key = decodeURIComponent(pathname);
-  const value = await env.STATIC.get(key, { type: "arrayBuffer", cacheTtl: 3600 });
+  const value = EMBEDDED[key] || (env.STATIC ? await env.STATIC.get(key, { type: "arrayBuffer", cacheTtl: 3600 }) : null);
   if (!value) return null;
   const ext = key.split(".").pop().toLowerCase();
   return new Response(value, {

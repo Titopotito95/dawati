@@ -8,6 +8,8 @@
   "kv_namespaces": [{ "binding": "STATIC", "id": "b0c0cf2141454eb98f5e8e0b8a2fea83" }],
   // Run the site close to the Supabase database (Paris) instead of close to each visitor.
   "placement": { "mode": "smart" },
+  // Static files packed into the Worker by scripts/embed-static.mjs.
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }],
   "workers_dev": true,
   "observability": { "enabled": true }
 }

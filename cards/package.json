@@ -9,7 +9,7 @@
     "start": "next start -p 3100",
     "test": "node --test tests/*.test.js",
     "cf:build": "opennextjs-cloudflare build --openNextConfigPath open-next.config.mjs",
-    "cf:deploy": "opennextjs-cloudflare build --openNextConfigPath open-next.config.mjs && node scripts/upload-static.mjs && wrangler deploy"
+    "cf:deploy": "opennextjs-cloudflare build --openNextConfigPath open-next.config.mjs && node scripts/embed-static.mjs && wrangler deploy"
   },
   "engines": {
     "node": ">=20"
