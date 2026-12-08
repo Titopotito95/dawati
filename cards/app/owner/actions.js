@@ -87,6 +87,17 @@ export async function deliver(fd) {
   });
 }
 
+export async function saveCodes(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.saveOrderCodes(id, fd.getAll("code").map((c) => String(c))), {
+    okPath: "/owner",
+    okMsg: "تم حفظ الأكواد وإرسالها للوكيل",
+    errPath: "/owner",
+  });
+}
+
 export async function cancel(fd) {
   await requireOwner();
   const id = str(fd, "id");

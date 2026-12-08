@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { listOrders, stats } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
 import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
-import { deliver, cancel } from "./actions";
+import { deliver, cancel, saveCodes } from "./actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
@@ -84,6 +84,17 @@ export default async function OwnerOrders({ searchParams }) {
               ) : (
                 <>
                   {o.codes ? <CodeList codes={o.codes} /> : null}
+                  {o.status === "delivered" && o.missing > 0 ? (
+                    <div className="missing-box">
+                      <p className="notice">⚠️ هذا الطلب فيه {o.quantity} كروت ووصل للوكيل {o.quantity - o.missing} كود فقط. أكمل الأكواد الناقصة ({o.missing}):</p>
+                      <CodesForm o={o} label="حفظ وإرسال الأكواد ✓" />
+                    </div>
+                  ) : o.status === "delivered" ? (
+                    <details className="edit-codes">
+                      <summary>تعديل الأكواد</summary>
+                      <CodesForm o={o} label="حفظ الأكواد" />
+                    </details>
+                  ) : null}
                   {o.owner_note ? <p className="note">ملاحظتك: {o.owner_note}</p> : null}
                   {o.handled_at ? <p className="muted small">عولج في {formatDate(o.handled_at)}</p> : null}
                 </>
@@ -93,5 +104,21 @@ export default async function OwnerOrders({ searchParams }) {
         </div>
       )}
     </OwnerShell>
+  );
+}
+
+/** One box per card, filled with the codes already sent (for completing or correcting them). */
+function CodesForm({ o, label }) {
+  const have = String(o.codes || "").split("\n").map((c) => c.trim()).filter(Boolean);
+  return (
+    <form action={saveCodes} className="form">
+      <input type="hidden" name="id" value={o.id} />
+      {Array.from({ length: Number(o.quantity) }, (_, i) => (
+        <label key={i}>{o.quantity > 1 ? `كود الكرت ${i + 1} من ${o.quantity}` : "كود الكرت"}
+          <input name="code" required maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" defaultValue={have[i] ?? ""} />
+        </label>
+      ))}
+      <SubmitButton className="btn">{label}</SubmitButton>
+    </form>
   );
 }

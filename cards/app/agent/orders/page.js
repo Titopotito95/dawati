@@ -13,7 +13,7 @@ export default async function AgentOrders({ searchParams }) {
   const agent = await requireAgent();
   const f = flash(await searchParams);
   const orders = await listOrders({ agentId: agent.id, limit: 200 });
-  const waiting = orders.some((o) => o.status === "pending");
+  const waiting = orders.some((o) => o.status === "pending" || o.missing > 0);
   return (
     <AgentShell active="orders" agent={agent}>
       {waiting ? <AutoRefresh seconds={15} /> : null}
@@ -34,6 +34,7 @@ export default async function AgentOrders({ searchParams }) {
               </div>
               {o.status === "pending" ? <p className="muted small">⏳ انتظر، سيصلك الكود قريباً. الإدارة تجهّز طلبك الآن.</p> : null}
               {o.status === "delivered" && o.codes ? <CodeList codes={o.codes} copy /> : null}
+              {o.status === "delivered" && o.missing > 0 ? <p className="muted small">⏳ باقي {o.missing} {o.missing === 1 ? "كود" : "أكواد"}، ستصلك هنا قريباً.</p> : null}
               {o.owner_note ? <p className="note">من الإدارة: {o.owner_note}</p> : null}
             </div>
           ))}

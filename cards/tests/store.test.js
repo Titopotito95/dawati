@@ -56,6 +56,8 @@ test("deliver shows code; cancel refunds the full amount once", async () => {
   await store.deliverOrder(pending.id, [" AAAA-1111 ", "BBBB-2222", "CCCC-3333"], "");
   const done = (await store.listOrders({ agentId })).find((o) => o.id === pending.id);
   assert.equal(done.codes, "AAAA-1111\nBBBB-2222\nCCCC-3333");
+  assert.equal(done.missing, 0);
+  assert.equal(await store.countPending(), 0);
   await assert.rejects(store.cancelOrder(pending.id, ""), store.UserError);
   assert.equal((await store.getAgent(agentId)).balance, 27000);
 
@@ -65,6 +67,20 @@ test("deliver shows code; cancel refunds the full amount once", async () => {
   await assert.rejects(store.cancelOrder(o2.id, ""), store.UserError);
   const kinds = (await store.walletHistory(agentId)).map((t) => t.kind).sort();
   assert.deepEqual(kinds, ["purchase", "purchase", "refund", "topup"]);
+  // an order delivered with fewer codes than cards stays on the owner's list until completed
+  const o3 = await store.placeOrder({ agentId, productId, quantity: 3, note: "", idempotencyKey: "k3" });
+  await store.deliverOrder(o3.id, ["X1", "X2", "X3"], "");
+  const db = await (await import("../lib/db.js")).getDb();
+  await db.query(`update cs_orders set codes = 'ONLY-ONE' where id = $1`, [o3.id]);
+  let [todo] = await store.listOrders({ status: "pending" });
+  assert.equal(todo.id, o3.id);
+  assert.equal(todo.missing, 2);
+  assert.equal(await store.countPending(), 1);
+  await assert.rejects(store.saveOrderCodes(o3.id, ["ONLY-ONE", "", "Z3"]), /3 أكواد/);
+  await store.saveOrderCodes(o3.id, ["ONLY-ONE", "Z2", "Z3"]);
+  assert.equal((await store.listOrders({ status: "pending" })).length, 0);
+  assert.equal(await store.countPending(), 0);
+  await store.adjustWallet(agentId, o3.total, "topup", "test: undo k3");
 });
 
 test("parallel purchases never overdraw the wallet", async () => {

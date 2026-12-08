@@ -412,6 +412,19 @@ export async function deliverOrder(orderId, codes, ownerNote) {
   if (!r.rows[0]) throw new UserError("هذا الطلب تمت معالجته مسبقاً");
 }
 
+/** Owner completes or corrects the codes of an order already delivered: one code for each card. */
+export async function saveOrderCodes(orderId, codes) {
+  const list = (codes || []).map((c) => String(c ?? "").trim());
+  if (list.some((c) => c.length > 500)) throw new UserError("الكود طويل جداً");
+  const db = await getDb();
+  const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
+  if (!o || o.status !== "delivered") throw new UserError("هذا الطلب ليس طلباً مسلّماً");
+  if (list.length !== Number(o.quantity) || list.some((c) => !c)) {
+    throw new UserError(`هذا الطلب فيه ${o.quantity} كروت: اكتب كوداً لكل كرت (${o.quantity} أكواد)`);
+  }
+  await db.query(`update cs_orders set codes = $2, handled_at = now() where id = $1 and status = 'delivered'`, [orderId, list.join("\n")]);
+}
+
 /** Owner cancels a pending order: the full amount goes back to the agent's wallet. */
 export async function cancelOrder(orderId, ownerNote) {
   const db = await getDb();
@@ -432,11 +445,18 @@ export async function cancelOrder(orderId, ownerNote) {
   });
 }
 
+/** SQL: how many cards of order `o` still have no code (0 when every card has one). */
+const MISSING = `greatest(o.quantity - coalesce(cardinality(array_remove(string_to_array(o.codes, E'\\n'), '')), 0), 0)`;
+/** SQL: orders the owner still has to act on — new orders, and delivered ones missing codes. */
+const TODO = `(o.status = 'pending' or (o.status = 'delivered' and ${MISSING} > 0))`;
+
 export async function listOrders({ status, agentId, limit = 200 } = {}) {
   const db = await getDb();
   const where = [];
   const params = [];
-  if (status) {
+  if (status === "pending") {
+    where.push(TODO);
+  } else if (status) {
     params.push(status);
     where.push(`o.status = $${params.length}`);
   }
@@ -447,10 +467,11 @@ export async function listOrders({ status, agentId, limit = 200 } = {}) {
   params.push(limit);
   const r = await db.query(
     `select o.id, o.no, o.product_name, o.unit_price, o.quantity, o.total, o.status, o.agent_note, o.codes,
-            o.owner_note, o.created_at, o.handled_at, a.username as agent_name, a.phone as agent_phone
+            o.owner_note, o.created_at, o.handled_at, a.username as agent_name, a.phone as agent_phone,
+            case when o.status = 'delivered' then ${MISSING} else 0 end::int as missing
        from cs_orders o join cs_agents a on a.id = o.agent_id
       ${where.length ? "where " + where.join(" and ") : ""}
-      order by (o.status = 'pending') desc, o.created_at desc limit $${params.length}`,
+      order by ${TODO} desc, o.created_at desc limit $${params.length}`,
     params,
   );
   return r.rows;
@@ -458,7 +479,7 @@ export async function listOrders({ status, agentId, limit = 200 } = {}) {
 
 export async function countPending() {
   const db = await getDb();
-  const r = await db.query(`select count(*)::int as n from cs_orders where status = 'pending'`);
+  const r = await db.query(`select count(*)::int as n from cs_orders o where ${TODO}`);
   return r.rows[0].n;
 }
 
@@ -466,7 +487,7 @@ export async function stats() {
   const db = await getDb();
   const r = await db.query(
     `select
-       (select count(*)::int from cs_orders where status = 'pending') as pending,
+       (select count(*)::int from cs_orders o where ${TODO}) as pending,
        (select coalesce(sum(total),0)::bigint from cs_orders where status = 'delivered' and created_at > now() - interval '30 days') as sales30,
        (select coalesce(sum(balance),0)::bigint from cs_agents) as wallets,
        (select count(*)::int from cs_agents where active) as agents`,

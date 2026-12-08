@@ -201,3 +201,6 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .code-row .codes { margin: 0; flex: 1 1 12rem; display: block; }
 .code-n { color: var(--muted, #94a3b8); font-size: .85rem; min-width: 3.2rem; }
 .code-row .codes { font-size: .92rem; padding: .55rem .7rem; flex: 1 1 0; min-width: 0; }
+.missing-box { margin-top: .6rem; }
+.edit-codes { margin-top: .4rem; }
+.edit-codes > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
