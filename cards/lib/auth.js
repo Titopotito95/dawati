@@ -66,10 +66,10 @@ export async function requireOwner() {
 }
 
 /** The logged-in, active agent, or a redirect to the agent login page. */
-export async function requireAgent() {
+export async function requireAgent(next) {
   const id = await sessionSubject("agent");
   const agent = id ? await getAgent(id) : null;
-  if (!agent || !agent.active) redirect("/agent/login");
+  if (!agent || !agent.active) redirect(next ? `/agent/login?next=${encodeURIComponent(next)}` : "/agent/login");
   return agent;
 }
 

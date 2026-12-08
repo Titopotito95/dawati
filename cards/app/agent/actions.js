@@ -20,7 +20,8 @@ export async function agentLogin(fd) {
   await store.clearFailures(key);
   await startSession("agent", res.id);
   await store.logLogin("agent", res.id);
-  redirect("/agent");
+  const next = str(fd, "next");
+  redirect(/^\/agent\/buy\/[0-9a-f-]{36}$/i.test(next) ? next : "/agent");
 }
 
 export async function agentLogout() {

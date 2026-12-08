@@ -21,8 +21,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BuyCard({ params, searchParams }) {
-  const agent = await requireAgent();
   const { id } = await params;
+  const agent = await requireAgent(isUuid(id) ? `/agent/buy/${id}` : undefined);
   if (!isUuid(id)) notFound();
   const p = await getProduct(id);
   if (!p || !p.active) notFound();

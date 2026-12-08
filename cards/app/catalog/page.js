@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listProducts } from "@/lib/store";
 import { STORE_NAME } from "@/lib/brand";
 import CardImage from "@/components/CardImage";
+import { formatMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +12,9 @@ export const metadata = {
 };
 
 /**
- * Public showcase: anyone can open it without logging in. It shows the cards the owner has not
- * hidden, with their pictures and whether they are available. No prices (agents set their own)
- * and no buying here: people buy from an agent.
+ * Public showcase: anyone can open it without logging in. Same cards, pictures and prices as the
+ * agents' page, but nothing about any agent (no balance, orders or history). «شراء» opens the buy
+ * page, which asks for the agent login first.
  */
 export default async function Catalog({ searchParams }) {
   const sp = await searchParams;
@@ -35,7 +36,7 @@ export default async function Catalog({ searchParams }) {
         <h1>كل الكروت المتوفرة لدينا</h1>
         <p className="muted">
           {available} كرت متوفر الآن: شحن رصيد ليبيا، قنوات الرياضة، الألعاب، المتاجر والاشتراكات.
-          للشراء تواصل مع أحد وكلائنا.
+          للشراء اضغط «شراء» وسجّل الدخول بحساب الوكيل.
         </p>
       </section>
       {categories.length > 1 ? (
@@ -49,19 +50,18 @@ export default async function Catalog({ searchParams }) {
       {products.length === 0 ? <div className="empty">لا توجد كروت حالياً</div> : (
         <div className="grid">
           {products.map((p) => (
-            <div key={p.id} className={p.in_stock ? "card" : "card card-out"}>
+            <Link key={p.id} href={`/agent/buy/${p.id}`} className={p.in_stock ? "card card-link" : "card card-link card-out"}>
               <CardImage product={p} />
               <div className="card-body">
                 {p.category ? <span className="cat">{p.category}</span> : null}
                 <h3>{p.name}</h3>
                 {p.description ? <p className="muted small clamp">{p.description}</p> : null}
                 <div className="card-foot">
-                  {p.in_stock
-                    ? <span className="status status-delivered">✓ متوفر</span>
-                    : <span className="status status-pending">غير متوفر حالياً</span>}
+                  <div className="price">{formatMoney(p.price)}</div>
+                  {p.in_stock ? <span className="btn btn-small">شراء</span> : <span className="status status-pending">غير متوفر</span>}
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}

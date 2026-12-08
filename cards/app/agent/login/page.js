@@ -11,8 +11,10 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "دخول الوكلاء" };
 
 export default async function AgentLogin({ searchParams }) {
-  if (await currentAgentId()) redirect("/agent");
-  const f = flash(await searchParams);
+  const sp = await searchParams;
+  const next = typeof sp?.next === "string" && /^\/agent\/buy\/[0-9a-f-]{36}$/i.test(sp.next) ? sp.next : "";
+  if (await currentAgentId()) redirect(next || "/agent");
+  const f = flash(sp);
   return (
     <main className="center-page">
       <div className="panel narrow">
@@ -20,7 +22,9 @@ export default async function AgentLogin({ searchParams }) {
         <h1>دخول الوكيل</h1>
         <p className="muted">{STORE_NAME}</p>
         <Flash {...f} />
+        {next ? <p className="notice">سجّل الدخول لإكمال الشراء.</p> : null}
         <form action={agentLogin} className="form">
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <label>اسم الوكيل
             <input name="username" required autoComplete="username" />
           </label>
