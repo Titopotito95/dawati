@@ -28,6 +28,7 @@ export default async function OwnerOrders({ searchParams }) {
   const f = flash(sp);
   const filter = FILTERS.some(([k]) => k === sp?.s) ? sp.s : "pending";
   const [orders, s] = await Promise.all([listOrders({ status: filter === "all" ? undefined : filter }), stats()]);
+  const firstTodo = orders.find((o) => o.status === "pending" || o.missing > 0)?.id;
   return (
     <OwnerShell active="orders" owner={owner}>
       <AutoRefresh seconds={20} />
@@ -51,7 +52,7 @@ export default async function OwnerOrders({ searchParams }) {
             <OrderBox
               key={o.id}
               o={o}
-              fixed={o.status === "pending" || o.missing > 0}
+              open={o.id === firstTodo}
               head={
                 <>
                   <div className="acc-main">

@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { getAgent, walletHistory, listOrders } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
-import { flash, formatDate, STATUS_LABEL, TX_LABEL } from "@/lib/format";
+import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
 import { isUuid } from "@/lib/actionHelpers";
 import { wallet, resetAgentPassword, editAgent, toggleAgent } from "../../actions";
 import OwnerShell from "@/components/OwnerShell";
+import WalletTable from "@/components/WalletTable";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
 import CopyButton from "@/components/CopyButton";
@@ -117,24 +118,7 @@ export default async function OwnerAgent({ params, searchParams }) {
 
       <section className="panel">
         <h2>حركة المحفظة</h2>
-        {tx.length === 0 ? <div className="empty">لا توجد حركات بعد</div> : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>التاريخ</th><th>العملية</th><th>المبلغ</th><th>الرصيد بعدها</th><th>تفاصيل</th></tr></thead>
-              <tbody>
-                {tx.map((t) => (
-                  <tr key={t.id}>
-                    <td className="small">{formatDate(t.created_at)}</td>
-                    <td>{TX_LABEL[t.kind]}</td>
-                    <td className={t.amount > 0 ? "plus" : "minus"} dir="ltr">{t.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(t.amount))}</td>
-                    <td>{formatMoney(t.balance_after)}</td>
-                    <td className="small">{t.order_no ? `طلب #${t.order_no} · ` : ""}{t.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <WalletTable tx={tx} />
       </section>
 
       <section className="panel">
@@ -142,13 +126,13 @@ export default async function OwnerAgent({ params, searchParams }) {
         {orders.length === 0 ? <div className="empty">لا توجد طلبات</div> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>#</th><th>الكرت</th><th>الكمية</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+              <thead><tr><th className="num">#</th><th>الكرت</th><th className="num">الكمية</th><th className="num">المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td>{o.no}</td><td>{o.product_name}</td><td>{o.quantity}</td><td>{formatMoney(o.total)}</td>
+                    <td className="num">{o.no}</td><td>{o.product_name}</td><td className="num">{o.quantity}</td><td className="num"><bdi>{formatMoney(o.total)}</bdi></td>
                     <td><span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
-                    <td className="small">{formatDate(o.created_at)}</td>
+                    <td className="small nowrap">{formatDate(o.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

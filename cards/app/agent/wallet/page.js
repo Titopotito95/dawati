@@ -1,8 +1,8 @@
 import { requireAgent } from "@/lib/auth";
 import { walletHistory } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
-import { formatDate, TX_LABEL } from "@/lib/format";
 import AgentShell from "@/components/AgentShell";
+import WalletTable from "@/components/WalletTable";
 
 export const dynamic = "force-dynamic";
 
@@ -15,24 +15,7 @@ export default async function AgentWallet() {
       <p className="muted small">لشحن المحفظة ادفع للإدارة، وسيُضاف الرصيد هنا مباشرة.</p>
       <section className="panel">
         <h2>حركة المحفظة</h2>
-        {tx.length === 0 ? <div className="empty">لا توجد حركات بعد</div> : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>التاريخ</th><th>العملية</th><th>المبلغ</th><th>الرصيد بعدها</th><th>تفاصيل</th></tr></thead>
-              <tbody>
-                {tx.map((t) => (
-                  <tr key={t.id}>
-                    <td className="small">{formatDate(t.created_at)}</td>
-                    <td>{TX_LABEL[t.kind]}</td>
-                    <td className={t.amount > 0 ? "plus" : "minus"} dir="ltr">{t.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(t.amount))}</td>
-                    <td>{formatMoney(t.balance_after)}</td>
-                    <td className="small">{t.order_no ? `طلب #${t.order_no} · ` : ""}{t.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <WalletTable tx={tx} />
       </section>
     </AgentShell>
   );

@@ -240,3 +240,49 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .acc-body { padding: .3rem .9rem .9rem; animation: acc-in .18s ease-out; }
 @keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .order-acc:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* ---------- tidy number tables */
+.table td, .table th { font-variant-numeric: tabular-nums; }
+.table .num { text-align: right; white-space: nowrap; }
+.wallet-table td { vertical-align: middle; }
+.wallet-table .when { white-space: nowrap; }
+.wallet-table .when span { display: block; line-height: 1.35; }
+.wallet-table .when .muted { font-size: .82rem; }
+.kind { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; font-size: .88rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--line); }
+.kind-topup, .kind-refund { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.kind-purchase { color: var(--text); }
+.kind-deduct { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.wallet-table .details { font-size: .88rem; color: var(--muted); }
+.wallet-table .details > span + span { margin-inline-start: .4rem; }
+.order-tag { display: inline-block; background: var(--panel-2, #0f182c); border: 1px solid var(--line); border-radius: 6px; padding: 0 .4rem; color: var(--text); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 600px) {
+  .wallet-table, .wallet-table tbody { display: block; }
+  .wallet-table thead { display: none; }
+  .wallet-table tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "kind amount" "details balance" "when when"; gap: .35rem .75rem; padding: .75rem 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .wallet-table td { border: 0; padding: 0; }
+  .wallet-table td:nth-child(1) { grid-area: when; }
+  .wallet-table td:nth-child(2) { grid-area: kind; }
+  .wallet-table td:nth-child(3) { grid-area: amount; justify-self: end; font-size: 1.05rem; }
+  .wallet-table td:nth-child(4) { grid-area: balance; justify-self: end; font-size: .82rem; color: var(--muted); }
+  .wallet-table td:nth-child(4)::before { content: "الرصيد بعدها "; }
+  .wallet-table td:nth-child(5) { grid-area: details; }
+  .wallet-table .when span { display: inline; font-size: .8rem; color: var(--muted); }
+  .wallet-table .when span + span { margin-inline-start: .4rem; }
+}
+
+/* ---------- history lines that open on tap */
+.hist-acc { display: block; padding: 0; }
+.hist-acc > .hist-sum { display: flex; align-items: center; gap: .65rem; list-style: none; cursor: pointer; padding: .6rem .85rem; -webkit-tap-highlight-color: transparent; }
+.hist-acc > .hist-sum::-webkit-details-marker { display: none; }
+.hist-acc > .hist-sum::marker { content: ""; }
+.hist-line { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.hist-line b { font-weight: 600; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-acc[open] .hist-line b { white-space: normal; }
+.hist-money { white-space: nowrap; font-weight: 700; flex: none; }
+.hist-acc[open] { border-color: var(--accent); }
+.hist-acc[open] > .hist-sum { border-bottom: 1px solid var(--line); }
+.hist-more { padding: .6rem .85rem .85rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; font-size: .9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }

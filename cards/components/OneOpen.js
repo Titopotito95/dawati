@@ -9,8 +9,8 @@ export default function OneOpen({ children, className }) {
     if (!box) return undefined;
     const onToggle = (e) => {
       const d = e.target;
-      if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("order-acc") || !d.open) return;
-      box.querySelectorAll("details.order-acc[open]").forEach((x) => {
+      if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("acc") || !d.open) return;
+      box.querySelectorAll("details.acc[open]").forEach((x) => {
         if (x !== d) x.open = false;
       });
       requestAnimationFrame(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }));

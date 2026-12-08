@@ -2,7 +2,7 @@
  * One order. `fixed`: always open (it needs the owner's action). Otherwise a closed line that
  * opens on tap; inside <OneOpen>, opening one closes the one that was open.
  */
-export default function OrderBox({ o, fixed = false, head, children }) {
+export default function OrderBox({ o, fixed = false, open = false, head, children }) {
   const cls = `order order-${o.status}`;
   if (fixed) {
     return (
@@ -13,7 +13,7 @@ export default function OrderBox({ o, fixed = false, head, children }) {
     );
   }
   return (
-    <details className={`${cls} order-acc`}>
+    <details className={`${cls} order-acc acc`} open={open || undefined}>
       <summary className="order-head acc-sum">
         {head}
         <span className="acc-chev" aria-hidden="true">›</span>
