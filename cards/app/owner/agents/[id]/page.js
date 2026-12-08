@@ -4,11 +4,13 @@ import { requireOwner } from "@/lib/auth";
 import { getAgent, walletHistory, listOrders, HISTORY_PERIODS } from "@/lib/store";
 import PeriodChips from "@/components/PeriodChips";
 import { formatMoney } from "@/lib/money";
-import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
+import { flash, formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/actionHelpers";
 import { wallet, resetAgentPassword, editAgent, toggleAgent } from "../../actions";
 import OwnerShell from "@/components/OwnerShell";
 import WalletTable from "@/components/WalletTable";
+import StatusBadge from "@/components/StatusBadge";
+import { OrderQty, OrderMoney } from "@/components/OrderQty";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
 import CopyButton from "@/components/CopyButton";
@@ -133,8 +135,8 @@ export default async function OwnerAgent({ params, searchParams }) {
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td className="num">{o.no}</td><td>{o.product_name}</td><td className="num">{o.quantity}</td><td className="num"><bdi>{formatMoney(o.total)}</bdi></td>
-                    <td><span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
+                    <td className="num">{o.no}</td><td>{o.product_name}</td><td className="num"><OrderQty o={o} /></td><td className="num"><OrderMoney o={o} /></td>
+                    <td><StatusBadge o={o} /></td>
                     <td className="small nowrap">{formatDate(o.created_at)}</td>
                   </tr>
                 ))}

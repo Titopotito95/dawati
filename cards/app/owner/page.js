@@ -9,6 +9,7 @@ import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
 import StatusBadge from "@/components/StatusBadge";
+import { OrderQty, OrderMoney } from "@/components/OrderQty";
 import SubmitButton from "@/components/SubmitButton";
 import AutoRefresh from "@/components/AutoRefresh";
 import OrderBox from "@/components/OrderBox";
@@ -61,13 +62,13 @@ export default async function OwnerOrders({ searchParams }) {
               head={
                 <>
                   <div className="acc-main">
-                    <b>#{o.no} — {o.product_name}</b> <span className="muted">× {o.quantity}</span>
+                    <b>#{o.no} — {o.product_name}</b> <OrderQty o={o} />
                     <div className="muted small">
                       الوكيل: <b>{o.agent_name}</b>{o.agent_phone ? <> · <span dir="ltr">{o.agent_phone}</span></> : null} · {formatDate(o.created_at)}
                     </div>
                   </div>
                   <div className="order-side">
-                    <b>{formatMoney(o.total)}</b>
+                    <OrderMoney o={o} />
                     <StatusBadge o={o} />
                   </div>
                 </>

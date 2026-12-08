@@ -6,6 +6,7 @@ import AgentShell from "@/components/AgentShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
 import StatusBadge from "@/components/StatusBadge";
+import { OrderQty, OrderMoney } from "@/components/OrderQty";
 import AutoRefresh from "@/components/AutoRefresh";
 import OrderBox from "@/components/OrderBox";
 import OneOpen from "@/components/OneOpen";
@@ -32,11 +33,11 @@ export default async function AgentOrders({ searchParams }) {
                 head={
                   <>
                     <div className="acc-main">
-                      <b>#{o.no} — {o.product_name}</b> <span className="muted">× {o.quantity}</span>
+                      <b>#{o.no} — {o.product_name}</b> <OrderQty o={o} />
                       <div className="muted small">{formatDate(o.created_at)}</div>
                     </div>
                     <div className="order-side">
-                      <b>{formatMoney(o.total)}</b>
+                      <OrderMoney o={o} />
                       <StatusBadge o={o} />
                     </div>
                   </>
