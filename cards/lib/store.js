@@ -607,6 +607,40 @@ export async function cancelOrder(orderId, ownerNote) {
   });
 }
 
+/**
+ * Every refund (whole order cancelled, or the price of some cards given back), newest first,
+ * with totals. agentId: one agent only.
+ */
+export async function listRefunds({ agentId, limit = 300 } = {}) {
+  const db = await getDb();
+  const params = [];
+  let where = "e.kind = 'cancel'";
+  if (agentId) {
+    params.push(agentId);
+    where += ` and e.agent_id = $${params.length}`;
+  }
+  const totals = (await db.query(
+    `select count(*)::int as n, coalesce(sum(e.amount),0)::bigint as amount,
+            count(*) filter (where e.at > now() - interval '30 days')::int as n30,
+            coalesce(sum(e.amount) filter (where e.at > now() - interval '30 days'),0)::bigint as amount30
+       from cs_events e where ${where}`,
+    params,
+  )).rows[0];
+  params.push(Math.min(Math.max(Number(limit) || 300, 1), 500));
+  const rows = (await db.query(
+    `select e.id, e.at, e.amount, e.balance_after, e.message, e.detail, e.agent_id, a.username as agent_name,
+            o.no as order_no, o.product_name, o.unit_price, o.quantity,
+            (e.message like 'إلغاء%') as whole_order
+       from cs_events e
+       left join cs_agents a on a.id = e.agent_id
+       left join cs_orders o on o.id = e.order_id
+      where ${where}
+      order by e.id desc limit $${params.length}`,
+    params,
+  )).rows;
+  return { totals, rows };
+}
+
 /** SQL: how many cards of order `o` still have no code (0 when every card has one). */
 const MISSING = `greatest(o.quantity - o.refunded - coalesce(cardinality(array_remove(string_to_array(o.codes, E'\\n'), '')), 0), 0)`;
 /** SQL: orders the owner still has to act on — new orders, and delivered ones missing codes. */

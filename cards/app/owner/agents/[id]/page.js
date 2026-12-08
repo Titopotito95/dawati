@@ -28,7 +28,10 @@ export default async function OwnerAgent({ params, searchParams }) {
   return (
     <OwnerShell active="agents" owner={owner}>
       <Link href="/owner/agents" className="link-small">→ كل الوكلاء</Link>
-      <Link href={`/owner/history?agent=${agent.id}`} className="link-small">📜 سجل هذا الوكيل</Link>
+      <div className="link-row">
+        <Link href={`/owner/history?agent=${agent.id}`} className="link-small">📜 سجل هذا الوكيل</Link>
+        <Link href={`/owner/refunds?agent=${agent.id}`} className="link-small">↩️ مرتجعاته</Link>
+      </div>
       <div className="agent-head">
         <h1>{agent.username} {!agent.active ? <span className="status status-cancelled">موقوف</span> : null}</h1>
         <div className="big-balance"><span>رصيد المحفظة</span><b>{formatMoney(agent.balance)}</b></div>

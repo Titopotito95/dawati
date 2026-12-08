@@ -9,6 +9,7 @@ export default function AgentShell({ active, agent, children }) {
     ["cards", "/agent", "الكروت"],
     ["orders", "/agent/orders", "طلباتي"],
     ["wallet", "/agent/wallet", "محفظتي"],
+    ["refunds", "/agent/refunds", "المرتجعات"],
     ["history", "/agent/history", "السجل"],
   ];
   return (

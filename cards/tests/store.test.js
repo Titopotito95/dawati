@@ -272,3 +272,23 @@ test("refund one card at a time, on a new order and on a partly delivered one", 
   assert.equal((await store.getAgent(ag)).balance, 8000);
   assert.equal((await store.listOrders({ status: "pending", agentId: ag })).length, 0);
 });
+
+test("refunds page: every cancel and card refund with totals, per agent", async () => {
+  const ag = await store.createAgent({ username: "Refund List", password: "secret5" });
+  const pid = await store.createProduct({ name: "TOD month", category: "رياضة", description: "", price: 1500 });
+  await store.adjustWallet(ag, 10000, "topup", "");
+  const a = await store.placeOrder({ agentId: ag, productId: pid, quantity: 2, note: "", idempotencyKey: "rl1" });
+  await store.cancelOrder(a.id, "no stock");
+  const b = await store.placeOrder({ agentId: ag, productId: pid, quantity: 3, note: "", idempotencyKey: "rl2" });
+  await store.deliverOrder(b.id, ["T1"], "");
+  await store.refundMissing(b.id, "later", 1);
+  const { totals, rows } = await store.listRefunds({ agentId: ag });
+  assert.deepEqual([totals.n, Number(totals.amount)], [2, 4500]);
+  assert.equal(rows[0].whole_order, false);
+  assert.equal(Number(rows[0].amount), 1500);
+  assert.equal(rows[0].detail, "later");
+  assert.equal(rows[1].whole_order, true);
+  assert.equal(Number(rows[1].amount), 3000);
+  assert.equal(rows[1].detail, "no stock");
+  assert.ok((await store.listRefunds({})).totals.n >= 2);
+});
