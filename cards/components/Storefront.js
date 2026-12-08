@@ -4,6 +4,8 @@ import { currentAgentId } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import { STORE_NAME } from "@/lib/brand";
 import CardImage from "./CardImage";
+import SubmitButton from "./SubmitButton";
+import { agentLogin, agentLogout } from "@/app/agent/actions";
 
 const ICONS = {
   "شحن رصيد ليبيا": "📱",
@@ -55,15 +57,30 @@ export default async function Storefront({ searchParams, base = "/" }) {
           </summary>
           <nav className="menu-panel">
             {agentId ? (
-              <Link href="/agent/orders" className="menu-item menu-main">👤 لوحتي</Link>
+              <div className="menu-login">
+                <Link href="/agent/orders" className="menu-item menu-main">👤 لوحتي</Link>
+                <form action={agentLogout}>
+                  <button type="submit" className="btn btn-small btn-ghost btn-block">تسجيل الخروج</button>
+                </form>
+              </div>
             ) : (
-              <Link href="/agent/login" className="menu-item menu-main">🔐 دخول الوكلاء</Link>
+              <form action={agentLogin} className="menu-login form">
+                <b className="menu-title">🔐 تسجيل دخول الوكلاء</b>
+                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على اسم الدخول والرمز من الإدارة.</p>
+                <label>اسم الوكيل
+                  <input name="username" required autoComplete="username" />
+                </label>
+                <label>الرمز
+                  <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
+                </label>
+                <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
+              </form>
             )}
+            <div className="menu-sep" />
             <Link href={href(null)} className="menu-item">🎴 كل الكروت</Link>
             {categories.map((c) => (
               <Link key={c} href={href(c)} className="menu-item">{ICONS[c] || "•"} {c}</Link>
             ))}
-            <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على اسم الدخول والرمز من الإدارة.</p>
           </nav>
         </details>
       </header>

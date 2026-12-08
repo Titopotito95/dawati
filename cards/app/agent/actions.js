@@ -26,7 +26,7 @@ export async function agentLogin(fd) {
 
 export async function agentLogout() {
   await endSession("agent");
-  redirect("/agent/login");
+  redirect("/");
 }
 
 /** The agent pressed «تأكيد الشراء»: the wallet is charged and the owner gets the order. */

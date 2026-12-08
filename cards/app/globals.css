@@ -471,3 +471,10 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 @media (max-width: 800px) { .hero-cards { height: 250px; } }
 .shop-btn { white-space: nowrap; }
 @media (max-width: 520px) { .topbar-side { gap: .35rem; flex-wrap: wrap; justify-content: flex-end; } }
+.menu-panel { width: min(88vw, 320px); max-height: calc(100vh - 90px); overflow-y: auto; }
+.menu-login { display: flex; flex-direction: column; gap: .55rem; padding: .5rem .45rem .3rem; }
+.menu-login.form { gap: .55rem; }
+.menu-login label { font-size: .88rem; }
+.menu-title { font-size: 1rem; }
+.menu-login .menu-note { margin: 0; }
+.menu-sep { height: 1px; background: var(--line); margin: .45rem .2rem; }
