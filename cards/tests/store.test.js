@@ -332,3 +332,18 @@ test("sales figure follows the chosen period", async () => {
   assert.equal(three - month, 1000);
   assert.equal(Number((await store.stats()).sales30), month);
 });
+
+test("«ملغية ومسترجعة» lists cancelled orders and orders with some cards refunded", async () => {
+  const ag = await store.createAgent({ username: "Refund Filter", password: "secret9" });
+  const pid = await store.createProduct({ name: "Filter card", category: "x", description: "", price: 100 });
+  await store.adjustWallet(ag, 5000, "topup", "");
+  const a = await store.placeOrder({ agentId: ag, productId: pid, quantity: 3, note: "", idempotencyKey: "rf1" });
+  await store.deliverOrder(a.id, ["A1"], "");
+  await store.refundMissing(a.id, "", 1);
+  const b = await store.placeOrder({ agentId: ag, productId: pid, quantity: 1, note: "", idempotencyKey: "rf2" });
+  await store.cancelOrder(b.id, "");
+  const c = await store.placeOrder({ agentId: ag, productId: pid, quantity: 1, note: "", idempotencyKey: "rf3" });
+  await store.deliverOrder(c.id, ["C1"], "");
+  const ids = (await store.listOrders({ status: "cancelled", agentId: ag })).map((o) => o.id).sort();
+  assert.deepEqual(ids, [a.id, b.id].sort());
+});

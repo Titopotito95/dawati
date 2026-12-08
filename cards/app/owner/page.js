@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 const FILTERS = [
   ["pending", "قيد التنفيذ"],
   ["delivered", "تم التسليم"],
-  ["cancelled", "ملغية"],
+  ["cancelled", "ملغية ومسترجعة"],
   ["all", "الكل"],
 ];
 

@@ -664,6 +664,8 @@ export async function listOrders({ status, agentId, limit = 200 } = {}) {
   const params = [];
   if (status === "pending") {
     where.push(TODO);
+  } else if (status === "cancelled") {
+    where.push("(o.status = 'cancelled' or o.refunded > 0)");
   } else if (status) {
     params.push(status);
     where.push(`o.status = $${params.length}`);
