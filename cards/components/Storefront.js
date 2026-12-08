@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/money";
 import { STORE_NAME } from "@/lib/brand";
 import CardImage from "./CardImage";
 import SubmitButton from "./SubmitButton";
+import MenuCloser from "./MenuCloser";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
 
 const ICONS = {
@@ -67,6 +68,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
   const searching = !!q;
   return (
     <div className="site">
+      <MenuCloser />
       <div className="site-strip">
         <span>🇱🇾 كروت الشحن والألعاب في ليبيا</span>
         <span className="hide-sm">⚡ الكود يصلك في لوحتك فور تجهيزه</span>
