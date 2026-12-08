@@ -9,6 +9,7 @@ import { isUuid } from "@/lib/actionHelpers";
 import { wallet, resetAgentPassword, editAgent, toggleAgent } from "../../actions";
 import OwnerShell from "@/components/OwnerShell";
 import WalletTable from "@/components/WalletTable";
+import WalletCard from "@/components/WalletCard";
 import StatusBadge from "@/components/StatusBadge";
 import { OrderQty, OrderMoney } from "@/components/OrderQty";
 import Flash from "@/components/Flash";
@@ -44,7 +45,7 @@ export default async function OwnerAgent({ params, searchParams }) {
       </div>
       <div className="agent-head">
         <h1>{agent.username} {!agent.active ? <span className="status status-cancelled">موقوف</span> : null}</h1>
-        <div className="big-balance"><span>رصيد المحفظة</span><b>{formatMoney(agent.balance)}</b></div>
+        <WalletCard agent={agent} small />
       </div>
       <Flash {...f} />
 

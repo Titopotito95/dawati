@@ -4,6 +4,7 @@ import PeriodChips from "@/components/PeriodChips";
 import { formatMoney } from "@/lib/money";
 import AgentShell from "@/components/AgentShell";
 import WalletTable from "@/components/WalletTable";
+import WalletCard from "@/components/WalletCard";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function AgentWallet({ searchParams }) {
   const tx = await walletHistory(agent.id, 300, period || undefined);
   return (
     <AgentShell active="wallet" agent={agent}>
-      <div className="big-balance solo"><span>رصيد محفظتك</span><b>{formatMoney(agent.balance)}</b></div>
+      <WalletCard agent={agent} label="رصيد محفظتك" />
       <p className="muted small">لشحن المحفظة ادفع للإدارة، وسيُضاف الرصيد هنا مباشرة.</p>
       <section className="panel">
         <h2>حركة المحفظة</h2>

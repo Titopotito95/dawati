@@ -364,3 +364,47 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .public-hero { margin-bottom: 1rem; }
 .public-hero h1 { font-size: 1.6rem; }
 .public-foot { text-align: center; margin-top: 2rem; }
+
+/* ---------- wallet as a glass bank card */
+.wallet-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  width: min(100%, 430px); aspect-ratio: 1.586; border-radius: 22px; padding: 1.3rem 1.5rem;
+  display: grid; grid-template-rows: auto auto 1fr auto auto; color: #eef4ff;
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgba(120, 190, 255, .38), transparent 55%),
+    radial-gradient(90% 80% at 10% 110%, rgba(40, 120, 255, .35), transparent 60%),
+    linear-gradient(135deg, #0b1630 0%, #13284f 45%, #0a1226 100%);
+  border: 1px solid rgba(170, 210, 255, .35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -10px 30px rgba(0, 0, 0, .35);
+  margin-bottom: 1rem;
+}
+.wallet-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(120, 200, 255, .45) 38%, transparent 46%),
+    linear-gradient(160deg, transparent 55%, rgba(80, 170, 255, .35) 63%, transparent 72%);
+}
+.wc-shine { position: absolute; inset: -40% -10% auto auto; width: 60%; height: 140%; transform: rotate(18deg); z-index: -1;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .16), rgba(255, 255, 255, 0)); }
+.wc-top { display: flex; justify-content: space-between; align-items: center; }
+.wc-brand { font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; }
+.wc-type { font-size: .72rem; letter-spacing: .25em; opacity: .75; font-weight: 700; }
+.wc-mid { display: flex; align-items: center; gap: .7rem; margin-top: .9rem; direction: ltr; }
+.wc-chip { width: 52px; height: 40px; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 5px;
+  background: linear-gradient(135deg, #f7f7f7, #b9bec7 45%, #e9ecf1 60%, #9aa1ad);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 6px rgba(0, 0, 0, .35); }
+.wc-chip i { border: 1px solid rgba(60, 70, 85, .45); border-radius: 3px; }
+.wc-wave { transform: rotate(90deg); opacity: .6; font-size: .9rem; letter-spacing: -.1em; }
+.wc-balance { align-self: center; display: flex; flex-direction: column; gap: .1rem; }
+.wc-label { font-size: .82rem; opacity: .8; }
+.wc-balance b { font-size: clamp(1.7rem, 7vw, 2.4rem); font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(80, 160, 255, .45); direction: ltr; text-align: right; }
+.wc-number { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; letter-spacing: .14em; opacity: .9; text-align: left; }
+.wc-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: .45rem; font-size: .9rem; }
+.wc-holder { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; }
+.wc-valid { font-family: ui-monospace, Consolas, monospace; opacity: .85; }
+.wc-valid small { font-size: .55rem; opacity: .7; margin-right: .2rem; }
+.wallet-card-small { width: min(100%, 340px); padding: 1rem 1.2rem; border-radius: 18px; margin-bottom: 0; }
+.wallet-card-small .wc-balance b { font-size: 1.9rem; }
+.wallet-card-small .wc-chip { width: 42px; height: 32px; }
+.wallet-card-small .wc-mid { margin-top: .5rem; }
+@media (max-width: 600px) { .wallet-card { padding: 1.05rem 1.15rem; border-radius: 18px; } .wc-number { font-size: .92rem; } }
