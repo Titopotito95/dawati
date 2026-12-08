@@ -631,7 +631,7 @@ export async function cancelOrder(orderId, ownerNote) {
  * Every refund (whole order cancelled, or the price of some cards given back), newest first,
  * with totals. agentId: one agent only.
  */
-export async function listRefunds({ agentId, limit = 300 } = {}) {
+export async function listRefunds({ agentId, period, limit = 300 } = {}) {
   const db = await getDb();
   const params = [];
   let where = "e.kind = 'cancel'";
@@ -639,11 +639,14 @@ export async function listRefunds({ agentId, limit = 300 } = {}) {
     params.push(agentId);
     where += ` and e.agent_id = $${params.length}`;
   }
+  if (period && HISTORY_PERIODS[period]) {
+    params.push(HISTORY_PERIODS[period][1]);
+    where += ` and e.at > now() - make_interval(days => $${params.length}::int)`;
+  }
   const totals = (await db.query(
     `select count(*)::int as n, coalesce(sum(e.amount),0)::bigint as amount,
-            count(*) filter (where e.at > now() - interval '30 days')::int as n30,
-            coalesce(sum(e.amount) filter (where e.at > now() - interval '30 days'),0)::bigint as amount30
-       from cs_events e where ${where}`,
+            coalesce(sum(round(e.amount::numeric / nullif(o.unit_price, 0))),0)::int as cards
+       from cs_events e left join cs_orders o on o.id = e.order_id where ${where}`,
     params,
   )).rows[0];
   params.push(Math.min(Math.max(Number(limit) || 300, 1), 500));

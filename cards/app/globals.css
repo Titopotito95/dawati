@@ -325,3 +325,27 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .reveal[open] > summary { display: none; }
 .reveal .codes { margin: 0; display: inline-block; padding: .3rem .7rem; }
 .dots { letter-spacing: .15em; color: var(--muted); }
+/* ---------- refunds table */
+.stats-3 { grid-template-columns: repeat(3, 1fr) !important; margin-bottom: .8rem; }
+.refund-table .when span { display: block; line-height: 1.35; }
+.refund-table .when .muted { font-size: .82rem; }
+.refund-table td { white-space: nowrap; }
+.refund-table td.details { white-space: normal; color: var(--muted); font-size: .88rem; }
+.refund-table .order-tag { min-width: 4.2rem; text-align: center; }
+@media (max-width: 600px) {
+  .stats-3 { grid-template-columns: 1fr 1fr !important; }
+  .refund-table, .refund-table tbody, .refund-table tr, .refund-table td { display: block; }
+  .refund-table thead { display: none; }
+  .refund-table tr { padding: .7rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: .3rem .6rem; align-items: center; }
+  .refund-table td { border: 0; padding: 0; text-align: start !important; white-space: normal; }
+  .refund-table td.when { grid-column: 1 / -1; order: 9; font-size: .8rem; }
+  .refund-table td.when span { display: inline; margin-inline-end: .4rem; }
+  .refund-table td.num { justify-self: end; }
+}
+@media (max-width: 600px) {
+  .stats-3 > .stat:first-child { grid-column: 1 / -1; }
+  .refund-table td.bal { font-size: .82rem; color: var(--muted); }
+  .refund-table td.bal::before { content: "الرصيد بعدها "; }
+  .refund-table td.details:has(.no-reason) { display: none; }
+  .refund-table .reason::before { content: "السبب: "; }
+}
