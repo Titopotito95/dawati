@@ -2,6 +2,7 @@ import { getDb } from "./db.js";
 import { addMissingCatalog } from "./seed.js";
 import { cardSvg } from "./cardArt.js";
 import { formatMoney } from "./money.js";
+import { seal, open as openBox } from "./secretBox.js";
 import { hashPassword, verifyPassword, dummyHash, agentPasswordProblem, ownerPasswordProblem } from "./password.js";
 
 /**
@@ -196,9 +197,9 @@ export async function createAgent({ username, phone, password }) {
   const db = await getDb();
   const hash = await hashPassword(password);
   const r = await db.query(
-    `insert into cs_agents(username, username_key, phone, password_hash) values ($1,$2,$3,$4)
+    `insert into cs_agents(username, username_key, phone, password_hash, password_box) values ($1,$2,$3,$4,$5)
      on conflict (username_key) do nothing returning id`,
-    [name, usernameKey(name), clip(phone, 30), hash],
+    [name, usernameKey(name), clip(phone, 30), hash, seal(password)],
   );
   if (!r.rows[0]) throw new UserError("يوجد وكيل بنفس الاسم، اختر اسماً آخر");
   await logEvent(db, { actor: "owner", agentId: r.rows[0].id, kind: "agent_new", message: `إضافة الوكيل ${name}` });
@@ -239,11 +240,18 @@ export async function setAgentPassword(agentId, password) {
   const db = await getDb();
   const hash = await hashPassword(password);
   await db.tx(async (q) => {
-    const r = await q.query(`update cs_agents set password_hash = $2 where id = $1 returning id`, [agentId, hash]);
+    const r = await q.query(`update cs_agents set password_hash = $2, password_box = $3 where id = $1 returning id`, [agentId, hash, seal(password)]);
     if (!r.rows[0]) throw new UserError("الوكيل غير موجود");
     await q.query(`delete from cs_sessions where role = 'agent' and subject_id = $1`, [agentId]);
     await logEvent(q, { actor: "owner", agentId, kind: "agent_password", message: "تغيير كلمة مرور الوكيل" });
   });
+}
+
+/** The agent's current login code for the owner, or null when it was set before codes were kept. */
+export async function getAgentCode(agentId) {
+  const db = await getDb();
+  const r = await db.query(`select password_box from cs_agents where id = $1`, [agentId]);
+  return openBox(r.rows[0]?.password_box);
 }
 
 export async function updateAgent(agentId, { username, phone }) {

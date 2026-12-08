@@ -165,4 +165,9 @@ select * from (
     id: "006_refunded_cards",
     sql: `alter table cs_orders add column refunded int not null default 0 check (refunded >= 0 and refunded <= quantity);`,
   },
+  {
+    // The agent's login code, encrypted (lib/secretBox.js), so the owner can see it again.
+    id: "007_agent_code_box",
+    sql: `alter table cs_agents add column password_box text;`,
+  },
 ];

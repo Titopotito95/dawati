@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
-import { getAgent, walletHistory, listOrders, HISTORY_PERIODS } from "@/lib/store";
+import { getAgent, getAgentCode, walletHistory, listOrders, HISTORY_PERIODS } from "@/lib/store";
 import PeriodChips from "@/components/PeriodChips";
 import { formatMoney } from "@/lib/money";
 import { flash, formatDate } from "@/lib/format";
@@ -27,8 +27,13 @@ export default async function OwnerAgent({ params, searchParams }) {
   const period = HISTORY_PERIODS[sp?.p] ? sp.p : "";
   const f = flash(sp);
   const newPw = typeof sp?.pw === "string" ? sp.pw.slice(0, 100) : null;
-  const [tx, orders] = await Promise.all([walletHistory(id, 300, period || undefined), listOrders({ agentId: id, limit: 30 })]);
-  const loginText = `اسم الوكيل: ${agent.username}\nالرمز: ${newPw}`;
+  const [tx, orders, savedCode] = await Promise.all([
+    walletHistory(id, 300, period || undefined),
+    listOrders({ agentId: id, limit: 30 }),
+    getAgentCode(id),
+  ]);
+  const code = newPw || savedCode;
+  const loginText = `اسم الوكيل: ${agent.username}\nالرمز: ${code}\nرابط الدخول: https://cards.titosh19952.workers.dev/agent/login`;
 
   return (
     <OwnerShell active="agents" owner={owner}>
@@ -43,14 +48,30 @@ export default async function OwnerAgent({ params, searchParams }) {
       </div>
       <Flash {...f} />
 
-      {newPw ? (
-        <div className="panel highlight">
-          <h2>بيانات دخول الوكيل</h2>
-          <p className="muted small">أرسلها للوكيل الآن (مثلاً عبر واتساب). لن تظهر مرة أخرى بعد مغادرة الصفحة.</p>
-          <pre className="codes" dir="rtl">{loginText}</pre>
-          <CopyButton text={loginText} label="نسخ البيانات" />
-        </div>
-      ) : null}
+      <section className={newPw ? "panel highlight login-box" : "panel login-box"}>
+        <h2>🔐 بيانات دخول الوكيل</h2>
+        {code ? (
+          <>
+            <div className="login-facts">
+              <span className="muted">الاسم</span>
+              <b>{agent.username}</b>
+              <CopyButton text={agent.username} label="نسخ" />
+              <span className="muted">الرمز</span>
+              <details className="reveal" open={!!newPw || undefined}>
+                <summary><span className="dots">••••••</span> <span className="link-small">إظهار</span></summary>
+                <code className="codes" dir="ltr">{code}</code>
+              </details>
+              <CopyButton text={code} label="نسخ" />
+            </div>
+            <CopyButton text={loginText} label="📋 نسخ الكل (الاسم + الرمز + الرابط) لإرساله للوكيل" />
+          </>
+        ) : (
+          <p className="muted small">
+            رمز هذا الوكيل أُنشئ قبل حفظ الرموز، فلا يمكن عرضه. غيّر الرمز مرة واحدة من «تغيير رمز الوكيل»،
+            وبعدها سيظهر هنا دائماً.
+          </p>
+        )}
+      </section>
 
       <div className="two-col">
         <section className="panel">

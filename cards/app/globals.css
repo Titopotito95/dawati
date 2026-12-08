@@ -317,3 +317,11 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .agents-table td:first-child, .agents-table th:first-child { text-align: start; }
   .agents-table td b { overflow-wrap: anywhere; }
 }
+.login-box { margin-bottom: 1rem; }
+.login-facts { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem .9rem; align-items: center; margin-bottom: .8rem; }
+.login-facts b { overflow-wrap: anywhere; }
+.reveal > summary { list-style: none; cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+.reveal > summary::-webkit-details-marker { display: none; }
+.reveal[open] > summary { display: none; }
+.reveal .codes { margin: 0; display: inline-block; padding: .3rem .7rem; }
+.dots { letter-spacing: .15em; color: var(--muted); }

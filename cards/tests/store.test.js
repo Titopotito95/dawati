@@ -347,3 +347,20 @@ test("«ملغية ومسترجعة» lists cancelled orders and orders with som
   const ids = (await store.listOrders({ status: "cancelled", agentId: ag })).map((o) => o.id).sort();
   assert.deepEqual(ids, [a.id, b.id].sort());
 });
+
+test("the owner can see an agent's code again (kept encrypted), logins still use the hash", async () => {
+  process.env.CARDS_SECRET_KEY = "test-secret-key-1234567890";
+  const ag = await store.createAgent({ username: "Code Agent", password: "code12345" });
+  assert.equal(await store.getAgentCode(ag), "code12345");
+  await store.setAgentPassword(ag, "newcode678");
+  assert.equal(await store.getAgentCode(ag), "newcode678");
+  assert.equal((await store.checkAgentLogin("code agent", "newcode678")).ok, true);
+  const { getDb } = await import("../lib/db.js");
+  const row = (await (await getDb()).query(`select password_box from cs_agents where id = $1`, [ag])).rows[0];
+  assert.ok(row.password_box.startsWith("v1:") && !row.password_box.includes("newcode678"));
+  process.env.CARDS_SECRET_KEY = "another-key-000000000000";
+  assert.equal(await store.getAgentCode(ag), null); // wrong key: nothing shown
+  delete process.env.CARDS_SECRET_KEY;
+  const old = await store.createAgent({ username: "No Key Agent", password: "nokey123" });
+  assert.equal(await store.getAgentCode(old), null);
+});
