@@ -10,7 +10,7 @@
 
 export const BRANDS = {
   libyana: { word: "LIBYANA", ar: "ليبيانا", c1: "#5b1d8f", c2: "#c2187a", accent: "#ffd34d", ink: "#ffffff" },
-  almadar: { word: "ALMADAR", ar: "المدار الجديد", c1: "#0b4fa3", c2: "#f26a21", accent: "#ffe08a", ink: "#ffffff" },
+  almadar: { word: "ALMADAR", ar: "المدار الجديد", c1: "#0b4fa3", c2: "#f26a21", accent: "#ffe08a", ink: "#ffffff", style: "almadar" },
   ltt: { word: "LTT 4G", ar: "ليبيا للاتصالات والتقنية", c1: "#0f3d5e", c2: "#14a3c7", accent: "#9be7ff", ink: "#ffffff" },
   pubg: { word: "PUBG MOBILE", ar: "شدات ببجي", c1: "#1a1a1a", c2: "#3a2f12", accent: "#f2a900", ink: "#f8e7b0" },
   freefire: { word: "FREE FIRE", ar: "جواهر فري فاير", c1: "#2a0b02", c2: "#ff6a00", accent: "#ffd000", ink: "#ffffff" },
@@ -35,9 +35,10 @@ export const BRANDS = {
   youtube: { word: "YouTube Premium", ar: "اشتراك يوتيوب بريميوم", c1: "#141414", c2: "#3b0b0b", accent: "#ff0033", ink: "#ffffff" },
   spotify: { word: "Spotify Premium", ar: "اشتراك سبوتيفاي", c1: "#0b0b0b", c2: "#123d22", accent: "#1ed760", ink: "#ffffff" },
   anghami: { word: "anghami PLUS", ar: "اشتراك أنغامي بلس", c1: "#1d0630", c2: "#7b1fa2", accent: "#e9a8ff", ink: "#ffffff" },
+  capcut: { word: "CapCut", ar: "كاب كات برو", c1: "#eef1f5", c2: "#dfe5ec", accent: "#000000", ink: "#000000", style: "capcut" },
   chatgpt: { word: "ChatGPT Plus", ar: "اشتراك شات جي بي تي", c1: "#0d0d0d", c2: "#0b3b30", accent: "#10a37f", ink: "#ffffff" },
   discord: { word: "Discord Nitro", ar: "ديسكورد نيترو", c1: "#23277a", c2: "#5865f2", accent: "#ffffff", ink: "#ffffff" },
-  bein: { word: "beIN SPORTS", ar: "باقات بي إن سبورت", c1: "#2a0b4d", c2: "#6d2fa8", accent: "#ffffff", ink: "#ffffff" },
+  bein: { word: "beIN SPORTS", ar: "باقات بي إن سبورت", c1: "#2a0b4d", c2: "#6d2fa8", accent: "#ffffff", ink: "#ffffff", style: "bein" },
   todsport: { word: "TOD SPORTS", ar: "اشتراك TOD الرياضي", c1: "#1a0638", c2: "#6a1bd1", accent: "#ff3d8b", ink: "#ffffff" },
   shahidsport: { word: "SHAHID SPORT", ar: "شاهد VIP رياضة", c1: "#03130f", c2: "#0b5c3d", accent: "#00e3a5", ink: "#ffffff" },
   efootball: { word: "eFootball", ar: "كوينز إي فوتبول", c1: "#071a3d", c2: "#0a56c2", accent: "#7fe3ff", ink: "#ffffff" },
@@ -165,6 +166,9 @@ const ROWS = [
   ["anghami", "أنغامي بلس شهر", SUBS, 5, "1", "MONTH", "اشتراك أنغامي بلس"],
 
   ["chatgpt", "ChatGPT Plus شهر", APPS, 22, "1", "MONTH", "اشتراك شات جي بي تي بلس"],
+  ["capcut", "كاب كات برو شهر", APPS, 9, "1", "MONTH", "اشتراك CapCut Pro لمدة شهر — يُفعَّل على حساب الزبون", 1001],
+  ["capcut", "كاب كات برو 3 أشهر", APPS, 24, "3", "MONTHS", "اشتراك CapCut Pro لمدة 3 أشهر — يُفعَّل على حساب الزبون", 1002],
+  ["capcut", "كاب كات برو سنة", APPS, 80, "12", "MONTHS", "اشتراك CapCut Pro لمدة سنة — يُفعَّل على حساب الزبون", 1003],
   ["discord", "ديسكورد نيترو شهر", APPS, 10.5, "1", "MONTH", "اشتراك ديسكورد نيترو"],
   ["tiktok", "تيك توك 350 عملة", APPS, 5, "350", "COINS", "عملات تيك توك"],
   ["tiktok", "تيك توك 1400 عملة", APPS, 19, "1400", "COINS", "عملات تيك توك"],
@@ -225,4 +229,5 @@ export const CATALOG_UPDATES = [
     key: "catalog_add_binance",
     names: ["باينانس 10 USDT", "باينانس 20 USDT", "باينانس 25 USDT", "باينانس 40 USDT", "باينانس 50 USDT", "باينانس 100 USDT"],
   },
+  { key: "catalog_add_capcut", names: ["كاب كات برو شهر", "كاب كات برو 3 أشهر", "كاب كات برو سنة"] },
 ];

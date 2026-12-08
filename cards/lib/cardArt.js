@@ -64,10 +64,63 @@ ${label ? `<text x="596" y="364" text-anchor="end" font-family="Helvetica Neue, 
 </svg>`;
 }
 
+/** Value in a corner (small), for the logo-style cards. */
+function cornerValue(label, unit, color, x = 596, y = 364) {
+  if (!label) return "";
+  const u = unit && !/GIFT|LYD/.test(unit) ? ` <tspan font-size="22" font-weight="700">${esc(unit)}</tspan>` : "";
+  return `<text x="${x}" y="${y}" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="40" fill="${color}">${esc(label)}${u}</text>`;
+}
+
+/** Almadar: teal card, «المدار الجديد» in white with the swoosh, the value in a yellow badge. */
+function almadarSvg(label) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs><linearGradient id="am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc3c6"/><stop offset="1" stop-color="#4fa5ab"/></linearGradient></defs>
+<rect width="640" height="400" rx="30" fill="url(#am)"/>
+<path d="M0 330 C 120 300, 200 360, 320 340 S 520 300, 640 330 L640 400 L0 400 Z" fill="#ffffff" fill-opacity="0.08"/>
+<g transform="translate(470 92) scale(0.8)" fill="none" stroke="#ffffff" stroke-linecap="round">
+  <path d="M-20 40 C 10 0, 50 -20, 90 -28" stroke-width="14"/>
+  <path d="M-8 64 C 22 30, 58 14, 96 8" stroke-width="10" stroke-opacity="0.85"/>
+</g>
+<text x="320" y="245" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-weight="800" font-size="92" fill="#ffffff">المدار الجديد</text>
+<text x="320" y="300" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="28" letter-spacing="2" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
+${label ? `<rect x="40" y="34" width="${84 + String(label).length * 14}" height="96" rx="14" fill="#f6c343"/>
+<text x="${82 + String(label).length * 7}" y="80" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="36" fill="#ffffff">${esc(label)}</text>
+<text x="${82 + String(label).length * 7}" y="114" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="700" font-size="24" fill="#ffffff">د.ل</text>` : ""}
+</svg>`;
+}
+
+/** beIN SPORTS: dark purple glow, «beIN» thin and rounded, «SPORTS» under it. */
+function beinSvg(label, unit) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs><radialGradient id="bg2" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="#4b1f7a"/><stop offset="0.6" stop-color="#25103d"/><stop offset="1" stop-color="#0b0612"/></radialGradient></defs>
+<rect width="640" height="400" rx="30" fill="url(#bg2)"/>
+<text x="320" y="215" text-anchor="middle" font-family="Quicksand, Varela Round, Nunito, Helvetica Neue, Arial, sans-serif" font-weight="300" font-size="150" letter-spacing="-4" fill="#ffffff"><tspan>be</tspan><tspan font-weight="800">IN</tspan></text>
+<text x="352" y="286" text-anchor="middle" font-family="Quicksand, Varela Round, Nunito, Helvetica Neue, Arial, sans-serif" font-weight="400" font-size="62" letter-spacing="2" fill="#ffffff">SPORTS</text>
+${cornerValue(label, unit, "#ffffff")}
+</svg>`;
+}
+
+/** CapCut: light card, the black CapCut mark and the word «CapCut». */
+function capcutSvg(label, unit) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs><linearGradient id="cc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fb"/><stop offset="1" stop-color="#dbe2ea"/></linearGradient></defs>
+<rect width="640" height="400" rx="30" fill="url(#cc)"/>
+<g transform="translate(320 150)" fill="none" stroke="#0b0b0b" stroke-width="26" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-92 -78 H70 Q96 -78 78 -58 L-70 70 Q-90 88 -62 88 H70 Q96 88 78 70 L-70 -58"/>
+  <path d="M70 -78 H100"/>
+</g>
+<text x="320" y="328" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="64" fill="#0b0b0b">CapCut</text>
+${cornerValue(label, unit, "#0b0b0b")}
+</svg>`;
+}
+
 export function cardSvg(brandKey, label, unit) {
   const b = BRANDS[brandKey] || { word: brandKey, ar: "", c1: "#1e293b", c2: "#334155", accent: "#f5b301", ink: "#ffffff" };
   if (b.pack) return packSvg(b, label, unit);
   if (b.style === "amazon") return amazonSvg(label);
+  if (b.style === "almadar") return almadarSvg(label);
+  if (b.style === "bein") return beinSvg(label, unit);
+  if (b.style === "capcut") return capcutSvg(label, unit);
   const light = b.ink !== "#ffffff";
   const wordSize = b.word.length > 14 ? 38 : b.word.length > 11 ? 44 : b.word.length > 8 ? 50 : 58;
   const labelSize = String(label).length > 4 ? 96 : 120;

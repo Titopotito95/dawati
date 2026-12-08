@@ -35,6 +35,7 @@ const FAMILY_TITLE = {
   amazon: "أمازون",
   shein: "شي إن",
   binance: "باينانس USDT",
+  capcut: "كاب كات برو",
   bein: "بي إن سبورت",
   pubg: "شدات ببجي",
   freefire: "جواهر فري فاير",
