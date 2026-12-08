@@ -53,9 +53,21 @@ ${label ? `<rect x="44" y="296" width="${pillW}" height="62" rx="18" fill="#e6ea
 </svg>`;
 }
 
+/** Amazon: dark navy card, «amazon» in white with the orange smile; the value small in a corner. */
+function amazonSvg(label) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<rect width="640" height="400" rx="30" fill="#161d2b"/>
+<text x="320" y="228" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="132" letter-spacing="-2" fill="#ffffff">amazon</text>
+<path d="M138 262 C 230 318, 390 322, 482 270" fill="none" stroke="#f08a24" stroke-width="16" stroke-linecap="round"/>
+<path d="M456 254 L490 266 L470 296" fill="none" stroke="#f08a24" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+${label ? `<text x="596" y="364" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="40" fill="#ffffff" fill-opacity="0.92">${esc(label)}</text>` : ""}
+</svg>`;
+}
+
 export function cardSvg(brandKey, label, unit) {
   const b = BRANDS[brandKey] || { word: brandKey, ar: "", c1: "#1e293b", c2: "#334155", accent: "#f5b301", ink: "#ffffff" };
   if (b.pack) return packSvg(b, label, unit);
+  if (b.style === "amazon") return amazonSvg(label);
   const light = b.ink !== "#ffffff";
   const wordSize = b.word.length > 14 ? 38 : b.word.length > 11 ? 44 : b.word.length > 8 ? 50 : 58;
   const labelSize = String(label).length > 4 ? 96 : 120;

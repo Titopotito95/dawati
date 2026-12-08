@@ -27,7 +27,7 @@ export const BRANDS = {
   razer: { word: "RAZER GOLD", ar: "رازر جولد", c1: "#050505", c2: "#1d2b12", accent: "#44d62c", ink: "#ffffff" },
   googleplay: { word: "Google Play", ar: "بطاقة جوجل بلاي (أمريكي)", c1: "#f4f6f8", c2: "#dfe7ef", accent: "#01875f", ink: "#202124", stripes: ["#34a853", "#4285f4", "#fbbc04", "#ea4335"] },
   apple: { word: "App Store & iTunes", ar: "بطاقة آيتونز (أمريكي)", c1: "#f2f2f7", c2: "#d6d6de", accent: "#0a84ff", ink: "#1c1c1e", stripes: ["#ff375f", "#ff9f0a", "#30d158", "#0a84ff", "#bf5af2"] },
-  amazon: { word: "amazon", ar: "بطاقة أمازون (أمريكي)", c1: "#131921", c2: "#232f3e", accent: "#ff9900", ink: "#ffffff" },
+  amazon: { word: "amazon", ar: "بطاقة أمازون (أمريكي)", c1: "#131921", c2: "#232f3e", accent: "#ff9900", ink: "#ffffff", style: "amazon" },
   shahid: { word: "SHAHID VIP", ar: "اشتراك شاهد", c1: "#03130f", c2: "#0a4a3a", accent: "#00e3a5", ink: "#ffffff" },
   netflix: { word: "NETFLIX", ar: "اشتراك نتفليكس", c1: "#0a0a0a", c2: "#3a0507", accent: "#e50914", ink: "#ffffff" },
   osn: { word: "OSN+", ar: "اشتراك أو إس إن بلس", c1: "#140a24", c2: "#3d1a6e", accent: "#ff7a1a", ink: "#ffffff" },
