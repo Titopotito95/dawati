@@ -35,6 +35,7 @@ export default async function AgentOrders({ searchParams }) {
               </div>
               {o.status === "pending" ? <p className="muted small">⏳ انتظر، سيصلك الكود قريباً. الإدارة تجهّز طلبك الآن.</p> : null}
               {o.status === "delivered" && o.codes ? <CodeList codes={o.codes} copy /> : null}
+              {o.refunded > 0 ? <p className="note">↩️ رجع لمحفظتك ثمن {o.refunded} {o.refunded === 1 ? "كرت" : "كروت"} لم تتوفر ({formatMoney(o.refunded * o.unit_price)})</p> : null}
               {o.status === "delivered" && o.missing > 0 ? <p className="muted small">⏳ باقي {o.missing} {o.missing === 1 ? "كود" : "أكواد"}، ستصلك هنا قريباً.</p> : null}
               {o.owner_note ? <p className="note">من الإدارة: {o.owner_note}</p> : null}
             </div>

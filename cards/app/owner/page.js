@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { listOrders, stats } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
 import { flash, formatDate } from "@/lib/format";
-import { deliver, cancel, saveCodes } from "./actions";
+import { deliver, cancel, saveCodes, refundRest } from "./actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
@@ -86,10 +86,19 @@ export default async function OwnerOrders({ searchParams }) {
               ) : (
                 <>
                   {o.codes ? <CodeList codes={o.codes} /> : null}
+                  {o.refunded > 0 ? <p className="note">↩️ أُرجع للوكيل ثمن {o.refunded} {o.refunded === 1 ? "كرت" : "كروت"} ({formatMoney(o.refunded * o.unit_price)})</p> : null}
                   {o.status === "delivered" && o.missing > 0 ? (
                     <div className="missing-box">
-                      <p className="notice">⏳ وصل للوكيل {o.quantity - o.missing} من {o.quantity} أكواد. باقي {o.missing}: اكتبها واضغط إرسال (كلها أو بعضها).</p>
+                      <p className="notice">⏳ وصل للوكيل {o.cards - o.missing} من {o.cards} أكواد. باقي {o.missing}: اكتبها واضغط إرسال (كلها أو بعضها).</p>
                       <CodesForm o={o} label="إرسال الأكواد ✓" />
+                      <form action={refundRest} className="cancel-form">
+                        <input type="hidden" name="id" value={o.id} />
+                        <input name="note" placeholder="سبب الإرجاع (اختياري)" maxLength={300} />
+                        <SubmitButton className="btn btn-danger btn-small"
+                          confirm={`إرجاع ثمن ${o.missing} ${o.missing === 1 ? "كرت ناقص" : "كروت ناقصة"} (${formatMoney(o.missing * o.unit_price)}) لمحفظة الوكيل؟ سيُغلق الطلب بالأكواد التي وصلته.`}>
+                          إرجاع ثمن الكروت الناقصة ({formatMoney(o.missing * o.unit_price)})
+                        </SubmitButton>
+                      </form>
                     </div>
                   ) : o.status === "delivered" ? (
                     <details className="edit-codes">
@@ -115,8 +124,8 @@ function CodesForm({ o, label }) {
   return (
     <form action={saveCodes} className="form">
       <input type="hidden" name="id" value={o.id} />
-      {Array.from({ length: Number(o.quantity) }, (_, i) => (
-        <label key={i}>{o.quantity > 1 ? `كود الكرت ${i + 1} من ${o.quantity}` : "كود الكرت"}
+      {Array.from({ length: Number(o.cards) }, (_, i) => (
+        <label key={i}>{o.cards > 1 ? `كود الكرت ${i + 1} من ${o.cards}` : "كود الكرت"}
           <input name="code" required={i === 0} maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" defaultValue={have[i] ?? ""} />
         </label>
       ))}

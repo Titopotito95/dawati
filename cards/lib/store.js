@@ -200,7 +200,7 @@ export async function listAgents() {
   const r = await db.query(
     `select a.id, a.username, a.phone, a.balance, a.active, a.created_at,
             (select count(*)::int from cs_orders o where o.agent_id = a.id and o.status = 'pending') as pending,
-            (select coalesce(sum(o.total),0)::bigint from cs_orders o where o.agent_id = a.id and o.status <> 'cancelled') as spent
+            (select coalesce(sum(o.total - o.refunded * o.unit_price),0)::bigint from cs_orders o where o.agent_id = a.id and o.status <> 'cancelled') as spent
        from cs_agents a order by a.created_at desc`,
   );
   return r.rows;
@@ -522,7 +522,7 @@ export async function deliverOrder(orderId, codes, ownerNote) {
 export async function saveOrderCodes(orderId, codes) {
   const db = await getDb();
   return db.tx(async (q) => {
-    const o = (await q.query(`select id, no, quantity, status, agent_id, product_name, codes from cs_orders where id = $1 for update`, [orderId])).rows[0];
+    const o = (await q.query(`select id, no, quantity - refunded as quantity, status, agent_id, product_name, codes from cs_orders where id = $1 for update`, [orderId])).rows[0];
     if (!o || o.status !== "delivered") throw new UserError("هذا الطلب ليس طلباً مسلّماً");
     const filled = cleanCodes(codes, o.quantity);
     await q.query(`update cs_orders set codes = $2, handled_at = now() where id = $1`, [orderId, filled.join("\n")]);
@@ -541,6 +541,36 @@ async function logCodes(q, o, before, after) {
     actor: "owner", agentId: o.agent_id, orderId: o.id, kind: "codes",
     message: `${what}: ${o.product_name} (${after.length} من ${o.quantity}${done ? " — اكتمل" : ""})`,
     detail: added.join("\n") + (removed.length ? `\n(بدل: ${removed.join("، ")})` : ""),
+  });
+}
+
+/**
+ * The owner cannot supply the rest of a partly delivered order: the price of the cards that
+ * have no code goes back to the agent's wallet, and the order is complete with the codes sent.
+ */
+export async function refundMissing(orderId, ownerNote) {
+  const db = await getDb();
+  return db.tx(async (q) => {
+    const o = (await q.query(
+      `select o.no, o.agent_id, o.product_name, o.unit_price, ${MISSING} as missing
+         from cs_orders o where o.id = $1 and o.status = 'delivered' for update`,
+      [orderId],
+    )).rows[0];
+    const missing = Number(o?.missing || 0);
+    if (!missing) throw new UserError("لا توجد كروت ناقصة في هذا الطلب");
+    const amount = missing * Number(o.unit_price);
+    await q.query(`update cs_orders set refunded = refunded + $2, handled_at = now() where id = $1`, [orderId, missing]);
+    const bal = await q.query(`update cs_agents set balance = balance + $2 where id = $1 returning balance`, [o.agent_id, amount]);
+    const what = `إرجاع ثمن ${missing} ${missing === 1 ? "كرت ناقص" : "كروت ناقصة"} من الطلب #${o.no}`;
+    await q.query(
+      `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, order_id, note) values ($1,$2,$3,'refund',$4,$5)`,
+      [o.agent_id, amount, bal.rows[0].balance, orderId, what],
+    );
+    await logEvent(q, {
+      actor: "owner", agentId: o.agent_id, orderId, kind: "cancel", amount, balanceAfter: bal.rows[0].balance,
+      message: `${what}: ${o.product_name}`, detail: clip(ownerNote, 300),
+    });
+    return { missing, amount, balance: bal.rows[0].balance };
   });
 }
 
@@ -569,7 +599,7 @@ export async function cancelOrder(orderId, ownerNote) {
 }
 
 /** SQL: how many cards of order `o` still have no code (0 when every card has one). */
-const MISSING = `greatest(o.quantity - coalesce(cardinality(array_remove(string_to_array(o.codes, E'\\n'), '')), 0), 0)`;
+const MISSING = `greatest(o.quantity - o.refunded - coalesce(cardinality(array_remove(string_to_array(o.codes, E'\\n'), '')), 0), 0)`;
 /** SQL: orders the owner still has to act on — new orders, and delivered ones missing codes. */
 const TODO = `(o.status = 'pending' or (o.status = 'delivered' and ${MISSING} > 0))`;
 
@@ -591,7 +621,8 @@ export async function listOrders({ status, agentId, limit = 200 } = {}) {
   const r = await db.query(
     `select o.id, o.no, o.product_name, o.unit_price, o.quantity, o.total, o.status, o.agent_note, o.codes,
             o.owner_note, o.created_at, o.handled_at, a.username as agent_name, a.phone as agent_phone,
-            case when o.status = 'delivered' then ${MISSING} else 0 end::int as missing
+            case when o.status = 'delivered' then ${MISSING} else 0 end::int as missing,
+            o.refunded, (o.quantity - o.refunded) as cards
        from cs_orders o join cs_agents a on a.id = o.agent_id
       ${where.length ? "where " + where.join(" and ") : ""}
       order by ${TODO} desc, o.created_at desc limit $${params.length}`,
@@ -611,7 +642,7 @@ export async function stats() {
   const r = await db.query(
     `select
        (select count(*)::int from cs_orders o where ${TODO}) as pending,
-       (select coalesce(sum(total),0)::bigint from cs_orders where status = 'delivered' and created_at > now() - interval '30 days') as sales30,
+       (select coalesce(sum(total - refunded * unit_price),0)::bigint from cs_orders where status = 'delivered' and created_at > now() - interval '30 days') as sales30,
        (select coalesce(sum(balance),0)::bigint from cs_agents) as wallets,
        (select count(*)::int from cs_agents where active) as agents`,
   );

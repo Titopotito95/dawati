@@ -160,4 +160,9 @@ select * from (
 ) past order by at;
 `,
   },
+  {
+    // Cards of an order the owner could not supply: their price went back to the agent's wallet.
+    id: "006_refunded_cards",
+    sql: `alter table cs_orders add column refunded int not null default 0 check (refunded >= 0 and refunded <= quantity);`,
+  },
 ];

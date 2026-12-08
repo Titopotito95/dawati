@@ -5,7 +5,7 @@ export default function StatusBadge({ o }) {
   const partial = o.status === "delivered" && o.missing > 0;
   return (
     <span className={`status status-${partial ? "pending" : o.status}`}>
-      {partial ? `⏳ ${o.quantity - o.missing} من ${o.quantity}` : STATUS_LABEL[o.status]}
+      {partial ? `⏳ ${o.cards - o.missing} من ${o.cards}` : STATUS_LABEL[o.status]}
     </span>
   );
 }

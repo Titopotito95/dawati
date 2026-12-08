@@ -99,6 +99,17 @@ export async function saveCodes(fd) {
   });
 }
 
+export async function refundRest(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.refundMissing(id, str(fd, "note")), {
+    okPath: "/owner",
+    okMsg: (r) => `تم إرجاع ثمن ${r.missing} ${r.missing === 1 ? "كرت" : "كروت"} لمحفظة الوكيل`,
+    errPath: "/owner",
+  });
+}
+
 export async function cancel(fd) {
   await requireOwner();
   const id = str(fd, "id");

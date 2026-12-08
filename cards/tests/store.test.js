@@ -222,3 +222,24 @@ test("history records orders, codes, wallet, cards and logins; agents only see t
   const page2 = await store.listHistory({ before: all[2].id, limit: 2 });
   assert.deepEqual(page2.map((e) => e.id), [all[3].id, all[4].id]);
 });
+
+test("refund the cards that never got a code: money back once, order complete", async () => {
+  const ag = await store.createAgent({ username: "Refund Agent", password: "secret3" });
+  const pid = await store.createProduct({ name: "Almadar 10", category: "شحن", description: "", price: 150 });
+  await store.adjustWallet(ag, 1000, "topup", "");
+  const o = await store.placeOrder({ agentId: ag, productId: pid, quantity: 4, note: "", idempotencyKey: "r1" });
+  assert.equal((await store.getAgent(ag)).balance, 400);
+  await assert.rejects(store.refundMissing(o.id, ""), store.UserError); // still pending: use cancel instead
+  await store.deliverOrder(o.id, ["M-1"], "");
+  const r = await store.refundMissing(o.id, "out of stock");
+  assert.deepEqual([r.missing, r.amount], [3, 450]);
+  assert.equal((await store.getAgent(ag)).balance, 850);
+  await assert.rejects(store.refundMissing(o.id, ""), /لا توجد كروت ناقصة/); // never twice
+  const [row] = await store.listOrders({ agentId: ag });
+  assert.deepEqual([row.missing, row.refunded, row.cards], [0, 3, 1]);
+  assert.equal((await store.listOrders({ status: "pending", agentId: ag })).length, 0);
+  await assert.rejects(store.saveOrderCodes(o.id, ["M-1", "M-2"]), /1 كروت فقط/); // refunded cards take no code
+  const h = await store.listHistory({ agentId: ag, forAgent: true });
+  assert.equal(h[0].kind, "cancel");
+  assert.equal(Number(h[0].amount), 450);
+});
