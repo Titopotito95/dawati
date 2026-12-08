@@ -33,11 +33,11 @@ export default function BuyForm({ action, productId, productName, price, balance
       </div>
       {enough ? (
         <SubmitButton className="btn btn-block btn-big" pendingText="جارٍ تنفيذ الطلب…"
-          confirm={`تأكيد شراء ${productName} × ${qty} بمبلغ ${fmt(total, currency)}؟ سيُخصم من محفظتك.`}>
+          confirm={`تأكيد شراء ${productName} × ${qty} بمبلغ ${fmt(total, currency)}؟ سيُخصم من محفظتك، وسيصلك الكود بعد قليل.`}>
           تأكيد الشراء
         </SubmitButton>
       ) : (
-        <p className="notice">رصيدك لا يكفي. تواصل مع الإدارة لشحن محفظتك.</p>
+        <p className="notice">محفظتك فيها {fmt(balance, currency)} فقط، وهذا الطلب يحتاج {fmt(total, currency)}. اطلب من الإدارة شحن محفظتك، ثم اشترِ.</p>
       )}
     </form>
   );

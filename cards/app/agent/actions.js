@@ -48,7 +48,7 @@ export async function buy(fd) {
     },
     {
       okPath: "/agent/orders",
-      okMsg: (o) => `تم إرسال طلبك رقم #${o.no}. سيصلك الكود هنا بعد التنفيذ`,
+      okMsg: (o) => `✅ تم طلبك رقم #${o.no}. انتظر قليلاً، سيصلك الكود هنا في «طلباتي»`,
       errPath: `/agent/buy/${productId}`,
     },
   );

@@ -12,7 +12,7 @@ export function formatDate(d) {
   }).replace(",", "");
 }
 
-export const STATUS_LABEL = { pending: "قيد التنفيذ", delivered: "تم التسليم", cancelled: "ملغي (تم الاسترجاع)" };
+export const STATUS_LABEL = { pending: "⏳ انتظر الكود", delivered: "تم التسليم", cancelled: "ملغي (تم الاسترجاع)" };
 
 export const TX_LABEL = { topup: "شحن من الإدارة", deduct: "خصم من الإدارة", purchase: "شراء", refund: "استرجاع" };
 

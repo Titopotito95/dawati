@@ -32,7 +32,7 @@ export default async function AgentOrders({ searchParams }) {
                   <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
                 </div>
               </div>
-              {o.status === "pending" ? <p className="muted small">⏳ طلبك وصل للإدارة، سيظهر الكود هنا عند التنفيذ.</p> : null}
+              {o.status === "pending" ? <p className="muted small">⏳ انتظر، سيصلك الكود قريباً. الإدارة تجهّز طلبك الآن.</p> : null}
               {o.status === "delivered" && o.codes ? (
                 <div className="codes-box">
                   <pre className="codes" dir="ltr">{o.codes}</pre>
