@@ -36,6 +36,7 @@ const FAMILY_TITLE = {
   shein: "شي إن",
   binance: "باينانس USDT",
   capcut: "كاب كات برو",
+  coc: "كلاش أوف كلانس",
   nintendo: "نينتندو إي شوب",
   minecraft: "ماينكرافت",
   zoom: "زوم برو",
@@ -48,16 +49,8 @@ const FAMILY_TITLE = {
 
 /** Three cards of different companies for the picture at the top. */
 function heroCards(all) {
-  const seen = new Set();
-  const out = [];
-  for (const p of all) {
-    const brand = p.art_brand || p.id;
-    if (!p.in_stock || seen.has(brand) || !(p.picture || p.has_image)) continue;
-    seen.add(brand);
-    out.push(p);
-    if (out.length === 3) break;
-  }
-  return out.reverse();
+  const want = ["freefire", "pubg", "coc"];
+  return want.map((b) => all.find((p) => p.art_brand === b && p.in_stock)).filter(Boolean);
 }
 
 /** Groups the cards by brand (a card the owner added by hand is its own group), in list order. */
