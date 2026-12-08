@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
-import { listHistory, listAgents } from "@/lib/store";
+import { listHistory, listAgents, HISTORY_PERIODS } from "@/lib/store";
+import PeriodChips from "@/components/PeriodChips";
 import { isUuid } from "@/lib/actionHelpers";
 import OwnerShell from "@/components/OwnerShell";
 import HistoryList from "@/components/HistoryList";
@@ -23,8 +24,9 @@ export default async function OwnerHistory({ searchParams }) {
   const group = GROUPS.some(([k]) => k && k === sp?.g) ? sp.g : "";
   const agentId = isUuid(sp?.agent || "") ? sp.agent : "";
   const before = /^\d+$/.test(sp?.before || "") ? sp.before : "";
+  const period = HISTORY_PERIODS[sp?.p] ? sp.p : "";
   const [events, agents] = await Promise.all([
-    listHistory({ agentId: agentId || undefined, group: group || undefined, before: before || undefined, limit: PAGE }),
+    listHistory({ agentId: agentId || undefined, group: group || undefined, before: before || undefined, period: period || undefined, limit: PAGE }),
     listAgents(),
   ]);
   const link = (o) => {
@@ -33,6 +35,8 @@ export default async function OwnerHistory({ searchParams }) {
     const a = "agent" in o ? o.agent : agentId;
     if (g) q.set("g", g);
     if (a) q.set("agent", a);
+    const pp = "p" in o ? o.p : period;
+    if (pp) q.set("p", pp);
     if (o.before) q.set("before", o.before);
     const s = q.toString();
     return "/owner/history" + (s ? "?" + s : "");
@@ -47,8 +51,10 @@ export default async function OwnerHistory({ searchParams }) {
           <Link key={k || "all"} href={link({ g: k })} className={group === k ? "chip chip-on" : "chip"}>{label}</Link>
         ))}
       </div>
+      <PeriodChips value={period} href={(k) => link({ p: k })} />
       <form className="history-filter" action="/owner/history">
         {group ? <input type="hidden" name="g" value={group} /> : null}
+        {period ? <input type="hidden" name="p" value={period} /> : null}
         <select name="agent" defaultValue={agentId} aria-label="الوكيل">
           <option value="">كل الوكلاء</option>
           {agents.map((a) => <option key={a.id} value={a.id}>{a.username}</option>)}

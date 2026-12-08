@@ -303,3 +303,4 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .wallet-table .order-col { width: auto; }
   .wallet-table td:nth-child(5):empty { display: none; }
 }
+.period-chips { align-items: center; margin: .3rem 0 .5rem; }

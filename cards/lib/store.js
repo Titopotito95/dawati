@@ -68,7 +68,16 @@ const AGENT_KINDS = ["order", "codes", "cancel", "topup", "deduct", "login", "ag
  * History, newest first. agentId: one agent only; group: a key of HISTORY_GROUPS;
  * forAgent: only what that agent may see; before: id of the last line already shown (next page).
  */
-export async function listHistory({ agentId, group, forAgent = false, before, limit = 100 } = {}) {
+/** Periods for the history filter: key → [label, days]. */
+export const HISTORY_PERIODS = {
+  week: ["آخر أسبوع", 7],
+  month: ["آخر شهر", 30],
+  "3m": ["3 شهور", 91],
+  "6m": ["6 شهور", 182],
+  year: ["سنة", 365],
+};
+
+export async function listHistory({ agentId, group, forAgent = false, before, period, limit = 100 } = {}) {
   const db = await getDb();
   const where = [];
   const params = [];
@@ -81,6 +90,7 @@ export async function listHistory({ agentId, group, forAgent = false, before, li
     if (group === "agents") where.push("e.agent_id is not null");
   }
   if (before) add("e.id < ?", Number(before));
+  if (period && HISTORY_PERIODS[period]) add("e.at > now() - make_interval(days => ?::int)", HISTORY_PERIODS[period][1]);
   params.push(Math.min(Math.max(Number(limit) || 100, 1), 300));
   const r = await db.query(
     `select e.id, e.at, e.actor, e.kind, e.message, e.amount, e.balance_after, e.detail, e.agent_id, a.username as agent_name

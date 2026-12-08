@@ -292,3 +292,18 @@ test("refunds page: every cancel and card refund with totals, per agent", async 
   assert.equal(rows[1].detail, "no stock");
   assert.ok((await store.listRefunds({})).totals.n >= 2);
 });
+
+test("history period filter: last week / month / year", async () => {
+  const ag = await store.createAgent({ username: "Period Agent", password: "secret6" });
+  await store.adjustWallet(ag, 1000, "topup", "new");
+  const { getDb } = await import("../lib/db.js");
+  const db = await getDb();
+  await store.adjustWallet(ag, 500, "topup", "old");
+  await db.query(`update cs_events set at = now() - interval '40 days' where agent_id = $1 and detail = 'old'`, [ag]);
+  const all = await store.listHistory({ agentId: ag });
+  const week = await store.listHistory({ agentId: ag, period: "week" });
+  const year = await store.listHistory({ agentId: ag, period: "year" });
+  assert.equal(all.length - week.length, 1);
+  assert.equal(year.length, all.length);
+  assert.ok(!week.some((e) => e.detail === "old"));
+});
