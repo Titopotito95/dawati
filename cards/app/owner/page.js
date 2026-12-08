@@ -2,11 +2,12 @@ import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { listOrders, stats } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
-import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
+import { flash, formatDate } from "@/lib/format";
 import { deliver, cancel, saveCodes } from "./actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
+import StatusBadge from "@/components/StatusBadge";
 import SubmitButton from "@/components/SubmitButton";
 import AutoRefresh from "@/components/AutoRefresh";
 
@@ -55,7 +56,7 @@ export default async function OwnerOrders({ searchParams }) {
                 </div>
                 <div className="order-side">
                   <b>{formatMoney(o.total)}</b>
-                  <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                  <StatusBadge o={o} />
                 </div>
               </div>
               {o.agent_note ? <p className="note">ملاحظة الوكيل: {o.agent_note}</p> : null}
@@ -63,15 +64,16 @@ export default async function OwnerOrders({ searchParams }) {
                 <div className="order-actions">
                   <form action={deliver} className="form">
                     <input type="hidden" name="id" value={o.id} />
+                    {o.quantity > 1 ? <p className="muted small">اكتب الأكواد التي عندك واضغط إرسال: تصل للوكيل فوراً، والباقي ترسله لاحقاً.</p> : null}
                     {Array.from({ length: Number(o.quantity) }, (_, i) => (
                       <label key={i}>{o.quantity > 1 ? `كود الكرت ${i + 1} من ${o.quantity}` : "كود الكرت"}
-                        <input name="code" required maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" />
+                        <input name="code" required={i === 0} maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" />
                       </label>
                     ))}
                     <label>ملاحظة للوكيل (اختياري)
                       <input name="note" maxLength={300} />
                     </label>
-                    <SubmitButton className="btn">تسليم الكود ✓</SubmitButton>
+                    <SubmitButton className="btn">{o.quantity > 1 ? "إرسال الأكواد ✓" : "تسليم الكود ✓"}</SubmitButton>
                   </form>
                   <form action={cancel} className="cancel-form">
                     <input type="hidden" name="id" value={o.id} />
@@ -86,8 +88,8 @@ export default async function OwnerOrders({ searchParams }) {
                   {o.codes ? <CodeList codes={o.codes} /> : null}
                   {o.status === "delivered" && o.missing > 0 ? (
                     <div className="missing-box">
-                      <p className="notice">⚠️ هذا الطلب فيه {o.quantity} كروت ووصل للوكيل {o.quantity - o.missing} كود فقط. أكمل الأكواد الناقصة ({o.missing}):</p>
-                      <CodesForm o={o} label="حفظ وإرسال الأكواد ✓" />
+                      <p className="notice">⏳ وصل للوكيل {o.quantity - o.missing} من {o.quantity} أكواد. باقي {o.missing}: اكتبها واضغط إرسال (كلها أو بعضها).</p>
+                      <CodesForm o={o} label="إرسال الأكواد ✓" />
                     </div>
                   ) : o.status === "delivered" ? (
                     <details className="edit-codes">
@@ -115,7 +117,7 @@ function CodesForm({ o, label }) {
       <input type="hidden" name="id" value={o.id} />
       {Array.from({ length: Number(o.quantity) }, (_, i) => (
         <label key={i}>{o.quantity > 1 ? `كود الكرت ${i + 1} من ${o.quantity}` : "كود الكرت"}
-          <input name="code" required maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" defaultValue={have[i] ?? ""} />
+          <input name="code" required={i === 0} maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" defaultValue={have[i] ?? ""} />
         </label>
       ))}
       <SubmitButton className="btn">{label}</SubmitButton>

@@ -1,10 +1,11 @@
 import { requireAgent } from "@/lib/auth";
 import { listOrders } from "@/lib/store";
 import { formatMoney } from "@/lib/money";
-import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
+import { flash, formatDate } from "@/lib/format";
 import AgentShell from "@/components/AgentShell";
 import Flash from "@/components/Flash";
 import CodeList from "@/components/CodeList";
+import StatusBadge from "@/components/StatusBadge";
 import AutoRefresh from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function AgentOrders({ searchParams }) {
                 </div>
                 <div className="order-side">
                   <b>{formatMoney(o.total)}</b>
-                  <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                  <StatusBadge o={o} />
                 </div>
               </div>
               {o.status === "pending" ? <p className="muted small">⏳ انتظر، سيصلك الكود قريباً. الإدارة تجهّز طلبك الآن.</p> : null}

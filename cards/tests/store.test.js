@@ -51,8 +51,8 @@ test("owner top-up, purchase debits the wallet, double tap buys once", async () 
 test("deliver shows code; cancel refunds the full amount once", async () => {
   const [pending] = await store.listOrders({ status: "pending" });
   // 3 cards → exactly one code for each card
-  await assert.rejects(store.deliverOrder(pending.id, ["AAAA-1111", "BBBB-2222"], ""), /3 أكواد/);
-  await assert.rejects(store.deliverOrder(pending.id, ["AAAA-1111", "", "CCCC-3333"], ""), /3 أكواد/);
+  await assert.rejects(store.deliverOrder(pending.id, ["", " "], ""), store.UserError);
+  await assert.rejects(store.deliverOrder(pending.id, ["A", "B", "C", "D"], ""), /3 كروت/);
   await store.deliverOrder(pending.id, [" AAAA-1111 ", "BBBB-2222", "CCCC-3333"], "");
   const done = (await store.listOrders({ agentId })).find((o) => o.id === pending.id);
   assert.equal(done.codes, "AAAA-1111\nBBBB-2222\nCCCC-3333");
@@ -76,8 +76,10 @@ test("deliver shows code; cancel refunds the full amount once", async () => {
   assert.equal(todo.id, o3.id);
   assert.equal(todo.missing, 2);
   assert.equal(await store.countPending(), 1);
-  await assert.rejects(store.saveOrderCodes(o3.id, ["ONLY-ONE", "", "Z3"]), /3 أكواد/);
-  await store.saveOrderCodes(o3.id, ["ONLY-ONE", "Z2", "Z3"]);
+  // codes can be sent a few at a time: the order stays on the list until every card has one
+  await store.saveOrderCodes(o3.id, ["ONLY-ONE", "", "Z3"]);
+  assert.equal((await store.listOrders({ status: "pending" }))[0].missing, 1);
+  await store.saveOrderCodes(o3.id, ["ONLY-ONE", "Z3", "Z2"]);
   assert.equal((await store.listOrders({ status: "pending" })).length, 0);
   assert.equal(await store.countPending(), 0);
   await store.adjustWallet(agentId, o3.total, "topup", "test: undo k3");

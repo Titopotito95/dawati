@@ -389,21 +389,25 @@ export async function placeOrder({ agentId, productId, quantity, note, idempoten
   });
 }
 
-/**
- * Owner delivers the card codes to the agent: one code for each card of the order
- * (an array, or one text with a code per line).
- */
-export async function deliverOrder(orderId, codes, ownerNote) {
+/** Clean list of codes (array, or one text with a code per line); at most one per card. */
+function cleanCodes(codes, quantity) {
   const list = (Array.isArray(codes) ? codes : String(codes || "").split("\n")).map((c) => String(c ?? "").trim());
   if (list.some((c) => c.length > 500)) throw new UserError("الكود طويل جداً");
   const filled = list.filter(Boolean);
-  if (!filled.length) throw new UserError("اكتب كود الكرت قبل التسليم");
+  if (!filled.length) throw new UserError("اكتب كود كرت واحد على الأقل");
+  if (filled.length > Number(quantity)) throw new UserError(`هذا الطلب فيه ${quantity} كروت فقط`);
+  return filled;
+}
+
+/**
+ * Owner sends card codes to the agent: one code per card. They can be sent all at once or
+ * a few at a time — the order stays on the owner's list until every card has its code.
+ */
+export async function deliverOrder(orderId, codes, ownerNote) {
   const db = await getDb();
   const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
   if (!o || o.status !== "pending") throw new UserError("هذا الطلب تمت معالجته مسبقاً");
-  if (filled.length !== Number(o.quantity) || (Array.isArray(codes) && filled.length !== list.length)) {
-    throw new UserError(`هذا الطلب فيه ${o.quantity} كروت: اكتب كوداً لكل كرت (${o.quantity} أكواد)`);
-  }
+  const filled = cleanCodes(codes, o.quantity);
   const r = await db.query(
     `update cs_orders set status = 'delivered', codes = $2, owner_note = $3, handled_at = now()
       where id = $1 and status = 'pending' returning id`,
@@ -412,17 +416,13 @@ export async function deliverOrder(orderId, codes, ownerNote) {
   if (!r.rows[0]) throw new UserError("هذا الطلب تمت معالجته مسبقاً");
 }
 
-/** Owner completes or corrects the codes of an order already delivered: one code for each card. */
+/** Owner adds the remaining codes of an order (or corrects one): one code per card. */
 export async function saveOrderCodes(orderId, codes) {
-  const list = (codes || []).map((c) => String(c ?? "").trim());
-  if (list.some((c) => c.length > 500)) throw new UserError("الكود طويل جداً");
   const db = await getDb();
   const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
   if (!o || o.status !== "delivered") throw new UserError("هذا الطلب ليس طلباً مسلّماً");
-  if (list.length !== Number(o.quantity) || list.some((c) => !c)) {
-    throw new UserError(`هذا الطلب فيه ${o.quantity} كروت: اكتب كوداً لكل كرت (${o.quantity} أكواد)`);
-  }
-  await db.query(`update cs_orders set codes = $2, handled_at = now() where id = $1 and status = 'delivered'`, [orderId, list.join("\n")]);
+  const filled = cleanCodes(codes, o.quantity);
+  await db.query(`update cs_orders set codes = $2, handled_at = now() where id = $1 and status = 'delivered'`, [orderId, filled.join("\n")]);
 }
 
 /** Owner cancels a pending order: the full amount goes back to the agent's wallet. */
