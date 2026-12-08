@@ -357,3 +357,10 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .refund-table td.agent-col { white-space: normal; overflow-wrap: anywhere; max-width: 9rem; }
 .refund-table th { white-space: normal; }
 .refund-table td, .refund-table th { padding-inline: .35rem; }
+
+/* ---------- public catalog (no login) */
+.public { max-width: 1200px; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+.public-head { display: flex; justify-content: space-between; align-items: center; padding: .4rem 0 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; }
+.public-hero { margin-bottom: 1rem; }
+.public-hero h1 { font-size: 1.6rem; }
+.public-foot { text-align: center; margin-top: 2rem; }
