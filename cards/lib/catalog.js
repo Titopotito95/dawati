@@ -44,7 +44,7 @@ export const BRANDS = {
   fcmobile: { word: "FC MOBILE", ar: "نقاط FC موبايل", c1: "#050a0a", c2: "#0d3b2a", accent: "#00ff87", ink: "#ffffff" },
   valorant: { word: "VALORANT", ar: "نقاط فالورانت", c1: "#0f1923", c2: "#5a1820", accent: "#ff4655", ink: "#ffffff" },
   shein: { word: "SHEIN", ar: "بطاقة شي إن", c1: "#ffffff", c2: "#e9e9e9", accent: "#111111", ink: "#111111" },
-  binance: { word: "BINANCE", ar: "بطاقة باينانس USDT", c1: "#0b0e11", c2: "#3a3110", accent: "#f0b90b", ink: "#ffffff" },
+  binance: { word: "BINANCE", ar: "بطاقة باينانس USDT", c1: "#0b0e11", c2: "#3a3110", accent: "#f0b90b", ink: "#ffffff", pack: true },
   telegram: { word: "Telegram Premium", ar: "تيليجرام بريميوم", c1: "#0b4a75", c2: "#229ed9", accent: "#c9ecff", ink: "#ffffff" },
   snapchat: { word: "Snapchat+", ar: "سناب شات بلس", c1: "#fffc00", c2: "#ffd600", accent: "#111111", ink: "#111111" },
   tiktok: { word: "TikTok", ar: "عملات تيك توك", c1: "#050505", c2: "#1a1a1a", accent: "#25f4ee", ink: "#ffffff", stripes: ["#25f4ee", "#fe2c55"] },
