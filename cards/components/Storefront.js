@@ -49,8 +49,16 @@ const FAMILY_TITLE = {
 
 /** Three cards of different companies for the picture at the top. */
 function heroCards(all) {
-  const want = ["freefire", "pubg", "coc"];
-  return want.map((b) => all.find((p) => p.art_brand === b && p.in_stock)).filter(Boolean);
+  const seen = new Set();
+  const out = [];
+  for (const p of all) {
+    const brand = p.art_brand || p.id;
+    if (!p.in_stock || seen.has(brand) || !(p.picture || p.has_image)) continue;
+    seen.add(brand);
+    out.push(p);
+    if (out.length === 3) break;
+  }
+  return out.reverse();
 }
 
 /** Groups the cards by brand (a card the owner added by hand is its own group), in list order. */

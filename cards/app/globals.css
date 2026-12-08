@@ -595,18 +595,3 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .opt-img { grid-row: 1 / span 2; }
   .opt-name { grid-row: 1 / span 2; }
 }
-
-/* ---------- square official pictures (like store apps) */
-.fam-img, .sheet-img, .opt-img { aspect-ratio: 1; }
-.fam-img { border-radius: 18%; }
-.opt-img { border-radius: 14px; }
-.sheet-img { width: 64px; border-radius: 14px; }
-.fam-grid { grid-template-columns: repeat(5, 1fr); }
-@media (max-width: 900px) { .fam-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 600px) { .fam-grid { grid-template-columns: repeat(3, 1fr); gap: .6rem; } .fam { padding: .45rem .45rem .6rem; } .fam-title { font-size: .85rem; } .fam-meta { font-size: .8rem; } }
-.fam-img img.fam-photo, .opt-img img, .sheet-img img { object-fit: contain; }
-.card-photo { object-fit: contain; background: #0b1220; }
-.hero-card { width: 42%; aspect-ratio: 1; border-radius: 22%; }
-.hero-card .card-img { aspect-ratio: 1; height: 100%; object-fit: cover; }
-.hero-card-0 { top: 10px; inset-inline-start: 4%; } .hero-card-1 { top: 60px; inset-inline-start: 30%; } .hero-card-2 { top: 120px; inset-inline-start: 56%; }
-@media (max-width: 800px) { .hero-card { width: 36%; } .hero-cards { height: 230px; } .hero-card-1 { top: 40px; } .hero-card-2 { top: 80px; } }

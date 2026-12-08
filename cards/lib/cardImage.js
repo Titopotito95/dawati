@@ -1,56 +1,50 @@
 import { cardSvg } from "./cardArt.js";
 
 /** One picture for every card of a company (public/cards/brand-*.webp), unless the owner uploaded one. */
-/**
- * Official pictures: each company's icon from its App Store page (Google Play's logo from
- * Wikimedia Commons). One picture for every card of the company, unless the owner uploads one.
- */
 export const BRAND_PICTURES = {
-  almadar: "/cards/icon-almadar.webp?v=1",
-  amazon: "/cards/icon-amazon.webp?v=1",
-  anghami: "/cards/icon-anghami.webp?v=1",
-  apple: "/cards/icon-apple.webp?v=1",
-  bein: "/cards/icon-bein.webp?v=1",
-  binance: "/cards/icon-binance.webp?v=1",
-  canva: "/cards/icon-canva.webp?v=1",
-  capcut: "/cards/icon-capcut.webp?v=1",
-  chatgpt: "/cards/icon-chatgpt.webp?v=1",
-  coc: "/cards/icon-coc.webp?v=1",
-  cod: "/cards/icon-cod.webp?v=1",
-  discord: "/cards/icon-discord.webp?v=1",
-  duolingo: "/cards/icon-duolingo.webp?v=1",
-  efootball: "/cards/icon-efootball.webp?v=1",
-  fcmobile: "/cards/icon-fcmobile.webp?v=1",
-  fortnite: "/cards/icon-fortnite.webp?v=1",
-  freefire: "/cards/icon-freefire.webp?v=1",
-  gamepass: "/cards/icon-gamepass.webp?v=1",
-  googleplay: "/cards/icon-googleplay.webp?v=1",
-  jawaker: "/cards/icon-jawaker.webp?v=1",
-  ltt: "/cards/icon-ltt.webp?v=1",
-  minecraft: "/cards/icon-minecraft.webp?v=1",
-  mlbb: "/cards/icon-mlbb.webp?v=1",
-  netflix: "/cards/icon-netflix.webp?v=1",
-  nintendo: "/cards/icon-nintendo.webp?v=1",
-  osn: "/cards/icon-osn.webp?v=1",
-  psn: "/cards/icon-psn.webp?v=1",
-  psplus: "/cards/icon-psplus.webp?v=1",
-  pubg: "/cards/icon-pubg.webp?v=1",
-  roblox: "/cards/icon-roblox.webp?v=1",
-  shahid: "/cards/icon-shahid.webp?v=1",
-  shein: "/cards/icon-shein.webp?v=1",
-  snapchat: "/cards/icon-snapchat.webp?v=1",
-  spotify: "/cards/icon-spotify.webp?v=1",
-  steam: "/cards/icon-steam.webp?v=1",
-  telegram: "/cards/icon-telegram.webp?v=1",
-  tiktok: "/cards/icon-tiktok.webp?v=1",
-  tod: "/cards/icon-tod.webp?v=1",
-  valorant: "/cards/icon-valorant.webp?v=1",
-  xbox: "/cards/icon-xbox.webp?v=1",
-  youtube: "/cards/icon-youtube.webp?v=1",
-  zoom: "/cards/icon-zoom.webp?v=1",
-  todsport: "/cards/icon-tod.webp?v=1",
-  shahidsport: "/cards/icon-shahid.webp?v=1",
+  spotify: "/cards/brand-spotify.webp?v=2",
+  youtube: "/cards/brand-youtube.webp?v=2",
+  tod: "/cards/brand-tod.webp?v=2",
+  discord: "/cards/brand-discord.webp?v=2",
+  chatgpt: "/cards/brand-chatgpt.webp?v=2",
+  anghami: "/cards/brand-anghami.webp?v=2",
+  snapchat: "/cards/brand-snapchat.webp?v=2",
+  telegram: "/cards/brand-telegram.webp?v=2",
+  tiktok: "/cards/brand-tiktok.webp?v=2",
+  capcut: "/cards/brand-capcut.webp?v=2",
+  binance: "/cards/brand-binance.webp?v=2",
+  netflix: "/cards/brand-netflix.webp?v=2",
+  apple: "/cards/brand-apple.webp?v=2",
+  googleplay: "/cards/brand-googleplay.webp?v=2",
   razer: "/cards/brand-razer.webp?v=2",
+  amazon: "/cards/brand-amazon.webp?v=2",
+  osn: "/cards/brand-osn.webp?v=2",
+  shahid: "/cards/brand-shahid.webp?v=2",
+  psplus: "/cards/brand-psplus.webp?v=2",
+  gamepass: "/cards/brand-gamepass.webp?v=2",
+  steam: "/cards/brand-steam.webp?v=2",
+  shein: "/cards/brand-shein.webp?v=2",
+  pubg: "/cards/brand-pubg.webp?v=2",
+  freefire: "/cards/brand-freefire.webp?v=2",
+  valorant: "/cards/brand-valorant.webp?v=2",
+  fcmobile: "/cards/brand-fcmobile.webp?v=2",
+  efootball: "/cards/brand-efootball.webp?v=2",
+  roblox: "/cards/brand-roblox.webp?v=2",
+  ltt: "/cards/brand-ltt.webp?v=2",
+  bein: "/cards/brand-bein.webp?v=2",
+  todsport: "/cards/brand-todsport.webp?v=2",
+  shahidsport: "/cards/brand-shahidsport.webp?v=2",
+  jawaker: "/cards/brand-jawaker.webp?v=2",
+  cod: "/cards/brand-cod.webp?v=2",
+  mlbb: "/cards/brand-mlbb.webp?v=2",
+  fortnite: "/cards/brand-fortnite.webp?v=2",
+  psn: "/cards/brand-psn.webp?v=2",
+  xbox: "/cards/brand-xbox.webp?v=2",
+  nintendo: "/cards/brand-nintendo.webp?v=2",
+  minecraft: "/cards/brand-minecraft.webp?v=2",
+  zoom: "/cards/brand-zoom.webp?v=2",
+  canva: "/cards/brand-canva.webp?v=2",
+  duolingo: "/cards/brand-duolingo.webp?v=2",
 };
 
 /** Where a card's picture comes from: a photo file, an uploaded picture, or our drawn art (inline). */
@@ -65,7 +59,7 @@ export function imageSrc(p) {
 }
 
 /** Pictures used only for the one card per company on the home page (the values keep their own). */
-const HOME_TILES = {};
+const HOME_TILES = { almadar: "/cards/brand-almadar-tile.webp?v=2" };
 
 /** The brand's picture without a value on it (for the one card per brand on the home page). */
 export function brandSrc(p) {
