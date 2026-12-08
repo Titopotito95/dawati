@@ -299,13 +299,15 @@ export async function adjustWallet(agentId, cents, kind, note) {
   });
 }
 
-export async function walletHistory(agentId, limit = 100) {
+export async function walletHistory(agentId, limit = 100, period) {
   const db = await getDb();
+  const days = HISTORY_PERIODS[period]?.[1] ?? null;
   const r = await db.query(
     `select t.id, t.amount, t.balance_after, t.kind, t.note, t.created_at, o.no as order_no
        from cs_wallet_tx t left join cs_orders o on o.id = t.order_id
-      where t.agent_id = $1 order by t.created_at desc, t.id limit $2`,
-    [agentId, limit],
+      where t.agent_id = $1 and ($3::int is null or t.created_at > now() - make_interval(days => $3::int))
+      order by t.created_at desc, t.id limit $2`,
+    [agentId, limit, days],
   );
   return r.rows;
 }

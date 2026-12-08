@@ -307,3 +307,14 @@ test("history period filter: last week / month / year", async () => {
   assert.equal(year.length, all.length);
   assert.ok(!week.some((e) => e.detail === "old"));
 });
+
+test("wallet movements period filter", async () => {
+  const ag = await store.createAgent({ username: "Wallet Period", password: "secret7" });
+  await store.adjustWallet(ag, 1000, "topup", "new");
+  await store.adjustWallet(ag, 500, "topup", "old");
+  const { getDb } = await import("../lib/db.js");
+  await (await getDb()).query(`update cs_wallet_tx set created_at = now() - interval '100 days' where agent_id = $1 and note = 'old'`, [ag]);
+  assert.equal((await store.walletHistory(ag, 100)).length, 2);
+  assert.equal((await store.walletHistory(ag, 100, "month")).length, 1);
+  assert.equal((await store.walletHistory(ag, 100, "6m")).length, 2);
+});

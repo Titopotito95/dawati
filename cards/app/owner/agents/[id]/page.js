@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
-import { getAgent, walletHistory, listOrders } from "@/lib/store";
+import { getAgent, walletHistory, listOrders, HISTORY_PERIODS } from "@/lib/store";
+import PeriodChips from "@/components/PeriodChips";
 import { formatMoney } from "@/lib/money";
 import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
 import { isUuid } from "@/lib/actionHelpers";
@@ -21,9 +22,10 @@ export default async function OwnerAgent({ params, searchParams }) {
   const agent = await getAgent(id);
   if (!agent) notFound();
   const sp = await searchParams;
+  const period = HISTORY_PERIODS[sp?.p] ? sp.p : "";
   const f = flash(sp);
   const newPw = typeof sp?.pw === "string" ? sp.pw.slice(0, 100) : null;
-  const [tx, orders] = await Promise.all([walletHistory(id, 50), listOrders({ agentId: id, limit: 30 })]);
+  const [tx, orders] = await Promise.all([walletHistory(id, 300, period || undefined), listOrders({ agentId: id, limit: 30 })]);
   const loginText = `اسم الوكيل: ${agent.username}\nالرمز: ${newPw}`;
 
   return (
@@ -117,7 +119,8 @@ export default async function OwnerAgent({ params, searchParams }) {
       </div>
 
       <section className="panel">
-        <h2>حركة المحفظة</h2>
+        <h2 id="wallet">حركة المحفظة</h2>
+        <PeriodChips value={period} href={(k) => `/owner/agents/${agent.id}${k ? `?p=${k}` : ""}#wallet`} />
         <WalletTable tx={tx} />
       </section>
 
