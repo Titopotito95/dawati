@@ -291,3 +291,15 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .wallet-table .when span { text-align: center; }
   .wallet-table .details > span { display: inline-block; }
 }
+.wallet-table .order-col { width: 1%; white-space: nowrap; }
+.wallet-table .order-tag { min-width: 4.2rem; text-align: center; }
+@media (max-width: 600px) {
+  .wallet-table tr { grid-template-areas: "kind amount" "details balance" "when order"; }
+  .wallet-table td:nth-child(5) { grid-area: order; justify-self: end; }
+  .wallet-table td:nth-child(6) { grid-area: details; }
+}
+@media (max-width: 600px) {
+  .wallet-table td.when { display: flex; gap: .5rem; }
+  .wallet-table .order-col { width: auto; }
+  .wallet-table td:nth-child(5):empty { display: none; }
+}

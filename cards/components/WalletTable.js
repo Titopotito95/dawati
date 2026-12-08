@@ -27,6 +27,7 @@ export default function WalletTable({ tx }) {
             <th>العملية</th>
             <th className="num">المبلغ</th>
             <th className="num">الرصيد بعدها</th>
+            <th>الطلب</th>
             <th>تفاصيل</th>
           </tr>
         </thead>
@@ -42,10 +43,8 @@ export default function WalletTable({ tx }) {
                 <td><span className={`kind kind-${t.kind}`}><span aria-hidden="true">{icon}</span> {label}</span></td>
                 <td className={`num ${plus ? "plus" : "minus"}`}><bdi>{plus ? "+" : "−"}{formatMoney(Math.abs(Number(t.amount)))}</bdi></td>
                 <td className="num"><bdi>{formatMoney(t.balance_after)}</bdi></td>
-                <td className="details">
-                  {t.order_no ? <span className="order-tag">طلب {t.order_no}</span> : null}
-                  {note ? <span>{note}</span> : null}
-                </td>
+                <td className="order-col">{t.order_no ? <span className="order-tag">طلب {t.order_no}</span> : null}</td>
+                <td className="details">{note}</td>
               </tr>
             );
           })}
