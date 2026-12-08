@@ -469,3 +469,5 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 }
 .hero-cards { height: 360px; }
 @media (max-width: 800px) { .hero-cards { height: 250px; } }
+.shop-btn { white-space: nowrap; }
+@media (max-width: 520px) { .topbar-side { gap: .35rem; flex-wrap: wrap; justify-content: flex-end; } }

@@ -29,7 +29,7 @@ export default async function BuyCard({ params, searchParams }) {
   const f = flash(await searchParams);
   return (
     <AgentShell active="cards" agent={agent}>
-      <Link href="/agent" className="link-small">→ كل الكروت</Link>
+      <Link href="/#cards" className="link-small">→ كل الكروت</Link>
       <Flash {...f} />
       <section className="panel buy">
         <div className="buy-img"><CardImage product={p} /></div>

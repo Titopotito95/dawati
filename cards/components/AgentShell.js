@@ -5,7 +5,6 @@ import SubmitButton from "./SubmitButton";
 
 export default function AgentShell({ active, agent, children }) {
   const items = [
-    ["cards", "/agent", "الكروت"],
     ["orders", "/agent/orders", "طلباتي"],
     ["wallet", "/agent/wallet", "محفظتي"],
     ["refunds", "/agent/refunds", "المرتجعات"],
@@ -19,6 +18,7 @@ export default function AgentShell({ active, agent, children }) {
           <span>لوحة الوكيل</span>
         </div>
         <div className="topbar-side">
+          <Link href="/#cards" className="btn btn-small shop-btn">🛒 الكروت</Link>
           <Link href="/agent/wallet" className="wallet-pill" title="رصيد المحفظة">
             <span className="muted small">رصيدك</span> <b>{formatMoney(agent.balance)}</b>
           </Link>

@@ -1,13 +1,7 @@
-import Storefront from "@/components/Storefront";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export const metadata = {
-  title: "كل الكروت المتوفرة",
-  description: "كروت شحن ليبيانا والمدار وLTT، كروت الألعاب والمتاجر والاشتراكات المتوفرة في ليبيا.",
-};
-
-/** Same public website as the home page (kept so links already shared keep working). */
-export default function Catalog({ searchParams }) {
-  return <Storefront searchParams={searchParams} base="/catalog" />;
+/** Old link: the cards are on the home page now. */
+export default async function Catalog({ searchParams }) {
+  const sp = await searchParams;
+  redirect(typeof sp?.c === "string" ? `/?c=${encodeURIComponent(sp.c)}#cards` : "/");
 }

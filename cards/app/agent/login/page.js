@@ -13,7 +13,7 @@ export const metadata = { title: "دخول الوكلاء" };
 export default async function AgentLogin({ searchParams }) {
   const sp = await searchParams;
   const next = typeof sp?.next === "string" && /^\/agent\/buy\/[0-9a-f-]{36}$/i.test(sp.next) ? sp.next : "";
-  if (await currentAgentId()) redirect(next || "/agent");
+  if (await currentAgentId()) redirect(next || "/agent/orders");
   const f = flash(sp);
   return (
     <main className="center-page">

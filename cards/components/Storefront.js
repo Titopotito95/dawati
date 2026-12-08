@@ -32,7 +32,7 @@ function heroCards(all) {
 /**
  * The public website: anyone can open it. Cards, pictures and prices, nothing about any agent.
  * The ☰ menu (top left) holds «دخول الوكلاء»: only agents the owner created can log in.
- * `base` is the path the section links point to ("/" or "/catalog").
+ * `base` is the path the section links point to.
  */
 export default async function Storefront({ searchParams, base = "/" }) {
   const sp = await searchParams;
@@ -55,7 +55,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
           </summary>
           <nav className="menu-panel">
             {agentId ? (
-              <Link href="/agent" className="menu-item menu-main">👤 لوحتي</Link>
+              <Link href="/agent/orders" className="menu-item menu-main">👤 لوحتي</Link>
             ) : (
               <Link href="/agent/login" className="menu-item menu-main">🔐 دخول الوكلاء</Link>
             )}
@@ -79,7 +79,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
           <div className="hero-actions">
             <a href="#cards" className="btn">تصفح الكروت</a>
             {agentId
-              ? <Link href="/agent" className="btn btn-ghost">لوحتي</Link>
+              ? <Link href="/agent/orders" className="btn btn-ghost">لوحتي</Link>
               : <Link href="/agent/login" className="btn btn-ghost">دخول الوكلاء</Link>}
           </div>
         </div>

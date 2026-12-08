@@ -21,7 +21,7 @@ export async function agentLogin(fd) {
   await startSession("agent", res.id);
   await store.logLogin("agent", res.id);
   const next = str(fd, "next");
-  redirect(/^\/agent\/buy\/[0-9a-f-]{36}$/i.test(next) ? next : "/agent");
+  redirect(/^\/agent\/buy\/[0-9a-f-]{36}$/i.test(next) ? next : "/agent/orders");
 }
 
 export async function agentLogout() {
