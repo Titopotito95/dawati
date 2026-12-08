@@ -16,39 +16,37 @@ function esc(s) {
  */
 function packSvg(b, label, unit) {
   const a = b.accent;
-  const stripes = [0, 1, 2, 3, 4, 5, 6]
-    .map((i) => `<path d="M${120 + i * 46} 40 L${-80 + i * 46} 360" stroke="#ffffff" stroke-opacity="${i % 2 ? 0.035 : 0.06}" stroke-width="18"/>`)
+  const stripes = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    .map((i) => `<path d="M${-60 + i * 90} 420 L${160 + i * 90} -20" stroke="#ffffff" stroke-opacity="${i % 2 ? 0.03 : 0.055}" stroke-width="26"/>`)
     .join("");
   const len = String(label).length;
-  const pillW = 150 + Math.max(0, len - 2) * 18;
+  const pillW = 170 + Math.max(0, len - 2) * 20;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
 <defs>
-  <clipPath id="pk"><rect x="200" y="22" width="240" height="356" rx="26"/></clipPath>
+  <clipPath id="vc"><rect width="640" height="400" rx="30"/></clipPath>
   <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#17191f"/></linearGradient>
+  <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3a1"/><stop offset="0.5" stop-color="#d4a843"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
 </defs>
-<rect width="640" height="400" fill="#2b2a4a"/>
-<path d="M0 250 C 150 150, 260 330, 420 260 S 600 120, 640 170 L640 400 L0 400 Z" fill="#f3f1ea"/>
-<g clip-path="url(#pk)">
-  <rect x="200" y="22" width="240" height="356" fill="#08090b"/>
+<g clip-path="url(#vc)">
+  <rect width="640" height="400" fill="#08090b"/>
   ${stripes}
+  <rect width="640" height="400" fill="none" stroke="#2c2f36" stroke-width="3" rx="30"/>
 </g>
-<rect x="200" y="22" width="240" height="356" rx="26" fill="none" stroke="#2c2f36" stroke-width="2"/>
-<rect x="282" y="42" width="76" height="16" rx="8" fill="#2b2a4a"/>
-<circle cx="320" cy="150" r="64" fill="url(#coin)" stroke="#4a4d57" stroke-width="5"/>
-<circle cx="320" cy="150" r="52" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
-<g transform="translate(320 150) rotate(45)" fill="${a}">
-  <rect x="-9" y="-9" width="18" height="18"/>
-  <rect x="-33" y="-9" width="14" height="18" transform="rotate(0)"/>
-  <rect x="19" y="-9" width="14" height="18"/>
-  <rect x="-9" y="-33" width="18" height="14"/>
-  <rect x="-9" y="19" width="18" height="14"/>
+<rect x="44" y="44" width="76" height="56" rx="10" fill="url(#chip)"/>
+<path d="M44 72 H120 M69 44 V100 M95 44 V100" stroke="#a87f24" stroke-opacity="0.6" stroke-width="2"/>
+<circle cx="490" cy="150" r="92" fill="url(#coin)" stroke="#4a4d57" stroke-width="6"/>
+<circle cx="490" cy="150" r="76" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
+<g transform="translate(490 150) rotate(45)" fill="${a}">
+  <rect x="-13" y="-13" width="26" height="26"/>
+  <rect x="-47" y="-13" width="20" height="26"/>
+  <rect x="27" y="-13" width="20" height="26"/>
+  <rect x="-13" y="-47" width="26" height="20"/>
+  <rect x="-13" y="27" width="26" height="20"/>
 </g>
-<g transform="translate(232 262)" fill="${a}">
-  <path d="M0 -10 L10 0 L0 10 L-10 0 Z"/>
-</g>
-<text x="250" y="274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="3" fill="${a}">${esc(b.word)}</text>
-<rect x="${320 - pillW / 2}" y="300" width="${pillW}" height="50" rx="16" fill="#e6ead2"/>
-<text x="320" y="336" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="900" font-size="30"><tspan fill="#5d6a45">${esc(label)}</tspan><tspan fill="#0b0b0b"> ${esc(unit)}</tspan></text>
+<path d="M58 226 L72 240 L58 254 L44 240 Z" fill="${a}"/>
+<text x="84" y="256" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="800" font-size="46" letter-spacing="4" fill="${a}">${esc(b.word)}</text>
+<rect x="44" y="296" width="${pillW}" height="62" rx="18" fill="#e6ead2"/>
+<text x="${44 + pillW / 2}" y="340" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="900" font-size="36"><tspan fill="#5d6a45">${esc(label)}</tspan><tspan fill="#0b0b0b"> ${esc(unit)}</tspan></text>
 </svg>`;
 }
 
