@@ -73,19 +73,37 @@ function cornerValue(label, unit, color, x = 596, y = 364) {
 
 /** Almadar: teal card, «المدار الجديد» in white with the swoosh, the value in a yellow badge. */
 function almadarSvg(label) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
-<defs><linearGradient id="am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc3c6"/><stop offset="1" stop-color="#4fa5ab"/></linearGradient></defs>
+  const bg = `<defs>
+  <linearGradient id="am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93d3d5"/><stop offset="1" stop-color="#5aaab0"/></linearGradient>
+  <linearGradient id="num" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4eff0"/></linearGradient>
+</defs>
 <rect width="640" height="400" rx="30" fill="url(#am)"/>
-<path d="M0 330 C 120 300, 200 360, 320 340 S 520 300, 640 330 L640 400 L0 400 Z" fill="#ffffff" fill-opacity="0.08"/>
-<g transform="translate(470 92) scale(0.8)" fill="none" stroke="#ffffff" stroke-linecap="round">
-  <path d="M-20 40 C 10 0, 50 -20, 90 -28" stroke-width="14"/>
-  <path d="M-8 64 C 22 30, 58 14, 96 8" stroke-width="10" stroke-opacity="0.85"/>
-</g>
-<text x="320" y="245" text-anchor="middle" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-weight="800" font-size="92" fill="#ffffff">المدار الجديد</text>
-<text x="320" y="300" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="28" letter-spacing="2" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
-${label ? `<rect x="40" y="34" width="${84 + String(label).length * 14}" height="96" rx="14" fill="#f6c343"/>
-<text x="${82 + String(label).length * 7}" y="80" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="36" fill="#ffffff">${esc(label)}</text>
-<text x="${82 + String(label).length * 7}" y="114" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="700" font-size="24" fill="#ffffff">د.ل</text>` : ""}
+<path d="M30 300 H610" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="7 7"/>
+<g fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3">
+  <path d="M40 360 c 20 -30 60 -30 70 0 s 50 30 70 0"/><path d="M60 385 c 15 -22 45 -22 55 0 s 40 22 55 0"/>
+  <circle cx="70" cy="345" r="14"/><circle cx="150" cy="372" r="10"/>
+</g>`;
+  const logo = (x, y, size) => `<g transform="translate(${x} ${y})">
+  <g transform="translate(${-size * 1.6} ${-size * 1.25}) scale(${size / 60})" fill="none" stroke="#ffffff" stroke-linecap="round">
+    <path d="M-30 30 C -5 0, 25 -14, 58 -20" stroke-width="9"/><path d="M-20 48 C 5 22, 32 10, 62 6" stroke-width="6" stroke-opacity="0.85"/>
+  </g>
+  <text text-anchor="end" font-family="Tahoma, Segoe UI, Arial, sans-serif" font-weight="800" font-size="${size}" fill="#ffffff">المدار الجديد</text>
+</g>`;
+  if (!label) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">${bg}
+${logo(470, 215, 76)}
+<text x="320" y="270" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="26" letter-spacing="2" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
+</svg>`;
+  }
+  const big = String(label).length > 2 ? 170 : 230;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">${bg}
+<text x="${408}" y="${big > 200 ? 262 : 250}" text-anchor="middle" font-family="Helvetica Neue, Arial Black, Arial, sans-serif" font-weight="900" font-size="${big}" fill="#9fc9cc" transform="translate(9 9)">${esc(label)}</text>
+<text x="${408}" y="${big > 200 ? 262 : 250}" text-anchor="middle" font-family="Helvetica Neue, Arial Black, Arial, sans-serif" font-weight="900" font-size="${big}" fill="url(#num)">${esc(label)}</text>
+<circle cx="120" cy="150" r="82" fill="#ffe44d"/>
+<text x="120" y="${String(label).length > 2 ? 160 : 166}" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="${String(label).length > 2 ? 56 : 72}" fill="#1b1b1b">${esc(label)}</text>
+<text x="120" y="204" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="700" font-size="24" fill="#1b1b1b">د.ل</text>
+${logo(608, 350, 36)}
+<text x="608" y="382" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="17" letter-spacing="1" fill="#ffffff" fill-opacity="0.9">www.almadar.ly</text>
 </svg>`;
 }
 
