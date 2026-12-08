@@ -44,6 +44,7 @@ export const BRANDS = {
   fcmobile: { word: "FC MOBILE", ar: "نقاط FC موبايل", c1: "#050a0a", c2: "#0d3b2a", accent: "#00ff87", ink: "#ffffff" },
   valorant: { word: "VALORANT", ar: "نقاط فالورانت", c1: "#0f1923", c2: "#5a1820", accent: "#ff4655", ink: "#ffffff" },
   shein: { word: "SHEIN", ar: "بطاقة شي إن", c1: "#ffffff", c2: "#e9e9e9", accent: "#111111", ink: "#111111" },
+  binance: { word: "BINANCE", ar: "بطاقة باينانس USDT", c1: "#0b0e11", c2: "#3a3110", accent: "#f0b90b", ink: "#ffffff" },
   telegram: { word: "Telegram Premium", ar: "تيليجرام بريميوم", c1: "#0b4a75", c2: "#229ed9", accent: "#c9ecff", ink: "#ffffff" },
   snapchat: { word: "Snapchat+", ar: "سناب شات بلس", c1: "#fffc00", c2: "#ffd600", accent: "#111111", ink: "#111111" },
   tiktok: { word: "TikTok", ar: "عملات تيك توك", c1: "#050505", c2: "#1a1a1a", accent: "#25f4ee", ink: "#ffffff", stripes: ["#25f4ee", "#fe2c55"] },
@@ -56,6 +57,7 @@ const CONSOLES = "بلايستيشن وإكس بوكس وستيم";
 const STORES = "بطاقات متاجر";
 const SUBS = "اشتراكات ومشاهدة";
 const APPS = "تطبيقات وتواصل";
+const CRYPTO = "عملات رقمية";
 
 const $ = (n) => Math.round(n * 100);
 
@@ -144,6 +146,12 @@ const ROWS = [
   ["shein", "شي إن 25$", STORES, 26, "$25", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 591],
   ["shein", "شي إن 50$", STORES, 51.5, "$50", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 592],
   ["shein", "شي إن 100$", STORES, 102, "$100", "GIFT CARD", "بطاقة شي إن — تأكد من منطقة حساب الزبون (أمريكي / خليجي)", 593],
+  ["binance", "باينانس 10 USDT", CRYPTO, 10.5, "10", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 594],
+  ["binance", "باينانس 20 USDT", CRYPTO, 20.8, "20", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 595],
+  ["binance", "باينانس 25 USDT", CRYPTO, 26, "25", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 596],
+  ["binance", "باينانس 40 USDT", CRYPTO, 41.5, "40", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 597],
+  ["binance", "باينانس 50 USDT", CRYPTO, 51.5, "50", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 598],
+  ["binance", "باينانس 100 USDT", CRYPTO, 102.5, "100", "USDT", "بطاقة باينانس (Binance / بايننس) — رصيد USDT يُضاف لمحفظة الزبون في باينانس", 599],
 
   ["shahid", "شاهد VIP شهر", SUBS, 7, "1", "MONTH", "اشتراك شاهد VIP"],
   ["shahid", "شاهد VIP 3 أشهر", SUBS, 19, "3", "MONTHS", "اشتراك شاهد VIP"],
@@ -213,4 +221,8 @@ export const CATALOG_UPDATES = [
     ],
   },
   { key: "catalog_add_almadar_40", names: ["المدار 40 دينار"] },
+  {
+    key: "catalog_add_binance",
+    names: ["باينانس 10 USDT", "باينانس 20 USDT", "باينانس 25 USDT", "باينانس 40 USDT", "باينانس 50 USDT", "باينانس 100 USDT"],
+  },
 ];

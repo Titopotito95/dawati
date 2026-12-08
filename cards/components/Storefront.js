@@ -17,6 +17,7 @@ const ICONS = {
   "بطاقات متاجر": "🛍️",
   "اشتراكات ومشاهدة": "🎬",
   "تطبيقات وتواصل": "💬",
+  "عملات رقمية": "🪙",
 };
 
 /** Three cards of different companies for the big picture at the top. */
@@ -57,10 +58,11 @@ const SECTION_TITLE = {
   "بطاقات متاجر": "بطاقات الهدايا والمتاجر",
   "اشتراكات ومشاهدة": "اشتراكات المشاهدة",
   "تطبيقات وتواصل": "التطبيقات والتواصل",
+  "عملات رقمية": "العملات الرقمية — باينانس USDT",
 };
 
 /** Quick searches under the search bar. */
-const QUICK = ["ليبيانا", "المدار", "LTT", "beIN", "ببجي", "فري فاير", "بلايستيشن", "إكس بوكس", "ستيم", "جوجل بلاي", "شاهد", "نتفليكس"];
+const QUICK = ["ليبيانا", "المدار", "LTT", "beIN", "ببجي", "فري فاير", "باينانس", "بلايستيشن", "إكس بوكس", "ستيم", "جوجل بلاي", "شاهد", "نتفليكس"];
 
 export default async function Storefront({ searchParams, base = "/" }) {
   const sp = await searchParams;
