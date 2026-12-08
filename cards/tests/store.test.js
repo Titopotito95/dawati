@@ -50,7 +50,12 @@ test("owner top-up, purchase debits the wallet, double tap buys once", async () 
 
 test("deliver shows code; cancel refunds the full amount once", async () => {
   const [pending] = await store.listOrders({ status: "pending" });
-  await store.deliverOrder(pending.id, "AAAA-1111\nBBBB-2222\nCCCC-3333", "");
+  // 3 cards → exactly one code for each card
+  await assert.rejects(store.deliverOrder(pending.id, ["AAAA-1111", "BBBB-2222"], ""), /3 أكواد/);
+  await assert.rejects(store.deliverOrder(pending.id, ["AAAA-1111", "", "CCCC-3333"], ""), /3 أكواد/);
+  await store.deliverOrder(pending.id, [" AAAA-1111 ", "BBBB-2222", "CCCC-3333"], "");
+  const done = (await store.listOrders({ agentId })).find((o) => o.id === pending.id);
+  assert.equal(done.codes, "AAAA-1111\nBBBB-2222\nCCCC-3333");
   await assert.rejects(store.cancelOrder(pending.id, ""), store.UserError);
   assert.equal((await store.getAgent(agentId)).balance, 27000);
 

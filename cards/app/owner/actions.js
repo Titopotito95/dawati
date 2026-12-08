@@ -80,7 +80,7 @@ export async function deliver(fd) {
   await requireOwner();
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
-  await attempt(() => store.deliverOrder(id, str(fd, "codes"), str(fd, "note")), {
+  await attempt(() => store.deliverOrder(id, fd.getAll("code").map((c) => String(c)), str(fd, "note")), {
     okPath: "/owner",
     okMsg: "تم تسليم الطلب للوكيل",
     errPath: "/owner",

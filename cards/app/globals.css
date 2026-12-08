@@ -193,3 +193,11 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .form label.check { flex-direction: row; align-items: center; gap: .5rem; color: var(--text); }
 .form label.check input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 .card-photo { object-fit: contain; padding: 8px; background: radial-gradient(circle at 50% 40%, #1d2a47, var(--bg2)); }
+
+/* ---------- one code per card */
+.code-list { display: flex; flex-direction: column; gap: .45rem; margin: .6rem 0; align-items: stretch; }
+.code-list > .btn { align-self: flex-start; }
+.code-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.code-row .codes { margin: 0; flex: 1 1 12rem; display: block; }
+.code-n { color: var(--muted, #94a3b8); font-size: .85rem; min-width: 3.2rem; }
+.code-row .codes { font-size: .92rem; padding: .55rem .7rem; flex: 1 1 0; min-width: 0; }

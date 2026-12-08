@@ -6,6 +6,7 @@ import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
 import { deliver, cancel } from "./actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
+import CodeList from "@/components/CodeList";
 import SubmitButton from "@/components/SubmitButton";
 import AutoRefresh from "@/components/AutoRefresh";
 
@@ -62,9 +63,11 @@ export default async function OwnerOrders({ searchParams }) {
                 <div className="order-actions">
                   <form action={deliver} className="form">
                     <input type="hidden" name="id" value={o.id} />
-                    <label>كود الكرت {o.quantity > 1 ? `(${o.quantity} أكواد، كل كود في سطر)` : ""}
-                      <textarea name="codes" rows={Math.min(Math.max(o.quantity, 2), 8)} required dir="ltr" placeholder="XXXX-XXXX-XXXX" />
-                    </label>
+                    {Array.from({ length: Number(o.quantity) }, (_, i) => (
+                      <label key={i}>{o.quantity > 1 ? `كود الكرت ${i + 1} من ${o.quantity}` : "كود الكرت"}
+                        <input name="code" required maxLength={500} dir="ltr" autoComplete="off" placeholder="XXXX-XXXX-XXXX" />
+                      </label>
+                    ))}
                     <label>ملاحظة للوكيل (اختياري)
                       <input name="note" maxLength={300} />
                     </label>
@@ -80,7 +83,7 @@ export default async function OwnerOrders({ searchParams }) {
                 </div>
               ) : (
                 <>
-                  {o.codes ? <pre className="codes" dir="ltr">{o.codes}</pre> : null}
+                  {o.codes ? <CodeList codes={o.codes} /> : null}
                   {o.owner_note ? <p className="note">ملاحظتك: {o.owner_note}</p> : null}
                   {o.handled_at ? <p className="muted small">عولج في {formatDate(o.handled_at)}</p> : null}
                 </>

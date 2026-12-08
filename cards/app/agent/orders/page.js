@@ -4,7 +4,7 @@ import { formatMoney } from "@/lib/money";
 import { flash, formatDate, STATUS_LABEL } from "@/lib/format";
 import AgentShell from "@/components/AgentShell";
 import Flash from "@/components/Flash";
-import CopyButton from "@/components/CopyButton";
+import CodeList from "@/components/CodeList";
 import AutoRefresh from "@/components/AutoRefresh";
 
 export const dynamic = "force-dynamic";
@@ -33,12 +33,7 @@ export default async function AgentOrders({ searchParams }) {
                 </div>
               </div>
               {o.status === "pending" ? <p className="muted small">⏳ انتظر، سيصلك الكود قريباً. الإدارة تجهّز طلبك الآن.</p> : null}
-              {o.status === "delivered" && o.codes ? (
-                <div className="codes-box">
-                  <pre className="codes" dir="ltr">{o.codes}</pre>
-                  <CopyButton text={o.codes} label="نسخ الكود" />
-                </div>
-              ) : null}
+              {o.status === "delivered" && o.codes ? <CodeList codes={o.codes} copy /> : null}
               {o.owner_note ? <p className="note">من الإدارة: {o.owner_note}</p> : null}
             </div>
           ))}

@@ -389,15 +389,25 @@ export async function placeOrder({ agentId, productId, quantity, note, idempoten
   });
 }
 
-/** Owner delivers the card code(s) to the agent. */
+/**
+ * Owner delivers the card codes to the agent: one code for each card of the order
+ * (an array, or one text with a code per line).
+ */
 export async function deliverOrder(orderId, codes, ownerNote) {
-  codes = String(codes || "").trim().slice(0, 5000);
-  if (!codes) throw new UserError("اكتب كود الكرت (أو الأكواد) قبل التسليم");
+  const list = (Array.isArray(codes) ? codes : String(codes || "").split("\n")).map((c) => String(c ?? "").trim());
+  if (list.some((c) => c.length > 500)) throw new UserError("الكود طويل جداً");
+  const filled = list.filter(Boolean);
+  if (!filled.length) throw new UserError("اكتب كود الكرت قبل التسليم");
   const db = await getDb();
+  const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
+  if (!o || o.status !== "pending") throw new UserError("هذا الطلب تمت معالجته مسبقاً");
+  if (filled.length !== Number(o.quantity) || (Array.isArray(codes) && filled.length !== list.length)) {
+    throw new UserError(`هذا الطلب فيه ${o.quantity} كروت: اكتب كوداً لكل كرت (${o.quantity} أكواد)`);
+  }
   const r = await db.query(
     `update cs_orders set status = 'delivered', codes = $2, owner_note = $3, handled_at = now()
       where id = $1 and status = 'pending' returning id`,
-    [orderId, codes, clip(ownerNote, 300)],
+    [orderId, filled.join("\n"), clip(ownerNote, 300)],
   );
   if (!r.rows[0]) throw new UserError("هذا الطلب تمت معالجته مسبقاً");
 }
