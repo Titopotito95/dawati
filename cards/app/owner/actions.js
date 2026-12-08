@@ -263,6 +263,15 @@ export async function toggleProduct(fd) {
   redirect(withMsg("/owner/cards", "ok", active ? "الكرت ظاهر للوكلاء الآن" : "تم إخفاء الكرت عن الوكلاء"));
 }
 
+export async function toggleStock(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const inStock = str(fd, "inStock") === "1";
+  await store.setProductInStock(id, inStock);
+  redirect(withMsg("/owner/cards", "ok", inStock ? "الكرت متوفر الآن، ويستطيع الوكلاء شراءه" : "الكرت «غير متوفر» الآن: يراه الوكلاء ولا يستطيعون شراءه"));
+}
+
 export async function removeProduct(fd) {
   await requireOwner();
   const id = str(fd, "id");

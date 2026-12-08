@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { listProducts } from "@/lib/store";
 import { formatMoney, centsToInput, CURRENCY } from "@/lib/money";
 import { flash } from "@/lib/format";
-import { addProduct, quickPrice, toggleProduct, removeProduct, removeSelected, removeCategory, restoreCards } from "../actions";
+import { addProduct, quickPrice, toggleProduct, toggleStock, removeProduct, removeSelected, removeCategory, restoreCards } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
@@ -60,7 +60,7 @@ export default async function OwnerCards({ searchParams }) {
           </div>
           <div className="grid">
             {items.map((p) => (
-              <div key={p.id} className={p.active ? "card" : "card card-hidden"}>
+              <div key={p.id} className={`card${p.active ? "" : " card-hidden"}${p.in_stock ? "" : " card-out"}`}>
                 <label className="pick" title="تحديد للحذف">
                   <input type="checkbox" name="ids" value={p.id} form="bulk" />
                 </label>
@@ -74,6 +74,14 @@ export default async function OwnerCards({ searchParams }) {
                     <SubmitButton className="btn btn-small" pendingText="…">حفظ</SubmitButton>
                   </form>
                   {!p.active ? <span className="status status-cancelled">مخفي عن الوكلاء</span> : null}
+                  {!p.in_stock ? <span className="status status-pending">⛔ غير متوفر</span> : null}
+                  <form action={toggleStock}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="inStock" value={p.in_stock ? "0" : "1"} />
+                    <SubmitButton className={p.in_stock ? "btn btn-small btn-ghost btn-block stock-btn" : "btn btn-small btn-block stock-btn"} pendingText="…">
+                      {p.in_stock ? "⛔ غير متوفر" : "✅ متوفر"}
+                    </SubmitButton>
+                  </form>
                   <div className="card-actions">
                     <Link className="btn btn-small btn-ghost" href={`/owner/cards/${p.id}`}>تعديل</Link>
                     <form action={toggleProduct}>

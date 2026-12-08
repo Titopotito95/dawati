@@ -61,7 +61,7 @@ export default function RefundList({ data, owner = false, periodLabel = "كل ا
                     <td className="num plus"><bdi>+{formatMoney(r.amount)}</bdi></td>
                     <td className="num bal"><bdi>{r.balance_after != null ? formatMoney(r.balance_after) : "—"}</bdi></td>
                     {owner ? (
-                      <td>{r.agent_id ? <Link href={`/owner/refunds?agent=${r.agent_id}`}>{r.agent_name}</Link> : "—"}</td>
+                      <td className="agent-col">{r.agent_id ? <Link href={`/owner/refunds?agent=${r.agent_id}`}>{r.agent_name}</Link> : "—"}</td>
                     ) : null}
                     <td className="details">{r.detail ? <span className="reason">{r.detail}</span> : <span className="no-reason">—</span>}</td>
                   </tr>

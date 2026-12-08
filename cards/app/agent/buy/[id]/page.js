@@ -32,15 +32,19 @@ export default async function BuyCard({ params, searchParams }) {
           <h1>{p.name}</h1>
           {p.description ? <p className="muted">{p.description}</p> : null}
           <div className="price big">{formatMoney(p.price)} <span className="muted small">للكرت الواحد</span></div>
-          <BuyForm
-            action={buy}
-            productId={p.id}
-            productName={p.name}
-            price={Number(p.price)}
-            balance={Number(agent.balance)}
-            idemKey={crypto.randomUUID()}
-            currency={CURRENCY}
-          />
+          {p.in_stock ? (
+            <BuyForm
+              action={buy}
+              productId={p.id}
+              productName={p.name}
+              price={Number(p.price)}
+              balance={Number(agent.balance)}
+              idemKey={crypto.randomUUID()}
+              currency={CURRENCY}
+            />
+          ) : (
+            <p className="notice">⛔ هذا الكرت غير متوفر حالياً. سيعود قريباً، ولن يُخصم شيء من محفظتك.</p>
+          )}
         </div>
       </section>
     </AgentShell>

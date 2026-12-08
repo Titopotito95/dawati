@@ -31,7 +31,7 @@ export default async function AgentCards({ searchParams }) {
       {products.length === 0 ? <div className="empty">لا توجد كروت متاحة حالياً</div> : (
         <div className="grid">
           {products.map((p) => (
-            <Link key={p.id} href={`/agent/buy/${p.id}`} className="card card-link">
+            <Link key={p.id} href={`/agent/buy/${p.id}`} className={p.in_stock ? "card card-link" : "card card-link card-out"}>
               <CardImage product={p} />
               <div className="card-body">
                 {p.category ? <span className="cat">{p.category}</span> : null}
@@ -39,7 +39,7 @@ export default async function AgentCards({ searchParams }) {
                 {p.description ? <p className="muted small clamp">{p.description}</p> : null}
                 <div className="card-foot">
                   <div className="price">{formatMoney(p.price)}</div>
-                  <span className="btn btn-small">شراء</span>
+                  {p.in_stock ? <span className="btn btn-small">شراء</span> : <span className="status status-pending">غير متوفر</span>}
                 </div>
               </div>
             </Link>

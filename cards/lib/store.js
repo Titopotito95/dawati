@@ -423,6 +423,14 @@ export async function setProductPrice(id, price) {
   }
 }
 
+/** «غير متوفر» / «متوفر»: an out-of-stock card stays visible to agents but cannot be bought. */
+export async function setProductInStock(id, inStock) {
+  const db = await getDb();
+  const r = await db.query(`update cs_products set in_stock = $2, updated_at = now() where id = $1 returning name`, [id, !!inStock]);
+  if (!r.rows[0]) throw new UserError("الكرت غير موجود");
+  await logEvent(db, { actor: "owner", kind: "card", message: `${inStock ? "الكرت متوفر من جديد" : "الكرت غير متوفر"}: ${r.rows[0].name}` });
+}
+
 export async function setProductActive(id, active) {
   const db = await getDb();
   const r = await db.query(`update cs_products set active = $2, updated_at = now() where id = $1 returning name`, [id, !!active]);
@@ -439,7 +447,7 @@ export async function deleteProduct(id) {
 export async function listProducts({ includeHidden = false } = {}) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null or art_brand is not null or art_image is not null) as has_image,
+    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image,
             case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products ${includeHidden ? "" : "where active"}
@@ -451,7 +459,7 @@ export async function listProducts({ includeHidden = false } = {}) {
 export async function getProduct(id) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, (image is not null or art_brand is not null or art_image is not null) as has_image,
+    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image,
             case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products where id = $1`,
@@ -511,8 +519,8 @@ export async function placeOrder({ agentId, productId, quantity, note, idempoten
   if (!idempotencyKey || String(idempotencyKey).length > 100) throw new UserError("أعد فتح صفحة الشراء");
   const db = await getDb();
   return db.tx(async (q) => {
-    const p = (await q.query(`select id, name, price, active from cs_products where id = $1`, [productId])).rows[0];
-    if (!p || !p.active) throw new UserError("هذا الكرت غير متوفر حالياً");
+    const p = (await q.query(`select id, name, price, active, in_stock from cs_products where id = $1`, [productId])).rows[0];
+    if (!p || !p.active || !p.in_stock) throw new UserError("هذا الكرت غير متوفر حالياً، جرّب لاحقاً");
     const total = Number(p.price) * quantity;
     const ins = await q.query(
       `insert into cs_orders(agent_id, product_id, product_name, unit_price, quantity, total, agent_note, idempotency_key)

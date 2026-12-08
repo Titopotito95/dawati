@@ -4,6 +4,7 @@ import { listHistory, listAgents, HISTORY_PERIODS } from "@/lib/store";
 import PeriodChips from "@/components/PeriodChips";
 import { isUuid } from "@/lib/actionHelpers";
 import OwnerShell from "@/components/OwnerShell";
+import AutoSelect from "@/components/AutoSelect";
 import HistoryList from "@/components/HistoryList";
 
 export const dynamic = "force-dynamic";
@@ -55,11 +56,11 @@ export default async function OwnerHistory({ searchParams }) {
       <form className="history-filter" action="/owner/history">
         {group ? <input type="hidden" name="g" value={group} /> : null}
         {period ? <input type="hidden" name="p" value={period} /> : null}
-        <select name="agent" defaultValue={agentId} aria-label="الوكيل">
+        <AutoSelect key={agentId || "all"} name="agent" defaultValue={agentId} aria-label="الوكيل">
           <option value="">كل الوكلاء</option>
           {agents.map((a) => <option key={a.id} value={a.id}>{a.username}</option>)}
-        </select>
-        <button className="btn btn-small" type="submit">عرض</button>
+        </AutoSelect>
+        <noscript><button className="btn btn-small" type="submit">عرض</button></noscript>
         {agentId ? <Link className="link-small" href={link({ agent: "" })}>إلغاء الفلتر</Link> : null}
       </form>
       <HistoryList

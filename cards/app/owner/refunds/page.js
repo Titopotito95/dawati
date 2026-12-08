@@ -3,6 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { listRefunds, listAgents, HISTORY_PERIODS } from "@/lib/store";
 import { isUuid } from "@/lib/actionHelpers";
 import OwnerShell from "@/components/OwnerShell";
+import AutoSelect from "@/components/AutoSelect";
 import RefundList from "@/components/RefundList";
 import PeriodChips from "@/components/PeriodChips";
 
@@ -32,11 +33,11 @@ export default async function OwnerRefunds({ searchParams }) {
       <PeriodChips value={period} href={(k) => link(k, agentId)} />
       <form className="history-filter" action="/owner/refunds">
         {period ? <input type="hidden" name="p" value={period} /> : null}
-        <select name="agent" defaultValue={agentId} aria-label="الوكيل">
+        <AutoSelect key={agentId || "all"} name="agent" defaultValue={agentId} aria-label="الوكيل">
           <option value="">كل الوكلاء</option>
           {agents.map((a) => <option key={a.id} value={a.id}>{a.username}</option>)}
-        </select>
-        <button className="btn btn-small" type="submit">عرض</button>
+        </AutoSelect>
+        <noscript><button className="btn btn-small" type="submit">عرض</button></noscript>
         {agentId ? <Link className="link-small" href={link(period, "")}>إلغاء الفلتر</Link> : null}
       </form>
       <RefundList data={data} owner periodLabel={period ? HISTORY_PERIODS[period][0] : "كل الفترات"} />

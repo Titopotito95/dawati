@@ -170,4 +170,9 @@ select * from (
     id: "007_agent_code_box",
     sql: `alter table cs_agents add column password_box text;`,
   },
+  {
+    // «غير متوفر»: the card stays visible to agents but cannot be bought until it is back.
+    id: "008_in_stock",
+    sql: `alter table cs_products add column in_stock boolean not null default true;`,
+  },
 ];

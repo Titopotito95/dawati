@@ -391,3 +391,18 @@ test("«اليوم»: since midnight in Libya, for history, wallet, refunds and 
   assert.equal((await store.listRefunds({ agentId: ag, period: "today" })).totals.n, 0);
   assert.ok(Number((await store.stats("today")).sales30) >= 0);
 });
+
+test("«غير متوفر»: the card stays in the list but cannot be bought until it is back", async () => {
+  const ag = await store.createAgent({ username: "Stock Agent", password: "stock123" });
+  const pid = await store.createProduct({ name: "Stock card", category: "x", description: "", price: 100 });
+  await store.adjustWallet(ag, 1000, "topup", "");
+  await store.setProductInStock(pid, false);
+  const listed = (await store.listProducts()).find((p) => p.id === pid);
+  assert.equal(listed.in_stock, false);
+  await assert.rejects(store.placeOrder({ agentId: ag, productId: pid, quantity: 1, note: "", idempotencyKey: "st1" }), /غير متوفر/);
+  assert.equal((await store.getAgent(ag)).balance, 1000);
+  await store.setProductInStock(pid, true);
+  await store.placeOrder({ agentId: ag, productId: pid, quantity: 1, note: "", idempotencyKey: "st2" });
+  assert.equal((await store.getAgent(ag)).balance, 900);
+  assert.ok((await store.listHistory({ group: "cards" })).some((e) => e.message === "الكرت غير متوفر: Stock card"));
+});

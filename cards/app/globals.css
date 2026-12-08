@@ -349,3 +349,11 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .refund-table td.details:has(.no-reason) { display: none; }
   .refund-table .reason::before { content: "السبب: "; }
 }
+
+/* ---------- «غير متوفر» */
+.card-out .card-img, .card-out .card-photo { filter: grayscale(.85) brightness(.7); }
+.card-out { position: relative; }
+.stock-btn { margin-top: .1rem; }
+.refund-table td.agent-col { white-space: normal; overflow-wrap: anywhere; max-width: 9rem; }
+.refund-table th { white-space: normal; }
+.refund-table td, .refund-table th { padding-inline: .35rem; }
