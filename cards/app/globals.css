@@ -216,3 +216,7 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .history-filter { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .2rem 0 .4rem; }
 .history-filter select { max-width: 16rem; }
 .hist-codes, .hist-order { border-inline-start: 3px solid var(--line); }
+.code-input-row { display: flex; gap: .5rem; align-items: flex-end; }
+.code-input-row > label { flex: 1; min-width: 0; }
+.code-input-row .refund-one { white-space: nowrap; margin-bottom: .1rem; }
+@media (max-width: 520px) { .code-input-row { flex-wrap: wrap; } .code-input-row .refund-one { width: 100%; } }

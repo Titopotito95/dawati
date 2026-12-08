@@ -507,7 +507,7 @@ function cleanCodes(codes, quantity) {
 export async function deliverOrder(orderId, codes, ownerNote) {
   const db = await getDb();
   return db.tx(async (q) => {
-    const o = (await q.query(`select id, no, quantity, status, agent_id, product_name from cs_orders where id = $1 for update`, [orderId])).rows[0];
+    const o = (await q.query(`select id, no, quantity - refunded as quantity, status, agent_id, product_name from cs_orders where id = $1 for update`, [orderId])).rows[0];
     if (!o || o.status !== "pending") throw new UserError("هذا الطلب تمت معالجته مسبقاً");
     const filled = cleanCodes(codes, o.quantity);
     await q.query(
@@ -545,32 +545,40 @@ async function logCodes(q, o, before, after) {
 }
 
 /**
- * The owner cannot supply the rest of a partly delivered order: the price of the cards that
- * have no code goes back to the agent's wallet, and the order is complete with the codes sent.
+ * The owner cannot supply some cards of an order (new or partly delivered): their price goes
+ * back to the agent's wallet. count: how many cards (default: every card still without a code).
+ * An order whose every card was refunded and that got no code at all becomes cancelled.
  */
-export async function refundMissing(orderId, ownerNote) {
+export async function refundMissing(orderId, ownerNote, count) {
   const db = await getDb();
   return db.tx(async (q) => {
     const o = (await q.query(
-      `select o.no, o.agent_id, o.product_name, o.unit_price, ${MISSING} as missing
-         from cs_orders o where o.id = $1 and o.status = 'delivered' for update`,
+      `select o.no, o.agent_id, o.product_name, o.unit_price, o.quantity, o.refunded, o.status, o.codes, ${MISSING} as missing
+         from cs_orders o where o.id = $1 and o.status in ('pending','delivered') for update`,
       [orderId],
     )).rows[0];
     const missing = Number(o?.missing || 0);
     if (!missing) throw new UserError("لا توجد كروت ناقصة في هذا الطلب");
-    const amount = missing * Number(o.unit_price);
-    await q.query(`update cs_orders set refunded = refunded + $2, handled_at = now() where id = $1`, [orderId, missing]);
+    const n = count == null ? missing : Number(count);
+    if (!Number.isInteger(n) || n < 1 || n > missing) throw new UserError(`يمكن إرجاع ثمن ${missing} ${missing === 1 ? "كرت" : "كروت"} فقط`);
+    const amount = n * Number(o.unit_price);
+    const allGone = Number(o.refunded) + n >= Number(o.quantity) && !String(o.codes || "").trim();
+    await q.query(
+      `update cs_orders set refunded = refunded + $2, handled_at = now(),
+              status = case when $3 then 'cancelled' else status end where id = $1`,
+      [orderId, n, allGone],
+    );
     const bal = await q.query(`update cs_agents set balance = balance + $2 where id = $1 returning balance`, [o.agent_id, amount]);
-    const what = `إرجاع ثمن ${missing} ${missing === 1 ? "كرت ناقص" : "كروت ناقصة"} من الطلب #${o.no}`;
+    const what = `إرجاع ثمن ${n} ${n === 1 ? "كرت" : "كروت"} من الطلب #${o.no}`;
     await q.query(
       `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, order_id, note) values ($1,$2,$3,'refund',$4,$5)`,
       [o.agent_id, amount, bal.rows[0].balance, orderId, what],
     );
     await logEvent(q, {
       actor: "owner", agentId: o.agent_id, orderId, kind: "cancel", amount, balanceAfter: bal.rows[0].balance,
-      message: `${what}: ${o.product_name}`, detail: clip(ownerNote, 300),
+      message: `${what}: ${o.product_name}${allGone ? " (أُلغي الطلب)" : ""}`, detail: clip(ownerNote, 300),
     });
-    return { missing, amount, balance: bal.rows[0].balance };
+    return { missing: n, amount, balance: bal.rows[0].balance, cancelled: allGone };
   });
 }
 
@@ -580,11 +588,12 @@ export async function cancelOrder(orderId, ownerNote) {
   return db.tx(async (q) => {
     const o = await q.query(
       `update cs_orders set status = 'cancelled', owner_note = $2, handled_at = now()
-        where id = $1 and status = 'pending' returning agent_id, total, no`,
+        where id = $1 and status = 'pending' returning agent_id, total - refunded * unit_price as total, no`,
       [orderId, clip(ownerNote, 300)],
     );
     if (!o.rows[0]) throw new UserError("هذا الطلب تمت معالجته مسبقاً");
-    const { agent_id, total, no } = o.rows[0];
+    const { agent_id, no } = o.rows[0];
+    const total = Number(o.rows[0].total);
     const bal = await q.query(`update cs_agents set balance = balance + $2 where id = $1 returning balance`, [agent_id, total]);
     await q.query(
       `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, order_id, note) values ($1,$2,$3,'refund',$4,$5)`,

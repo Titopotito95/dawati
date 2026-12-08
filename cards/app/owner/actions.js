@@ -110,6 +110,17 @@ export async function refundRest(fd) {
   });
 }
 
+export async function refundOne(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.refundMissing(id, "", 1), {
+    okPath: "/owner",
+    okMsg: (r) => (r.cancelled ? "تم إرجاع ثمن الكرت وأُلغي الطلب" : "تم إرجاع ثمن كرت واحد لمحفظة الوكيل"),
+    errPath: "/owner",
+  });
+}
+
 export async function cancel(fd) {
   await requireOwner();
   const id = str(fd, "id");

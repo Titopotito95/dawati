@@ -229,7 +229,6 @@ test("refund the cards that never got a code: money back once, order complete", 
   await store.adjustWallet(ag, 1000, "topup", "");
   const o = await store.placeOrder({ agentId: ag, productId: pid, quantity: 4, note: "", idempotencyKey: "r1" });
   assert.equal((await store.getAgent(ag)).balance, 400);
-  await assert.rejects(store.refundMissing(o.id, ""), store.UserError); // still pending: use cancel instead
   await store.deliverOrder(o.id, ["M-1"], "");
   const r = await store.refundMissing(o.id, "out of stock");
   assert.deepEqual([r.missing, r.amount], [3, 450]);
@@ -242,4 +241,34 @@ test("refund the cards that never got a code: money back once, order complete", 
   const h = await store.listHistory({ agentId: ag, forAgent: true });
   assert.equal(h[0].kind, "cancel");
   assert.equal(Number(h[0].amount), 450);
+});
+
+test("refund one card at a time, on a new order and on a partly delivered one", async () => {
+  const ag = await store.createAgent({ username: "One By One", password: "secret4" });
+  const pid = await store.createProduct({ name: "beIN month", category: "رياضة", description: "", price: 2000 });
+  await store.adjustWallet(ag, 10000, "topup", "");
+  // new order of 3: refund 1, deliver the 2 others
+  const a = await store.placeOrder({ agentId: ag, productId: pid, quantity: 3, note: "", idempotencyKey: "o1" });
+  await store.refundMissing(a.id, "", 1);
+  assert.equal((await store.getAgent(ag)).balance, 6000);
+  let [row] = await store.listOrders({ status: "pending", agentId: ag });
+  assert.deepEqual([row.status, row.cards, row.refunded], ["pending", 2, 1]);
+  await assert.rejects(store.deliverOrder(a.id, ["X", "Y", "Z"], ""), /2 كروت فقط/);
+  await store.deliverOrder(a.id, ["X"], "");
+  await store.refundMissing(a.id, "", 1); // the last one too
+  assert.equal((await store.getAgent(ag)).balance, 8000);
+  [row] = (await store.listOrders({ agentId: ag })).filter((o) => o.id === a.id);
+  assert.deepEqual([row.status, row.missing, row.refunded, row.cards], ["delivered", 0, 2, 1]);
+  // new order of 2: refund 1, cancel the rest → only the remaining card is paid back
+  const b = await store.placeOrder({ agentId: ag, productId: pid, quantity: 2, note: "", idempotencyKey: "o2" });
+  await store.refundMissing(b.id, "", 1);
+  await assert.rejects(store.refundMissing(b.id, "", 2), /1 كرت فقط/);
+  assert.equal(await store.cancelOrder(b.id, ""), 8000);
+  // refunding every card of an order with no code cancels it
+  const c = await store.placeOrder({ agentId: ag, productId: pid, quantity: 2, note: "", idempotencyKey: "o3" });
+  await store.refundMissing(c.id, "", 1);
+  const r = await store.refundMissing(c.id, "", 1);
+  assert.equal(r.cancelled, true);
+  assert.equal((await store.getAgent(ag)).balance, 8000);
+  assert.equal((await store.listOrders({ status: "pending", agentId: ag })).length, 0);
 });
