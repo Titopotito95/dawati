@@ -12,6 +12,8 @@ import ProductForm from "@/components/ProductForm";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "الكروت — لوحة الإدارة" };
+
 /** Cards grouped by section, keeping the list order. */
 function groups(products) {
   const map = new Map();

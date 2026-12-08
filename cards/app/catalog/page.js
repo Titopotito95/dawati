@@ -6,7 +6,7 @@ import CardImage from "@/components/CardImage";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: `كروت ${STORE_NAME} — كل الكروت المتوفرة`,
+  title: "كل الكروت المتوفرة",
   description: "كروت شحن ليبيانا والمدار وLTT، كروت الألعاب والمتاجر والاشتراكات المتوفرة لدى وكلائنا في ليبيا.",
 };
 

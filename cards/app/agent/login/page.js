@@ -8,6 +8,8 @@ import SubmitButton from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "دخول الوكلاء" };
+
 export default async function AgentLogin({ searchParams }) {
   if (await currentAgentId()) redirect("/agent");
   const f = flash(await searchParams);

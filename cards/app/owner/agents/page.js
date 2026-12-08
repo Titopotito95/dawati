@@ -10,6 +10,8 @@ import SubmitButton from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "الوكلاء — لوحة الإدارة" };
+
 export default async function OwnerAgents({ searchParams }) {
   const owner = await requireOwner();
   const f = flash(await searchParams);

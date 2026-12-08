@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ownerLogout } from "@/app/owner/actions";
 import { countPending } from "@/lib/store";
-import { STORE_NAME } from "@/lib/brand";
 import SubmitButton from "./SubmitButton";
 
 export default async function OwnerShell({ active, owner, children }) {
@@ -19,8 +18,7 @@ export default async function OwnerShell({ active, owner, children }) {
       <header className="topbar">
         <div className="brand">
           <span className="logo-small">🎴</span>
-          <span>{STORE_NAME}</span>
-          <span className="tag">الإدارة</span>
+          <span>لوحة الإدارة</span>
         </div>
         <div className="topbar-side">
           <span className="muted small hide-sm">{owner.email}</span>

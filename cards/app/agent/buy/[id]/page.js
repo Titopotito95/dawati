@@ -14,6 +14,12 @@ import BuyForm from "@/components/BuyForm";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const p = isUuid(id) ? await getProduct(id) : null;
+  return { title: `شراء ${p ? p.name : "كرت"} — لوحة الوكيل` };
+}
+
 export default async function BuyCard({ params, searchParams }) {
   const agent = await requireAgent();
   const { id } = await params;

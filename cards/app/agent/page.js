@@ -9,6 +9,8 @@ import CardImage from "@/components/CardImage";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "الكروت — لوحة الوكيل" };
+
 export default async function AgentCards({ searchParams }) {
   const agent = await requireAgent();
   const sp = await searchParams;

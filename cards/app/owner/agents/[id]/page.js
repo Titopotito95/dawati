@@ -18,6 +18,12 @@ import CopyButton from "@/components/CopyButton";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const agent = isUuid(id) ? await getAgent(id) : null;
+  return { title: `${agent ? agent.username : "وكيل"} — لوحة الإدارة` };
+}
+
 export default async function OwnerAgent({ params, searchParams }) {
   const owner = await requireOwner();
   const { id } = await params;

@@ -5,6 +5,8 @@ import HistoryList from "@/components/HistoryList";
 import PeriodChips from "@/components/PeriodChips";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "السجل — لوحة الوكيل" };
 const PAGE = 100;
 
 export default async function AgentHistory({ searchParams }) {

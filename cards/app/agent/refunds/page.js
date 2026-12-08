@@ -6,6 +6,8 @@ import PeriodChips from "@/components/PeriodChips";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "المرتجعات — لوحة الوكيل" };
+
 export default async function AgentRefunds({ searchParams }) {
   const agent = await requireAgent();
   const sp = await searchParams;

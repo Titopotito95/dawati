@@ -8,6 +8,8 @@ import WalletCard from "@/components/WalletCard";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "محفظتي — لوحة الوكيل" };
+
 export default async function AgentWallet({ searchParams }) {
   const agent = await requireAgent();
   const sp = await searchParams;

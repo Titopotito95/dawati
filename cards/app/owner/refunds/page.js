@@ -9,6 +9,8 @@ import PeriodChips from "@/components/PeriodChips";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "المرتجعات — لوحة الإدارة" };
+
 export default async function OwnerRefunds({ searchParams }) {
   const owner = await requireOwner();
   const sp = await searchParams;

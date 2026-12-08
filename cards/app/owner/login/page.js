@@ -9,6 +9,8 @@ import SubmitButton from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "دخول الإدارة" };
+
 export default async function OwnerLogin({ searchParams }) {
   if (await currentOwnerId()) redirect("/owner");
   const f = flash(await searchParams);

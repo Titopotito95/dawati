@@ -9,6 +9,8 @@ import HistoryList from "@/components/HistoryList";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "السجل — لوحة الإدارة" };
+
 const GROUPS = [
   ["", "الكل"],
   ["orders", "الطلبات والأكواد"],

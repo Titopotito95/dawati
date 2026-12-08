@@ -7,6 +7,8 @@ import SubmitButton from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "إعداد حساب الإدارة" };
+
 export default async function OwnerSetup({ searchParams }) {
   const f = flash(await searchParams);
   const exists = await ownerExists();

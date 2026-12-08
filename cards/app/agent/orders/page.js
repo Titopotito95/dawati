@@ -13,6 +13,8 @@ import OneOpen from "@/components/OneOpen";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "طلباتي — لوحة الوكيل" };
+
 export default async function AgentOrders({ searchParams }) {
   const agent = await requireAgent();
   const f = flash(await searchParams);

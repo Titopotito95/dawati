@@ -17,6 +17,8 @@ import OneOpen from "@/components/OneOpen";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "الطلبات — لوحة الإدارة" };
+
 const FILTERS = [
   ["pending", "قيد التنفيذ"],
   ["delivered", "تم التسليم"],

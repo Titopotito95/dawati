@@ -12,6 +12,8 @@ import ProductForm from "@/components/ProductForm";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "تعديل كرت — لوحة الإدارة" };
+
 export default async function EditCard({ params, searchParams }) {
   const owner = await requireOwner();
   const { id } = await params;

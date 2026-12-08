@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { agentLogout } from "@/app/agent/actions";
 import { formatMoney } from "@/lib/money";
-import { STORE_NAME } from "@/lib/brand";
 import SubmitButton from "./SubmitButton";
 
 export default function AgentShell({ active, agent, children }) {
@@ -17,7 +16,7 @@ export default function AgentShell({ active, agent, children }) {
       <header className="topbar">
         <div className="brand">
           <span className="logo-small">🎴</span>
-          <span>{STORE_NAME}</span>
+          <span>لوحة الوكيل</span>
         </div>
         <div className="topbar-side">
           <Link href="/agent/wallet" className="wallet-pill" title="رصيد المحفظة">
