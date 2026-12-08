@@ -48,8 +48,8 @@ function packSvg(b, label, unit) {
   <path d="M-0.48 -0.30 L0 -0.78 L0.48 -0.30 L0.31 -0.13 L0 -0.44 L-0.31 -0.13 Z"/><path d="M-0.48 0.30 L0 0.78 L0.48 0.30 L0.31 0.13 L0 0.44 L-0.31 0.13 Z"/>
 </g>
 <text x="84" y="256" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="800" font-size="46" letter-spacing="4" fill="${a}">${esc(b.word)}</text>
-<rect x="44" y="296" width="${pillW}" height="62" rx="18" fill="#e6ead2"/>
-<text x="${44 + pillW / 2}" y="340" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="900" font-size="36"><tspan fill="#5d6a45">${esc(label)}</tspan><tspan fill="#0b0b0b"> ${esc(unit)}</tspan></text>
+${label ? `<rect x="44" y="296" width="${pillW}" height="62" rx="18" fill="#e6ead2"/>
+<text x="${44 + pillW / 2}" y="340" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="900" font-size="36"><tspan fill="#5d6a45">${esc(label)}</tspan><tspan fill="#0b0b0b"> ${esc(unit)}</tspan></text>` : ""}
 </svg>`;
 }
 
