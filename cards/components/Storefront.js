@@ -6,6 +6,7 @@ import { STORE_NAME } from "@/lib/brand";
 import CardImage from "./CardImage";
 import SubmitButton from "./SubmitButton";
 import MenuCloser from "./MenuCloser";
+import RowScroller from "./RowScroller";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
 
 const ICONS = {
@@ -208,7 +209,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
                     </div>
                     <Link href={href(c)} className="row-all">عرض الكل ←</Link>
                   </div>
-                  <div className="row-track">
+                  <RowScroller>
                     {items.map((p) => (
                       <Link key={p.id} href={`/agent/buy/${p.id}`} className={p.in_stock ? "mini" : "mini mini-out"}>
                         <div className="mini-img"><CardImage product={p} /></div>
@@ -219,7 +220,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
                         </div>
                       </Link>
                     ))}
-                  </div>
+                  </RowScroller>
                 </section>
               );
             })}

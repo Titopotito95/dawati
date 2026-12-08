@@ -447,7 +447,7 @@ export async function deleteProduct(id) {
 export async function listProducts({ includeHidden = false } = {}) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image,
+    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image, (image is not null) as uploaded, art_label, art_unit,
             case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products ${includeHidden ? "" : "where active"}
@@ -459,7 +459,7 @@ export async function listProducts({ includeHidden = false } = {}) {
 export async function getProduct(id) {
   const db = await getDb();
   const r = await db.query(
-    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image,
+    `select id, name, category, description, price, active, in_stock, (image is not null or art_brand is not null or art_image is not null) as has_image, (image is not null) as uploaded, art_label, art_unit,
             case when image is null then art_image end as picture, art_brand,
             extract(epoch from updated_at)::bigint as v
        from cs_products where id = $1`,
