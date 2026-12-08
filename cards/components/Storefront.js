@@ -47,6 +47,17 @@ function norm(t) {
     .replace(/\s+/g, " ").trim();
 }
 
+/** Friendly titles for the rows of the home page. */
+const SECTION_TITLE = {
+  "شحن رصيد ليبيا": "الكروت المحلية — ليبيانا، المدار، LTT",
+  "قنوات الكرة والرياضة": "قنوات الرياضة",
+  "ألعاب": "كروت الألعاب",
+  "بلايستيشن وإكس بوكس وستيم": "بلايستيشن، إكس بوكس وستيم",
+  "بطاقات متاجر": "بطاقات الهدايا والمتاجر",
+  "اشتراكات ومشاهدة": "اشتراكات المشاهدة",
+  "تطبيقات وتواصل": "التطبيقات والتواصل",
+};
+
 /** Quick searches under the search bar. */
 const QUICK = ["ليبيانا", "المدار", "LTT", "beIN", "ببجي", "فري فاير", "بلايستيشن", "إكس بوكس", "ستيم", "جوجل بلاي", "شاهد", "نتفليكس"];
 
@@ -182,7 +193,38 @@ export default async function Storefront({ searchParams, base = "/" }) {
             ))}
           </div>
         ) : null}
-        {products.length === 0 ? (
+        {!searching && !cat && products.length ? (
+          <div className="rows">
+            {categories.map((c) => {
+              const items = products.filter((p) => p.category === c);
+              if (!items.length) return null;
+              return (
+                <section key={c} className="row-sec">
+                  <div className="row-head">
+                    <span className="row-icon" aria-hidden="true">{ICONS[c] || "🎴"}</span>
+                    <div className="row-title">
+                      <h3>{SECTION_TITLE[c] || c}</h3>
+                      <span className="muted small">{items.length} كرت</span>
+                    </div>
+                    <Link href={href(c)} className="row-all">عرض الكل ←</Link>
+                  </div>
+                  <div className="row-track">
+                    {items.map((p) => (
+                      <Link key={p.id} href={`/agent/buy/${p.id}`} className={p.in_stock ? "mini" : "mini mini-out"}>
+                        <div className="mini-img"><CardImage product={p} /></div>
+                        <b className="mini-name">{p.name}</b>
+                        <div className="mini-foot">
+                          <span className="mini-price">{formatMoney(p.price)}</span>
+                          {p.in_stock ? <span className="mini-buy">شراء</span> : <span className="mini-na">غير متوفر</span>}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : products.length === 0 ? (
           <div className="empty">{searching ? `لا يوجد كرت باسم «${q}». جرّب كلمة أخرى.` : "لا توجد كروت حالياً"}</div>
         ) : (
           <div className="grid">
