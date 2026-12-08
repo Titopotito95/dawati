@@ -161,10 +161,6 @@ export default async function Storefront({ searchParams, base = "/" }) {
             ليبيانا، المدار، LTT، beIN، شاهد، ببجي، بلايستيشن، جوجل بلاي وأكثر.
             {" "}{available} كرت متوفر الآن، والكود يصلك بسرعة.
           </p>
-          <div className="hero-actions">
-            <a href="#cards" className="btn">تصفح الكروت</a>
-            {agentId ? <Link href="/agent/orders" className="btn btn-ghost">لوحتي</Link> : null}
-          </div>
         </div>
         <div className="hero-cards" aria-hidden="true">
           {heroCards(all).map((p, i) => (
@@ -173,11 +169,6 @@ export default async function Storefront({ searchParams, base = "/" }) {
         </div>
       </section>
 
-      <section className="features">
-        <div className="feature"><b>⚡ سريع</b><span>الكود يصل للوكيل في لوحته فور تجهيزه</span></div>
-        <div className="feature"><b>🔒 آمن</b><span>حسابات الوكلاء تنشئها الإدارة فقط</span></div>
-        <div className="feature"><b>💳 محفظة</b><span>رصيد الوكيل يُخصم تلقائياً عند الشراء</span></div>
-      </section>
       </>)}
 
       <section id="cards" className="site-cards">
