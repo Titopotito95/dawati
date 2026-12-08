@@ -223,3 +223,20 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .stats-2 { grid-template-columns: 1fr 1fr !important; margin-bottom: .8rem; }
 .link-row { display: flex; gap: 1rem; flex-wrap: wrap; margin: .2rem 0 .6rem; }
 @media (max-width: 520px) { .tab { padding: .55rem .6rem; font-size: .95rem; } }
+
+/* ---------- orders that open on tap (one at a time) */
+.acc-list { gap: .5rem; }
+.order-acc { padding: 0; }
+.order-acc > .acc-sum { list-style: none; cursor: pointer; padding: .75rem .9rem; align-items: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+.order-acc > .acc-sum::-webkit-details-marker { display: none; }
+.order-acc > .acc-sum::marker { content: ""; }
+.acc-main { flex: 1; min-width: 0; }
+.acc-main b { overflow-wrap: anywhere; }
+.order-acc .order-side { gap: .2rem; }
+.acc-chev { color: var(--muted); font-size: 1.4rem; line-height: 1; transform: rotate(-90deg); transition: transform .2s; flex: none; }
+.order-acc[open] .acc-chev { transform: rotate(90deg); color: var(--accent); }
+.order-acc[open] { border-color: var(--accent); }
+.order-acc[open] > .acc-sum { border-bottom: 1px solid var(--line); }
+.acc-body { padding: .3rem .9rem .9rem; animation: acc-in .18s ease-out; }
+@keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.order-acc:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }

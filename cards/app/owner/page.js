@@ -10,6 +10,8 @@ import CodeList from "@/components/CodeList";
 import StatusBadge from "@/components/StatusBadge";
 import SubmitButton from "@/components/SubmitButton";
 import AutoRefresh from "@/components/AutoRefresh";
+import OrderBox from "@/components/OrderBox";
+import OneOpen from "@/components/OneOpen";
 
 export const dynamic = "force-dynamic";
 
@@ -44,21 +46,27 @@ export default async function OwnerOrders({ searchParams }) {
       {orders.length === 0 ? (
         <div className="empty">{filter === "pending" ? "لا توجد طلبات جديدة حالياً ✓ (الصفحة تتحدث تلقائياً)" : "لا توجد طلبات"}</div>
       ) : (
-        <div className="list">
+        <OneOpen className="list acc-list">
           {orders.map((o) => (
-            <div key={o.id} className={`order order-${o.status}`}>
-              <div className="order-head">
-                <div>
-                  <b>#{o.no} — {o.product_name}</b> <span className="muted">× {o.quantity}</span>
-                  <div className="muted small">
-                    الوكيل: <b>{o.agent_name}</b>{o.agent_phone ? <> · <span dir="ltr">{o.agent_phone}</span></> : null} · {formatDate(o.created_at)}
+            <OrderBox
+              key={o.id}
+              o={o}
+              fixed={o.status === "pending" || o.missing > 0}
+              head={
+                <>
+                  <div className="acc-main">
+                    <b>#{o.no} — {o.product_name}</b> <span className="muted">× {o.quantity}</span>
+                    <div className="muted small">
+                      الوكيل: <b>{o.agent_name}</b>{o.agent_phone ? <> · <span dir="ltr">{o.agent_phone}</span></> : null} · {formatDate(o.created_at)}
+                    </div>
                   </div>
-                </div>
-                <div className="order-side">
-                  <b>{formatMoney(o.total)}</b>
-                  <StatusBadge o={o} />
-                </div>
-              </div>
+                  <div className="order-side">
+                    <b>{formatMoney(o.total)}</b>
+                    <StatusBadge o={o} />
+                  </div>
+                </>
+              }
+            >
               {o.agent_note ? <p className="note">ملاحظة الوكيل: {o.agent_note}</p> : null}
               {o.status === "pending" && o.refunded > 0 ? <p className="note">↩️ أُرجع للوكيل ثمن {o.refunded} {o.refunded === 1 ? "كرت" : "كروت"} ({formatMoney(o.refunded * o.unit_price)})</p> : null}
               {o.status === "pending" ? (
@@ -107,9 +115,9 @@ export default async function OwnerOrders({ searchParams }) {
                   {o.handled_at ? <p className="muted small">عولج في {formatDate(o.handled_at)}</p> : null}
                 </>
               )}
-            </div>
+            </OrderBox>
           ))}
-        </div>
+        </OneOpen>
       )}
     </OwnerShell>
   );
