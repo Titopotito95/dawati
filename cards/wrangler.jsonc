@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cards",
+  // Our entry serves static files from KV, then hands everything else to the OpenNext app.
+  "main": "cf-entry.mjs",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "kv_namespaces": [{ "binding": "STATIC", "id": "b0c0cf2141454eb98f5e8e0b8a2fea83" }],
+  // Run the site close to the Supabase database (Paris) instead of close to each visitor.
+  "placement": { "mode": "smart" },
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

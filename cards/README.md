@@ -1,7 +1,7 @@
 # متجر الكروت — Card store (separate app inside the Dawati repo)
 
 This folder is a **completely separate website** from Dawati. It has its own packages, its own
-database and its own Vercel project. Nothing in Dawati was changed, and nothing here touches Dawati.
+database and its own Cloudflare Worker. Nothing in Dawati was changed, and nothing here touches Dawati.
 Its database tables all start with `cs_`, so they can never clash with Dawati's.
 
 ## What it does
@@ -34,21 +34,13 @@ Open http://localhost:3100/owner/setup, create your owner account, then http://l
 
 `npm test` runs the money / wallet tests.
 
-## Put it online (Supabase + Vercel) — a second project, Dawati stays as it is
+## Online (Cloudflare Workers + Supabase)
 
-Step-by-step guide in Arabic: **[DEPLOY.md](DEPLOY.md)**. In short: create a Supabase project, copy its
-*Transaction pooler* connection string; import the `dawati` repo again in Vercel with **Root Directory
-= `cards`** and set `DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; deploy. Tables, ready-made cards
-and the owner account are created on the first visit. Every table has row level security on, so
-Supabase's public Data API cannot read them.
-
-Tip: so that Dawati is not rebuilt when only `cards/` changes, in the **Dawati** Vercel project set
-*Settings → Git → Ignored Build Step* to `git diff --quiet HEAD^ HEAD -- . ':!cards'`.
-
-## Forgot the owner password?
-
-Open `/owner/setup` again, enter `OWNER_SETUP_TOKEN` (keep it in Vercel), your email and a new
-password. If you deleted the token from Vercel, add it again and redeploy first.
+Live at https://cards.titosh19952.workers.dev (owner: `/owner/login`, agents: `/agent/login`).
+Deploy with `npm run cf:deploy`; details, secrets and owner-password recovery in Arabic: **[DEPLOY.md](DEPLOY.md)**.
+The database is the Supabase project *Cards*, schema `cards`, role `cards_app`; every table has row level
+security on, so Supabase's public Data API cannot read them. Static files are served from Workers KV
+by `cf-entry.mjs`.
 
 ## Ready-made cards and prices
 
@@ -62,7 +54,7 @@ real prices with «تعديل».
 1. In Telegram, talk to **@BotFather** → `/newbot` → copy the token.
 2. Send any message to your new bot, then open
    `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
-3. Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel and redeploy.
+3. Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as Worker secrets.
 
 ## Files
 
@@ -73,7 +65,7 @@ cards/
   app/img/[id]       card pictures (stored in the database)
   lib/store.js       all business rules (wallet, orders, cards, agents)
   lib/migrations.js  database tables (all named cs_…)
-  lib/db.js          Postgres (Neon) in production, embedded database locally
+  lib/db.js          Postgres (Supabase) in production, embedded database locally
   lib/auth.js        login sessions (secure cookies)
   tests/             wallet / order tests
 ```
