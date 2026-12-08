@@ -408,3 +408,13 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .wallet-card-small .wc-chip { width: 42px; height: 32px; }
 .wallet-card-small .wc-mid { margin-top: .5rem; }
 @media (max-width: 600px) { .wallet-card { padding: 1.05rem 1.15rem; border-radius: 18px; } .wc-number { font-size: .92rem; } }
+/* smaller wallet card: chip + balance only */
+.wallet-card { width: min(100%, 300px); padding: 1rem 1.2rem; border-radius: 18px; grid-template-rows: auto 1fr; gap: .4rem; }
+.wallet-card .wc-mid { margin-top: 0; }
+.wallet-card .wc-chip { width: 40px; height: 30px; padding: 4px; border-radius: 6px; }
+.wallet-card .wc-balance { align-self: end; }
+.wallet-card .wc-balance b { font-size: 1.9rem; }
+.wallet-card-small { width: min(100%, 250px); padding: .85rem 1rem; }
+.wallet-card-small .wc-balance b { font-size: 1.6rem; }
+.wallet-card-small .wc-chip { width: 34px; height: 26px; }
+@media (max-width: 600px) { .wallet-card { width: min(100%, 280px); padding: .95rem 1.1rem; } }
