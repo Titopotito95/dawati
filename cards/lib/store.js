@@ -1,6 +1,7 @@
 import { getDb } from "./db.js";
 import { addMissingCatalog } from "./seed.js";
 import { cardSvg } from "./cardArt.js";
+import { formatMoney } from "./money.js";
 import { hashPassword, verifyPassword, dummyHash, agentPasswordProblem, ownerPasswordProblem } from "./password.js";
 
 /**
@@ -31,6 +32,64 @@ export function usernameKey(s) {
 
 function clip(s, n) {
   return String(s ?? "").trim().slice(0, n);
+}
+
+// ---------------------------------------------------------------- history
+
+/** Writes one line of history. `q` is the database or the running transaction. */
+async function logEvent(q, { actor, agentId = null, orderId = null, kind, message, amount = null, balanceAfter = null, detail = "" }) {
+  await q.query(
+    `insert into cs_events(actor, agent_id, order_id, kind, message, amount, balance_after, detail)
+     values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [actor, agentId, orderId, kind, clip(message, 300), amount, balanceAfter, String(detail || "").slice(0, 5000)],
+  );
+}
+
+/** A successful login (owner or agent) goes into the history. */
+export async function logLogin(role, id) {
+  const db = await getDb();
+  await logEvent(db, role === "owner"
+    ? { actor: "owner", kind: "login", message: "دخول الإدارة" }
+    : { actor: "agent", agentId: id, kind: "login", message: "تسجيل دخول" });
+}
+
+/** Groups of history lines for the filters of the history pages. */
+export const HISTORY_GROUPS = {
+  orders: ["order", "codes", "cancel"],
+  wallet: ["topup", "deduct", "cancel"],
+  agents: ["agent_new", "agent_edit", "agent_password", "agent_on", "agent_off", "login"],
+  cards: ["card"],
+  account: ["account", "login"],
+};
+/** What an agent sees of their own history. */
+const AGENT_KINDS = ["order", "codes", "cancel", "topup", "deduct", "login", "agent_password"];
+
+/**
+ * History, newest first. agentId: one agent only; group: a key of HISTORY_GROUPS;
+ * forAgent: only what that agent may see; before: id of the last line already shown (next page).
+ */
+export async function listHistory({ agentId, group, forAgent = false, before, limit = 100 } = {}) {
+  const db = await getDb();
+  const where = [];
+  const params = [];
+  const add = (sql, v) => { params.push(v); where.push(sql.replace("?", `$${params.length}`)); };
+  if (agentId) add("e.agent_id = ?", agentId);
+  if (forAgent) add("e.kind = any(?::text[])", AGENT_KINDS);
+  if (group && HISTORY_GROUPS[group]) {
+    add("e.kind = any(?::text[])", HISTORY_GROUPS[group]);
+    if (group === "account") where.push("e.agent_id is null");
+    if (group === "agents") where.push("e.agent_id is not null");
+  }
+  if (before) add("e.id < ?", Number(before));
+  params.push(Math.min(Math.max(Number(limit) || 100, 1), 300));
+  const r = await db.query(
+    `select e.id, e.at, e.actor, e.kind, e.message, e.amount, e.balance_after, e.detail, e.agent_id, a.username as agent_name
+       from cs_events e left join cs_agents a on a.id = e.agent_id
+      ${where.length ? "where " + where.join(" and ") : ""}
+      order by e.id desc limit $${params.length}`,
+    params,
+  );
+  return r.rows;
 }
 
 // ---------------------------------------------------------------- login throttling
@@ -76,9 +135,11 @@ export async function setupOwner(email, password) {
     if (existing.rows[0]) {
       await q.query(`update cs_owner set email = $1, password_hash = $2, updated_at = now() where id = $3`, [email, hash, existing.rows[0].id]);
       await q.query(`delete from cs_sessions where role = 'owner'`);
+      await logEvent(q, { actor: "owner", kind: "account", message: "استعادة حساب الإدارة (كلمة مرور جديدة)" });
       return existing.rows[0].id;
     }
     const r = await q.query(`insert into cs_owner(email, password_hash) values ($1,$2) returning id`, [email, hash]);
+    await logEvent(q, { actor: "owner", kind: "account", message: "إنشاء حساب الإدارة" });
     return r.rows[0].id;
   });
 }
@@ -112,6 +173,7 @@ export async function changeOwnerCredentials(ownerId, { currentPassword, email, 
     hash = await hashPassword(newPassword);
   }
   await db.query(`update cs_owner set email = $2, password_hash = coalesce($3, password_hash), updated_at = now() where id = $1`, [ownerId, email, hash]);
+  await logEvent(db, { actor: "owner", kind: "account", message: hash ? "تغيير كلمة مرور الإدارة" : "تعديل بيانات حساب الإدارة" });
 }
 
 // ---------------------------------------------------------------- agents
@@ -129,6 +191,7 @@ export async function createAgent({ username, phone, password }) {
     [name, usernameKey(name), clip(phone, 30), hash],
   );
   if (!r.rows[0]) throw new UserError("يوجد وكيل بنفس الاسم، اختر اسماً آخر");
+  await logEvent(db, { actor: "owner", agentId: r.rows[0].id, kind: "agent_new", message: `إضافة الوكيل ${name}` });
   return r.rows[0].id;
 }
 
@@ -169,6 +232,7 @@ export async function setAgentPassword(agentId, password) {
     const r = await q.query(`update cs_agents set password_hash = $2 where id = $1 returning id`, [agentId, hash]);
     if (!r.rows[0]) throw new UserError("الوكيل غير موجود");
     await q.query(`delete from cs_sessions where role = 'agent' and subject_id = $1`, [agentId]);
+    await logEvent(q, { actor: "owner", agentId, kind: "agent_password", message: "تغيير كلمة مرور الوكيل" });
   });
 }
 
@@ -178,7 +242,11 @@ export async function updateAgent(agentId, { username, phone }) {
   const db = await getDb();
   const clash = await db.query(`select 1 from cs_agents where username_key = $1 and id <> $2`, [usernameKey(name), agentId]);
   if (clash.rows[0]) throw new UserError("يوجد وكيل بنفس الاسم، اختر اسماً آخر");
+  const old = (await db.query(`select username, phone from cs_agents where id = $1`, [agentId])).rows[0];
   await db.query(`update cs_agents set username = $2, username_key = $3, phone = $4 where id = $1`, [agentId, name, usernameKey(name), clip(phone, 30)]);
+  if (old && (old.username !== name || (old.phone || "") !== clip(phone, 30))) {
+    await logEvent(db, { actor: "owner", agentId, kind: "agent_edit", message: old.username === name ? `تعديل بيانات الوكيل ${name}` : `تغيير اسم الوكيل من ${old.username} إلى ${name}`, detail: clip(phone, 30) });
+  }
 }
 
 export async function setAgentActive(agentId, active) {
@@ -186,6 +254,9 @@ export async function setAgentActive(agentId, active) {
   await db.tx(async (q) => {
     await q.query(`update cs_agents set active = $2 where id = $1`, [agentId, !!active]);
     if (!active) await q.query(`delete from cs_sessions where role = 'agent' and subject_id = $1`, [agentId]);
+    await logEvent(q, active
+      ? { actor: "owner", agentId, kind: "agent_on", message: "تفعيل حساب الوكيل" }
+      : { actor: "owner", agentId, kind: "agent_off", message: "إيقاف حساب الوكيل" });
   });
 }
 
@@ -210,6 +281,10 @@ export async function adjustWallet(agentId, cents, kind, note) {
       `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, note) values ($1,$2,$3,$4,$5)`,
       [agentId, delta, r.rows[0].balance, kind, clip(note, 200)],
     );
+    await logEvent(q, {
+      actor: "owner", agentId, kind, amount: delta, balanceAfter: r.rows[0].balance, detail: clip(note, 200),
+      message: kind === "topup" ? "شحن المحفظة" : "خصم من المحفظة",
+    });
     return r.rows[0].balance;
   });
 }
@@ -246,6 +321,7 @@ export async function createProduct({ name, category, description, price, image 
     `insert into cs_products(name, category, description, price, image, image_type) values ($1,$2,$3,$4,$5,$6) returning id`,
     [name, clip(category, 40), clip(description, 500), price, image ? image.bytes : null, image ? image.type : null],
   );
+  await logEvent(db, { actor: "owner", kind: "card", message: `إضافة كرت: ${name}`, amount: price });
   return r.rows[0].id;
 }
 
@@ -254,6 +330,7 @@ export async function updateProduct(id, { name, category, description, price, im
   if (name.length < 2) throw new UserError("اكتب اسم الكرت");
   if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
   const db = await getDb();
+  const old = (await db.query(`select name, price from cs_products where id = $1`, [id])).rows[0];
   await db.query(
     `update cs_products set name = $2, category = $3, description = $4, price = $5,
             image = case when $6::bytea is null then image else $6::bytea end,
@@ -262,6 +339,13 @@ export async function updateProduct(id, { name, category, description, price, im
       where id = $1`,
     [id, name, clip(category, 40), clip(description, 500), price, image ? image.bytes : null, image ? image.type : null],
   );
+  if (old) {
+    const changes = [];
+    if (old.name !== name) changes.push(`الاسم كان: ${old.name}`);
+    if (Number(old.price) !== price) changes.push(`السعر من ${formatMoney(old.price)} إلى ${formatMoney(price)}`);
+    if (image) changes.push("صورة جديدة");
+    await logEvent(db, { actor: "owner", kind: "card", message: `تعديل كرت: ${name}`, detail: changes.join(" · ") });
+  }
 }
 
 /** Same picture on every card of one company (e.g. all Libyana cards). Returns how many. */
@@ -272,6 +356,7 @@ export async function setBrandImage(brand, image) {
     `update cs_products set image = $2, image_type = $3, art_image = null, updated_at = now() where art_brand = $1`,
     [brand, image.bytes, image.type],
   );
+  await logEvent(db, { actor: "owner", kind: "card", message: `صورة جديدة لكل كروت الشركة (${r.rowCount} كرت)`, detail: brand });
   return r.rowCount;
 }
 
@@ -279,19 +364,25 @@ export async function setBrandImage(brand, image) {
 export async function setProductPrice(id, price) {
   if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
   const db = await getDb();
-  const r = await db.query(`update cs_products set price = $2, updated_at = now() where id = $1 returning id`, [id, price]);
+  const old = (await db.query(`select price from cs_products where id = $1`, [id])).rows[0];
+  const r = await db.query(`update cs_products set price = $2, updated_at = now() where id = $1 returning name`, [id, price]);
   if (!r.rows[0]) throw new UserError("الكرت غير موجود");
+  if (old && Number(old.price) !== price) {
+    await logEvent(db, { actor: "owner", kind: "card", message: `تغيير سعر ${r.rows[0].name}`, detail: `من ${formatMoney(old.price)} إلى ${formatMoney(price)}`, amount: price });
+  }
 }
 
 export async function setProductActive(id, active) {
   const db = await getDb();
-  await db.query(`update cs_products set active = $2, updated_at = now() where id = $1`, [id, !!active]);
+  const r = await db.query(`update cs_products set active = $2, updated_at = now() where id = $1 returning name`, [id, !!active]);
+  if (r.rows[0]) await logEvent(db, { actor: "owner", kind: "card", message: `${active ? "إظهار" : "إخفاء"} كرت: ${r.rows[0].name}` });
 }
 
 /** Delete a card. Past orders keep the card's name and price (they store a copy). */
 export async function deleteProduct(id) {
   const db = await getDb();
-  await db.query(`delete from cs_products where id = $1`, [id]);
+  const r = await db.query(`delete from cs_products where id = $1 returning name`, [id]);
+  if (r.rows[0]) await logEvent(db, { actor: "owner", kind: "card", message: `حذف كرت: ${r.rows[0].name}` });
 }
 
 export async function listProducts({ includeHidden = false } = {}) {
@@ -334,21 +425,27 @@ export async function deleteProducts(ids) {
   const list = (ids || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
   if (!list.length) throw new UserError("اختر كرتاً واحداً على الأقل");
   const db = await getDb();
-  const r = await db.query(`delete from cs_products where id = any($1::uuid[])`, [list]);
+  const r = await db.query(`delete from cs_products where id = any($1::uuid[]) returning name`, [list]);
+  if (r.rowCount) await logEvent(db, { actor: "owner", kind: "card", message: `حذف ${r.rowCount} كرت`, detail: r.rows.map((x) => x.name).join("\n") });
   return r.rowCount;
 }
 
 /** Delete every card in one section (category). */
 export async function deleteCategory(category) {
   const db = await getDb();
-  const r = await db.query(`delete from cs_products where category = $1`, [String(category)]);
+  const r = await db.query(`delete from cs_products where category = $1 returning name`, [String(category)]);
+  if (r.rowCount) await logEvent(db, { actor: "owner", kind: "card", message: `حذف قسم ${category} (${r.rowCount} كرت)`, detail: r.rows.map((x) => x.name).join("\n") });
   return r.rowCount;
 }
 
 /** Bring back the ready-made Libya cards that are missing (deleted ones come back). */
 export async function restoreCatalog() {
   const db = await getDb();
-  return db.tx((q) => addMissingCatalog(q));
+  return db.tx(async (q) => {
+    const n = await addMissingCatalog(q);
+    if (n) await logEvent(q, { actor: "owner", kind: "card", message: `إرجاع الكروت الجاهزة (${n} كرت)` });
+    return n;
+  });
 }
 
 // ---------------------------------------------------------------- orders
@@ -385,6 +482,10 @@ export async function placeOrder({ agentId, productId, quantity, note, idempoten
       `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, order_id, note) values ($1,$2,$3,'purchase',$4,$5)`,
       [agentId, -total, bal.rows[0].balance, ins.rows[0].id, `${p.name} × ${quantity}`],
     );
+    await logEvent(q, {
+      actor: "agent", agentId, orderId: ins.rows[0].id, kind: "order", amount: -total, balanceAfter: bal.rows[0].balance,
+      message: `طلب #${ins.rows[0].no}: ${p.name} × ${quantity}`, detail: clip(note, 300),
+    });
     return { id: ins.rows[0].id, no: ins.rows[0].no, total, balance: bal.rows[0].balance, productName: p.name, quantity };
   });
 }
@@ -405,24 +506,42 @@ function cleanCodes(codes, quantity) {
  */
 export async function deliverOrder(orderId, codes, ownerNote) {
   const db = await getDb();
-  const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
-  if (!o || o.status !== "pending") throw new UserError("هذا الطلب تمت معالجته مسبقاً");
-  const filled = cleanCodes(codes, o.quantity);
-  const r = await db.query(
-    `update cs_orders set status = 'delivered', codes = $2, owner_note = $3, handled_at = now()
-      where id = $1 and status = 'pending' returning id`,
-    [orderId, filled.join("\n"), clip(ownerNote, 300)],
-  );
-  if (!r.rows[0]) throw new UserError("هذا الطلب تمت معالجته مسبقاً");
+  return db.tx(async (q) => {
+    const o = (await q.query(`select id, no, quantity, status, agent_id, product_name from cs_orders where id = $1 for update`, [orderId])).rows[0];
+    if (!o || o.status !== "pending") throw new UserError("هذا الطلب تمت معالجته مسبقاً");
+    const filled = cleanCodes(codes, o.quantity);
+    await q.query(
+      `update cs_orders set status = 'delivered', codes = $2, owner_note = $3, handled_at = now() where id = $1`,
+      [orderId, filled.join("\n"), clip(ownerNote, 300)],
+    );
+    await logCodes(q, o, [], filled);
+  });
 }
 
 /** Owner adds the remaining codes of an order (or corrects one): one code per card. */
 export async function saveOrderCodes(orderId, codes) {
   const db = await getDb();
-  const o = (await db.query(`select quantity, status from cs_orders where id = $1`, [orderId])).rows[0];
-  if (!o || o.status !== "delivered") throw new UserError("هذا الطلب ليس طلباً مسلّماً");
-  const filled = cleanCodes(codes, o.quantity);
-  await db.query(`update cs_orders set codes = $2, handled_at = now() where id = $1 and status = 'delivered'`, [orderId, filled.join("\n")]);
+  return db.tx(async (q) => {
+    const o = (await q.query(`select id, no, quantity, status, agent_id, product_name, codes from cs_orders where id = $1 for update`, [orderId])).rows[0];
+    if (!o || o.status !== "delivered") throw new UserError("هذا الطلب ليس طلباً مسلّماً");
+    const filled = cleanCodes(codes, o.quantity);
+    await q.query(`update cs_orders set codes = $2, handled_at = now() where id = $1`, [orderId, filled.join("\n")]);
+    await logCodes(q, o, String(o.codes || "").split("\n").map((c) => c.trim()).filter(Boolean), filled);
+  });
+}
+
+/** History line for codes sent: only the new or changed codes, and how many the order now has. */
+async function logCodes(q, o, before, after) {
+  const added = after.filter((c) => !before.includes(c));
+  const removed = before.filter((c) => !after.includes(c));
+  if (!added.length && !removed.length) return;
+  const done = after.length >= Number(o.quantity);
+  const what = removed.length ? `تعديل أكواد الطلب #${o.no}` : `إرسال ${added.length} ${added.length === 1 ? "كود" : "أكواد"} للطلب #${o.no}`;
+  await logEvent(q, {
+    actor: "owner", agentId: o.agent_id, orderId: o.id, kind: "codes",
+    message: `${what}: ${o.product_name} (${after.length} من ${o.quantity}${done ? " — اكتمل" : ""})`,
+    detail: added.join("\n") + (removed.length ? `\n(بدل: ${removed.join("، ")})` : ""),
+  });
 }
 
 /** Owner cancels a pending order: the full amount goes back to the agent's wallet. */
@@ -441,6 +560,10 @@ export async function cancelOrder(orderId, ownerNote) {
       `insert into cs_wallet_tx(agent_id, amount, balance_after, kind, order_id, note) values ($1,$2,$3,'refund',$4,$5)`,
       [agent_id, total, bal.rows[0].balance, orderId, `استرجاع الطلب #${no}`],
     );
+    await logEvent(q, {
+      actor: "owner", agentId: agent_id, orderId, kind: "cancel", amount: total, balanceAfter: bal.rows[0].balance,
+      message: `إلغاء الطلب #${no} وإرجاع المبلغ`, detail: clip(ownerNote, 300),
+    });
     return bal.rows[0].balance;
   });
 }

@@ -10,6 +10,7 @@ export default async function OwnerShell({ active, owner, children }) {
     ["orders", "/owner", "الطلبات"],
     ["agents", "/owner/agents", "الوكلاء"],
     ["cards", "/owner/cards", "الكروت"],
+    ["history", "/owner/history", "السجل"],
     ["account", "/owner/account", "حسابي"],
   ];
   return (

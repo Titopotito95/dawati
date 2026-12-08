@@ -118,4 +118,46 @@ alter table cs_migrations enable row level security;
     id: "004_card_pictures",
     sql: `alter table cs_products add column art_image text;`,
   },
+  {
+    // History: one line for everything that happens (orders, codes, wallet, agents, cards,
+    // logins). Past orders and wallet movements are copied in so the history starts complete.
+    id: "005_history",
+    sql: `
+create table cs_events (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor text not null check (actor in ('owner','agent')),
+  agent_id uuid references cs_agents(id),
+  order_id uuid references cs_orders(id),
+  kind text not null,
+  message text not null,
+  amount bigint,
+  balance_after bigint,
+  detail text not null default ''
+);
+create index cs_events_at on cs_events(at desc, id desc);
+create index cs_events_agent on cs_events(agent_id, at desc, id desc);
+alter table cs_events enable row level security;
+
+insert into cs_events(at, actor, agent_id, order_id, kind, message, amount, balance_after, detail)
+select * from (
+  select t.created_at as at,
+         case when t.kind = 'purchase' then 'agent' else 'owner' end as actor,
+         t.agent_id, t.order_id,
+         case t.kind when 'purchase' then 'order' when 'refund' then 'cancel' else t.kind end as kind,
+         case t.kind
+           when 'purchase' then 'طلب #' || o.no || ': ' || o.product_name || ' × ' || o.quantity
+           when 'refund' then 'إلغاء الطلب #' || o.no || ' وإرجاع المبلغ'
+           when 'topup' then 'شحن المحفظة'
+           else 'خصم من المحفظة' end as message,
+         t.amount, t.balance_after,
+         case when t.kind = 'purchase' then coalesce(o.agent_note, '') else t.note end as detail
+    from cs_wallet_tx t left join cs_orders o on o.id = t.order_id
+  union all
+  select coalesce(o.handled_at, o.created_at), 'owner', o.agent_id, o.id, 'codes',
+         'إرسال الأكواد للطلب #' || o.no || ': ' || o.product_name, null, null, o.codes
+    from cs_orders o where o.status = 'delivered'
+) past order by at;
+`,
+  },
 ];

@@ -193,3 +193,32 @@ test("real card pictures: ready-made cards get them, an uploaded picture wins, w
   assert.equal(n, all.filter((p) => p.art_brand === "libyana").length);
   assert.ok((await store.listProducts()).filter((p) => p.art_brand === "libyana").every((p) => !p.picture && p.has_image));
 });
+
+test("history records orders, codes, wallet, cards and logins; agents only see their own", async () => {
+  const other = await store.createAgent({ username: "Salem", password: "secret2" });
+  const productId = await store.createProduct({ name: "Shahid VIP", category: "اشتراكات", description: "", price: 1000 });
+  await store.adjustWallet(other, 5000, "topup", "cash 50");
+  const o = await store.placeOrder({ agentId: other, productId, quantity: 2, note: "for Ali", idempotencyKey: "h1" });
+  await store.deliverOrder(o.id, ["CODE-1"], "");
+  await store.saveOrderCodes(o.id, ["CODE-1", "CODE-2"]);
+  await store.logLogin("agent", other);
+  await store.setProductPrice(productId, 1100);
+
+  const mine = await store.listHistory({ agentId: other, forAgent: true });
+  assert.deepEqual(mine.map((e) => e.kind), ["login", "codes", "codes", "order", "topup"]);
+  assert.equal(mine[1].detail, "CODE-2");
+  assert.match(mine[1].message, /2 من 2 — اكتمل/);
+  assert.equal(mine[2].detail, "CODE-1");
+  assert.equal(Number(mine[3].amount), -2000);
+  assert.equal(Number(mine[4].balance_after), 5000);
+  assert.ok(!mine.some((e) => e.agent_id !== other), "an agent never sees another agent's history");
+  assert.ok(!mine.some((e) => e.kind === "agent_new"), "agents do not see owner-only lines");
+
+  const all = await store.listHistory({});
+  assert.ok(all.some((e) => e.kind === "card" && /تغيير سعر Shahid VIP/.test(e.message)));
+  assert.ok(all.some((e) => e.kind === "agent_new" && e.agent_id === other));
+  const cards = await store.listHistory({ group: "cards" });
+  assert.ok(cards.length && cards.every((e) => e.kind === "card"));
+  const page2 = await store.listHistory({ before: all[2].id, limit: 2 });
+  assert.deepEqual(page2.map((e) => e.id), [all[3].id, all[4].id]);
+});

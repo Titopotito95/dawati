@@ -204,3 +204,15 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .missing-box { margin-top: .6rem; }
 .edit-codes { margin-top: .4rem; }
 .edit-codes > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+
+/* ---------- history */
+.history { display: flex; flex-direction: column; gap: .5rem; margin: .8rem 0; }
+.hist { display: flex; gap: .7rem; align-items: flex-start; background: var(--panel, #131c31); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .85rem; }
+.hist-icon { font-size: 1.15rem; line-height: 1.6; }
+.hist-body { flex: 1; min-width: 0; }
+.hist-top { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.hist-top .plus, .hist-top .minus { font-weight: 700; white-space: nowrap; }
+.hist-detail { margin: .4rem 0 0; white-space: pre-wrap; word-break: break-word; }
+.history-filter { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .2rem 0 .4rem; }
+.history-filter select { max-width: 16rem; }
+.hist-codes, .hist-order { border-inline-start: 3px solid var(--line); }

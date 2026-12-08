@@ -26,6 +26,7 @@ export async function ownerLogin(fd) {
   }
   await store.clearFailures(key);
   await startSession("owner", id);
+  await store.logLogin("owner", id);
   redirect("/owner");
 }
 
