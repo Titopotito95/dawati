@@ -10,3 +10,4 @@ next-env.d.ts
 .dev.vars
 cloudflare-env.d.ts
 .flow
+.cards-uploaded.json

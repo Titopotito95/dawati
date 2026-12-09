@@ -15,7 +15,8 @@ const files = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else files.push(p);
+    // card pictures live in KV (scripts/upload-cards.mjs), not in the Worker
+    else if (!/[\\/]cards[\\/]brand-[^\\/]+\.webp$/.test(p)) files.push(p);
   }
 })(root);
 
