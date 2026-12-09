@@ -139,9 +139,9 @@ export default async function Storefront({ searchParams, base = "/" }) {
             ) : (
               <form action={agentLogin} className="menu-login form">
                 <b className="menu-title">🔐 تسجيل دخول الوكلاء</b>
-                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على اسم الدخول والرمز من الإدارة.</p>
-                <label>اسم الوكيل أو رقم الهاتف
-                  <input name="username" required autoComplete="username" placeholder="مثلاً: Soso12 أو 0923452226" />
+                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على الرمز من الإدارة.</p>
+                <label>رقم الهاتف
+                  <input name="username" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" />
                 </label>
                 <label>الرمز
                   <input name="password" type="password" required autoComplete="current-password" dir="ltr" />

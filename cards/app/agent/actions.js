@@ -15,7 +15,7 @@ export async function agentLogin(fd) {
   const res = await store.checkAgentLogin(username, password);
   if (!res.ok) {
     await store.recordFailure(key);
-    redirect(withMsg("/agent/login", "err", res.disabled ? "هذا الحساب موقوف. تواصل مع الإدارة" : "الاسم أو الرمز غير صحيح"));
+    redirect(withMsg("/agent/login", "err", res.disabled ? "هذا الحساب موقوف. تواصل مع الإدارة" : "رقم الهاتف أو الرمز غير صحيح"));
   }
   await store.clearFailures(key);
   await startSession("agent", res.id);

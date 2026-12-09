@@ -22,11 +22,11 @@ export default async function OwnerAgents({ searchParams }) {
       <section className="panel">
         <h2>إضافة وكيل جديد</h2>
         <form action={addAgent} className="form grid-3">
-          <label>اسم الوكيل (يدخل به)
+          <label>اسم الوكيل
             <input name="username" required minLength={2} maxLength={40} placeholder="مثلاً: محمد طرابلس" />
           </label>
-          <label>رقم الهاتف (اختياري)
-            <input name="phone" maxLength={30} dir="ltr" placeholder="0912345678" />
+          <label>رقم الهاتف (يدخل به)
+            <input name="phone" type="tel" required maxLength={30} dir="ltr" placeholder="0912345678" />
           </label>
           <label>الرمز (اتركه فارغاً لإنشاء رمز تلقائي)
             <input name="password" minLength={6} maxLength={100} dir="ltr" autoComplete="off" />
