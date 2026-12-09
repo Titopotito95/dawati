@@ -12,10 +12,10 @@ export async function agentLogin(fd) {
   if (await store.tooManyFailures(key)) {
     redirect(withMsg("/agent/login", "err", "محاولات كثيرة خاطئة. انتظر 15 دقيقة ثم حاول مجدداً"));
   }
-  const res = await store.checkAgentLogin(username, password);
+  const res = await store.checkAgentLogin(username, password, str(fd, "phone"));
   if (!res.ok) {
     await store.recordFailure(key);
-    redirect(withMsg("/agent/login", "err", res.disabled ? "هذا الحساب موقوف. تواصل مع الإدارة" : "رقم الهاتف أو الرمز غير صحيح"));
+    redirect(withMsg("/agent/login", "err", res.disabled ? "هذا الحساب موقوف. تواصل مع الإدارة" : "الاسم أو رقم الهاتف أو الرمز غير صحيح"));
   }
   await store.clearFailures(key);
   await startSession("agent", res.id);

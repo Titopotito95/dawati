@@ -243,14 +243,52 @@ export async function editProduct(fd) {
   );
 }
 
+/** Back to the cards page with the same company's pop-up open. */
+function cardsBack(fd) {
+  const f = str(fd, "f");
+  return /^[a-z0-9:-]{1,60}$/i.test(f) ? `/owner/cards?f=${encodeURIComponent(f)}` : "/owner/cards";
+}
+
+/** Owner edits a card from the pop-up: name, price and description in one go. */
+export async function quickSave(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const back = cardsBack(fd);
+  await attempt(async () => {
+    const p = await store.getProduct(id);
+    if (!p) throw new store.UserError("الكرت غير موجود");
+    const price = parseMoney(str(fd, "price"));
+    if (!price) throw new store.UserError("السعر غير صحيح");
+    await store.updateProduct(id, {
+      name: str(fd, "name") || p.name,
+      category: p.category,
+      description: fd.has("description") ? str(fd, "description") : p.description,
+      price,
+      image: null,
+    });
+  }, { okPath: back, okMsg: "تم حفظ الكرت", errPath: back });
+}
+
+/** Delete every card of one company (all its values). */
+export async function removeFamily(fd) {
+  await requireOwner();
+  const ids = fd.getAll("ids").filter((x) => typeof x === "string" && isUuid(x));
+  await attempt(() => store.deleteProducts(ids), {
+    okPath: "/owner/cards",
+    okMsg: (n) => `تم حذف ${n} كرت`,
+    errPath: "/owner/cards",
+  });
+}
+
 export async function quickPrice(fd) {
   await requireOwner();
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
   await attempt(() => store.setProductPrice(id, parseMoney(str(fd, "price")) ?? 0), {
-    okPath: "/owner/cards",
+    okPath: cardsBack(fd),
     okMsg: "تم حفظ السعر الجديد",
-    errPath: "/owner/cards",
+    errPath: cardsBack(fd),
   });
 }
 
@@ -260,7 +298,7 @@ export async function toggleProduct(fd) {
   if (!isUuid(id)) throw new Error("bad id");
   const active = str(fd, "active") === "1";
   await store.setProductActive(id, active);
-  redirect(withMsg("/owner/cards", "ok", active ? "الكرت ظاهر للوكلاء الآن" : "تم إخفاء الكرت عن الوكلاء"));
+  redirect(withMsg(cardsBack(fd), "ok", active ? "الكرت ظاهر الآن" : "تم إخفاء الكرت"));
 }
 
 export async function toggleStock(fd) {
@@ -269,7 +307,7 @@ export async function toggleStock(fd) {
   if (!isUuid(id)) throw new Error("bad id");
   const inStock = str(fd, "inStock") === "1";
   await store.setProductInStock(id, inStock);
-  redirect(withMsg("/owner/cards", "ok", inStock ? "الكرت متوفر الآن، ويستطيع الوكلاء شراءه" : "الكرت «غير متوفر» الآن: يراه الوكلاء ولا يستطيعون شراءه"));
+  redirect(withMsg(cardsBack(fd), "ok", inStock ? "الكرت متوفر الآن، ويستطيع الوكلاء شراءه" : "الكرت «غير متوفر» الآن: يراه الوكلاء ولا يستطيعون شراءه"));
 }
 
 export async function removeProduct(fd) {
@@ -277,7 +315,7 @@ export async function removeProduct(fd) {
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
   await store.deleteProduct(id);
-  redirect(withMsg("/owner/cards", "ok", "تم حذف الكرت"));
+  redirect(withMsg(cardsBack(fd), "ok", "تم حذف الكرت"));
 }
 
 export async function removeSelected(fd) {

@@ -254,8 +254,11 @@ export async function getAgent(id) {
   return r.rows[0] || null;
 }
 
-/** Agent login with the agent's name or phone number, and the code. */
-export async function checkAgentLogin(username, password) {
+/**
+ * Agent login: the agent's name (or phone number) and the code. When `phone` is given it must be
+ * the agent's phone number too (the login form asks for name, phone and code).
+ */
+export async function checkAgentLogin(username, password, phone) {
   const db = await getDb();
   let row = (await db.query(`select id, password_hash, active from cs_agents where username_key = $1`, [usernameKey(username)])).rows[0];
   const pk = phoneKey(username);
@@ -263,7 +266,11 @@ export async function checkAgentLogin(username, password) {
     const r = await db.query(`select id, password_hash, active, phone from cs_agents where phone is not null and phone <> ''`);
     row = r.rows.find((a) => phoneKey(a.phone) === pk);
   }
-  const ok = await verifyPassword(password, row ? row.password_hash : await dummyHash());
+  let ok = await verifyPassword(password, row ? row.password_hash : await dummyHash());
+  if (row && ok && phone !== undefined) {
+    const stored = row.phone ?? (await db.query(`select phone from cs_agents where id = $1`, [row.id])).rows[0]?.phone;
+    ok = !!phoneKey(phone) && phoneKey(phone) === phoneKey(stored);
+  }
   if (!row || !ok) return { ok: false };
   if (!row.active) return { ok: false, disabled: true };
   return { ok: true, id: row.id };

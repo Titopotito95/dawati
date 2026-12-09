@@ -420,3 +420,12 @@ test("agents log in with their name or their phone number (any format), phone nu
   assert.equal(store.phoneKey("0923452299"), "923452299");
   assert.equal(store.phoneKey("Soso12"), "");
 });
+
+test("login form with name + phone + code: all three must match", async () => {
+  const ag = await store.createAgent({ username: "Three Fields", phone: "0915550011", password: "three123" });
+  assert.equal((await store.checkAgentLogin("Three Fields", "three123", "0915550011")).id, ag);
+  assert.equal((await store.checkAgentLogin("three fields", "three123", "+218915550011")).id, ag);
+  assert.equal((await store.checkAgentLogin("Three Fields", "three123", "0915550099")).ok, false);
+  assert.equal((await store.checkAgentLogin("Three Fields", "three123", "")).ok, false);
+  assert.equal((await store.checkAgentLogin("Three Fields", "wrong", "0915550011")).ok, false);
+});

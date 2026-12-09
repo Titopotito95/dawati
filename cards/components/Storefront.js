@@ -3,8 +3,7 @@ import { listProducts } from "@/lib/store";
 import { currentAgentId } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import { STORE_NAME } from "@/lib/brand";
-import { BRANDS } from "@/lib/catalog";
-import { imageSrc, brandSrc } from "@/lib/cardImage";
+import { families, FAMILY_TITLE } from "@/lib/families";
 import CardImage from "./CardImage";
 import SubmitButton from "./SubmitButton";
 import MenuCloser from "./MenuCloser";
@@ -20,33 +19,6 @@ function norm(t) {
     .replace(/\s+/g, " ").trim();
 }
 
-/** Names for the one-card-per-brand grid (falls back to the brand's Arabic name). */
-const FAMILY_TITLE = {
-  libyana: "ليبيانا",
-  almadar: "المدار",
-  ltt: "LTT إنترنت",
-  psn: "بلايستيشن",
-  psplus: "بلايستيشن بلس",
-  xbox: "إكس بوكس",
-  gamepass: "إكس بوكس جيم باس",
-  razer: "رازر جولد",
-  googleplay: "جوجل بلاي",
-  apple: "آيتونز",
-  amazon: "أمازون",
-  shein: "شي إن",
-  binance: "باينانس USDT",
-  capcut: "كاب كات برو",
-  gemini: "جيميني برو",
-  coc: "كلاش أوف كلانس",
-  nintendo: "نينتندو إي شوب",
-  minecraft: "ماينكرافت",
-  zoom: "زوم برو",
-  canva: "كانفا برو",
-  duolingo: "دولينجو بلس",
-  bein: "بي إن سبورت",
-  pubg: "شدات ببجي",
-  freefire: "جواهر فري فاير",
-};
 
 /** Three cards of different companies for the picture at the top. */
 function heroCards(all) {
@@ -63,37 +35,6 @@ function heroCards(all) {
 }
 
 /** Groups the cards by brand (a card the owner added by hand is its own group), in list order. */
-function families(products) {
-  const map = new Map();
-  for (const p of products) {
-    const key = p.art_brand || `p:${p.id}`;
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(p);
-  }
-  return [...map.entries()].map(([key, items]) => {
-    const first = items[0];
-    const brand = first.art_brand;
-    const inStock = items.filter((p) => p.in_stock);
-    const title = brand
-      ? FAMILY_TITLE[brand] || (BRANDS[brand]?.ar || first.name).replace(/^بطاقة\s+/, "")
-      : first.name;
-    return {
-      key,
-      title,
-      img: brand ? brandSrc(first) : imageSrc(first),
-      count: items.length,
-      available: inStock.length > 0,
-      from: inStock.length ? formatMoney(Math.min(...inStock.map((p) => Number(p.price)))) : "",
-      options: items.map((p) => ({
-        id: p.id,
-        name: p.name,
-        price: formatMoney(p.price),
-        inStock: !!p.in_stock,
-        img: imageSrc(p),
-      })),
-    };
-  });
-}
 
 /**
  * The public website: a simple header (store name, 👤 agent login), the picture at the top,
@@ -139,9 +80,12 @@ export default async function Storefront({ searchParams, base = "/" }) {
             ) : (
               <form action={agentLogin} className="menu-login form">
                 <b className="menu-title">🔐 تسجيل دخول الوكلاء</b>
-                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على الرمز من الإدارة.</p>
+                <p className="menu-note">الدخول للوكلاء المعتمدين فقط. تحصل على بيانات الدخول من الإدارة.</p>
+                <label>اسم الوكيل
+                  <input name="username" required autoComplete="username" />
+                </label>
                 <label>رقم الهاتف
-                  <input name="username" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" />
+                  <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" />
                 </label>
                 <label>الرمز
                   <input name="password" type="password" required autoComplete="current-password" dir="ltr" />

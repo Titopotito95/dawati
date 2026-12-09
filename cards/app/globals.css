@@ -595,3 +595,24 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .opt-img { grid-row: 1 / span 2; }
   .opt-name { grid-row: 1 / span 2; }
 }
+
+/* ---------- owner cards: same grid, pop-up with editing */
+.fam-hidden { opacity: .55; }
+.fam-hidden .fam-meta { color: var(--bad); }
+.sheet-owner { width: min(100%, 640px); }
+.oopt { padding: .8rem .3rem; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: .55rem; }
+.oopt-hidden { opacity: .7; }
+.oopt-form { display: flex; flex-direction: column; gap: .5rem; }
+.oopt-row { display: grid; grid-template-columns: 64px 1fr 110px; gap: .6rem; align-items: end; }
+.oopt-row label, .oopt-desc { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; color: var(--muted); }
+.oopt-row input, .oopt-desc textarea { font-size: .95rem; }
+.oopt-desc textarea { resize: vertical; min-height: 2.6rem; }
+.oopt-tags { display: flex; gap: .35rem; flex-wrap: wrap; }
+.oopt-tags:empty { display: none; }
+.oopt-form > .btn { align-self: flex-start; }
+.oopt-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.fam-delete { padding: .9rem .3rem .2rem; }
+@media (max-width: 600px) {
+  .oopt-row { grid-template-columns: 54px 1fr; }
+  .oopt-price { grid-column: 1 / -1; }
+}
