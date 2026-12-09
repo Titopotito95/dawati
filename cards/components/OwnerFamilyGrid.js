@@ -58,6 +58,29 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
               </div>
               <button type="button" className="sheet-close" aria-label="إغلاق" onClick={close}>✕</button>
             </div>
+            <div className="fam-bulk">
+              <b className="fam-bulk-title">كل كروت {fam.title} ({fam.count})</b>
+              <form action={familyStock}>
+                {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="0" />
+                <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`جعل كل كروت «${fam.title}» غير متوفرة؟`}>⛔ غير متوفر للكل</SubmitButton>
+              </form>
+              <form action={familyStock}>
+                {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="1" />
+                <SubmitButton className="btn btn-small btn-ghost" pendingText="…">✅ متوفر للكل</SubmitButton>
+              </form>
+              <form action={familyActive}>
+                {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="0" />
+                <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`إخفاء كل كروت «${fam.title}»؟`}>🙈 إخفاء الكل</SubmitButton>
+              </form>
+              <form action={familyActive}>
+                {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="1" />
+                <SubmitButton className="btn btn-small btn-ghost" pendingText="…">👁 إظهار الكل</SubmitButton>
+              </form>
+              <form action={removeFamily}>
+                {ids(fam)}
+                <SubmitButton className="btn btn-small btn-danger" confirm={`حذف كل كروت «${fam.title}» (${fam.count})؟ تستطيع استرجاعها خلال 10 دقائق.`}>🗑 حذف الكل</SubmitButton>
+              </form>
+            </div>
             <div className="sheet-list">
               {fam.options.map((o) => (
                 <div key={o.id} className={`oopt${o.inStock ? "" : " opt-out"}${o.active ? "" : " oopt-hidden"}`}>
@@ -104,29 +127,6 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
                   </div>
                 </div>
               ))}
-              <div className="fam-bulk">
-                <b className="fam-bulk-title">كل كروت {fam.title} ({fam.count})</b>
-                <form action={familyStock}>
-                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="0" />
-                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`جعل كل كروت «${fam.title}» غير متوفرة؟`}>⛔ غير متوفر للكل</SubmitButton>
-                </form>
-                <form action={familyStock}>
-                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="1" />
-                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">✅ متوفر للكل</SubmitButton>
-                </form>
-                <form action={familyActive}>
-                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="0" />
-                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`إخفاء كل كروت «${fam.title}»؟`}>🙈 إخفاء الكل</SubmitButton>
-                </form>
-                <form action={familyActive}>
-                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="1" />
-                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">👁 إظهار الكل</SubmitButton>
-                </form>
-                <form action={removeFamily}>
-                  {ids(fam)}
-                  <SubmitButton className="btn btn-small btn-danger" confirm={`حذف كل كروت «${fam.title}» (${fam.count})؟ تستطيع استرجاعها خلال 10 دقائق.`}>🗑 حذف الكل</SubmitButton>
-                </form>
-              </div>
             </div>
           </div>
         </div>
