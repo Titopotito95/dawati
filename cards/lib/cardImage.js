@@ -2,7 +2,7 @@ import { cardSvg } from "./cardArt.js";
 
 /** One picture for every card of a company (public/cards/brand-*.webp), unless the owner uploaded one. */
 export const BRAND_PICTURES = {
-  libyana: "/cards/brand-libyana.webp?v=1",
+  libyana: "/cards/brand-libyana.webp?v=2",
   spotify: "/cards/brand-spotify.webp?v=2",
   youtube: "/cards/brand-youtube.webp?v=2",
   tod: "/cards/brand-tod.webp?v=2",
