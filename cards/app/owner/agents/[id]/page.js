@@ -63,6 +63,9 @@ export default async function OwnerAgent({ params, searchParams }) {
               <span className="muted">الاسم</span>
               <b>{agent.username}</b>
               <CopyButton text={agent.username} label="نسخ" />
+              <span className="muted">الهاتف</span>
+              {agent.phone ? <b><bdi>{agent.phone}</bdi></b> : <span className="muted small">لا يوجد رقم. أضفه من «تعديل الاسم والهاتف»</span>}
+              {agent.phone ? <CopyButton text={agent.phone} label="نسخ" /> : <span />}
               <span className="muted">الرمز</span>
               <details className="reveal" open={!!newPw || undefined}>
                 <summary><span className="dots">••••••</span> <span className="link-small">إظهار</span></summary>
@@ -70,7 +73,7 @@ export default async function OwnerAgent({ params, searchParams }) {
               </details>
               <CopyButton text={code} label="نسخ" />
             </div>
-            <CopyButton text={loginText} label="📋 نسخ الكل (الاسم + الرمز + الرابط) لإرساله للوكيل" />
+            <CopyButton text={loginText} label="📋 نسخ الكل (الاسم + الهاتف + الرمز + الرابط) لإرساله للوكيل" />
           </>
         ) : (
           <p className="muted small">
