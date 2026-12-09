@@ -42,6 +42,7 @@ export const BRANDS = {
   duolingo: { word: "Duolingo Plus", ar: "اشتراك دولينجو", c1: "#58cc02", c2: "#89e219", accent: "#ffffff", ink: "#ffffff" },
   coc: { word: "Clash of Clans", ar: "جواهر كلاش أوف كلانس", c1: "#2a4a8a", c2: "#f5a623", accent: "#ffd34d", ink: "#ffffff" },
   capcut: { word: "CapCut", ar: "كاب كات برو", c1: "#eef1f5", c2: "#dfe5ec", accent: "#000000", ink: "#000000", style: "capcut" },
+  gemini: { word: "Gemini Pro", ar: "اشتراك جوجل جيميني برو", c1: "#0b1030", c2: "#4b2a9a", accent: "#8ab4f8", ink: "#ffffff" },
   chatgpt: { word: "ChatGPT Plus", ar: "اشتراك شات جي بي تي", c1: "#0d0d0d", c2: "#0b3b30", accent: "#10a37f", ink: "#ffffff" },
   discord: { word: "Discord Nitro", ar: "ديسكورد نيترو", c1: "#23277a", c2: "#5865f2", accent: "#ffffff", ink: "#ffffff" },
   bein: { word: "beIN SPORTS", ar: "باقات بي إن سبورت", c1: "#2a0b4d", c2: "#6d2fa8", accent: "#ffffff", ink: "#ffffff", style: "bein" },
@@ -175,6 +176,9 @@ const ROWS = [
   ["anghami", "أنغامي بلس شهر", SUBS, 5, "1", "MONTH", "اشتراك أنغامي بلس"],
 
   ["chatgpt", "ChatGPT Plus شهر", APPS, 22, "1", "MONTH", "اشتراك شات جي بي تي بلس"],
+  ["gemini", "جيميني برو شهر", APPS, 22, "1", "MONTH", "اشتراك Google AI Pro (جيميني برو): أقوى نماذج Gemini، و2 تيرابايت مساحة على Google Drive، ويعمل في Gmail وDocs. يُفعَّل على حساب جوجل الخاص بالزبون.", 1071],
+  ["gemini", "جيميني برو 3 أشهر", APPS, 60, "3", "MONTHS", "اشتراك Google AI Pro (جيميني برو): أقوى نماذج Gemini، و2 تيرابايت مساحة على Google Drive، ويعمل في Gmail وDocs. يُفعَّل على حساب جوجل الخاص بالزبون.", 1072],
+  ["gemini", "جيميني برو سنة", APPS, 220, "12", "MONTHS", "اشتراك Google AI Pro (جيميني برو): أقوى نماذج Gemini، و2 تيرابايت مساحة على Google Drive، ويعمل في Gmail وDocs. يُفعَّل على حساب جوجل الخاص بالزبون.", 1073],
   ["nintendo", "نينتندو إي شوب 10$", CONSOLES, 10.5, "$10", "ESHOP US", "بطاقة نينتندو إي شوب — حساب أمريكي", 1011],
   ["nintendo", "نينتندو إي شوب 20$", CONSOLES, 21, "$20", "ESHOP US", "بطاقة نينتندو إي شوب — حساب أمريكي", 1012],
   ["nintendo", "نينتندو إي شوب 50$", CONSOLES, 51.5, "$50", "ESHOP US", "بطاقة نينتندو إي شوب — حساب أمريكي", 1013],
@@ -256,5 +260,6 @@ export const CATALOG_UPDATES = [
   },
   { key: "catalog_ltt_values", names: ["LTT إنترنت 5 دينار", "LTT إنترنت 20 دينار", "LTT إنترنت 30 دينار", "LTT إنترنت 100 دينار"] },
   { key: "catalog_add_coc", names: ["كلاش أوف كلانس 500 جوهرة", "كلاش أوف كلانس 1200 جوهرة", "كلاش أوف كلانس 2500 جوهرة", "كلاش أوف كلانس 6500 جوهرة"] },
+  { key: "catalog_add_gemini", names: ["جيميني برو شهر", "جيميني برو 3 أشهر", "جيميني برو سنة"] },
   { key: "catalog_add_capcut", names: ["كاب كات برو شهر", "كاب كات برو 3 أشهر", "كاب كات برو سنة"] },
 ];

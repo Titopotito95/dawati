@@ -36,6 +36,7 @@ const FAMILY_TITLE = {
   shein: "شي إن",
   binance: "باينانس USDT",
   capcut: "كاب كات برو",
+  gemini: "جيميني برو",
   coc: "كلاش أوف كلانس",
   nintendo: "نينتندو إي شوب",
   minecraft: "ماينكرافت",
