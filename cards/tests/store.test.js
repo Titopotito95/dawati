@@ -429,3 +429,12 @@ test("login form with name + phone + code: all three must match", async () => {
   assert.equal((await store.checkAgentLogin("Three Fields", "three123", "")).ok, false);
   assert.equal((await store.checkAgentLogin("Three Fields", "wrong", "0915550011")).ok, false);
 });
+
+test("«غير متوفر للكل»: every value of a company at once", async () => {
+  const a = await store.createProduct({ name: "Bulk A", category: "x", description: "", price: 100 });
+  const b = await store.createProduct({ name: "Bulk B", category: "x", description: "", price: 200 });
+  assert.equal(await store.setProductsInStock([a, b], false), 2);
+  assert.deepEqual([(await store.getProduct(a)).in_stock, (await store.getProduct(b)).in_stock], [false, false]);
+  assert.equal(await store.setProductsInStock([a, b], true), 2);
+  assert.equal((await store.getProduct(b)).in_stock, true);
+});

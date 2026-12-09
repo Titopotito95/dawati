@@ -466,6 +466,22 @@ export async function setProductInStock(id, inStock) {
   await logEvent(db, { actor: "owner", kind: "card", message: `${inStock ? "الكرت متوفر من جديد" : "الكرت غير متوفر"}: ${r.rows[0].name}` });
 }
 
+/** «غير متوفر» / «متوفر» for several cards at once (all values of one company). Returns how many. */
+export async function setProductsInStock(ids, inStock) {
+  const list = (ids || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (!list.length) throw new UserError("لا توجد كروت");
+  const db = await getDb();
+  const r = await db.query(`update cs_products set in_stock = $2, updated_at = now() where id = any($1::uuid[]) returning name`, [list, !!inStock]);
+  if (r.rowCount) {
+    await logEvent(db, {
+      actor: "owner", kind: "card",
+      message: `${inStock ? "متوفر من جديد" : "غير متوفر"}: ${r.rowCount} كرت`,
+      detail: r.rows.map((x) => x.name).join("\n"),
+    });
+  }
+  return r.rowCount;
+}
+
 export async function setProductActive(id, active) {
   const db = await getDb();
   const r = await db.query(`update cs_products set active = $2, updated_at = now() where id = $1 returning name`, [id, !!active]);

@@ -616,3 +616,4 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   .oopt-row { grid-template-columns: 54px 1fr; }
   .oopt-price { grid-column: 1 / -1; }
 }
+.fam-bulk { display: flex; gap: .5rem; flex-wrap: wrap; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }

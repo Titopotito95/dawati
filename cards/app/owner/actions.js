@@ -270,6 +270,19 @@ export async function quickSave(fd) {
   }, { okPath: back, okMsg: "تم حفظ الكرت", errPath: back });
 }
 
+/** «غير متوفر» or «متوفر» for every value of one company. */
+export async function familyStock(fd) {
+  await requireOwner();
+  const ids = fd.getAll("ids").filter((x) => typeof x === "string" && isUuid(x));
+  const inStock = str(fd, "inStock") === "1";
+  const back = cardsBack(fd);
+  await attempt(() => store.setProductsInStock(ids, inStock), {
+    okPath: back,
+    okMsg: (n) => (inStock ? `كل الكروت متوفرة الآن (${n})` : `كل الكروت «غير متوفر» الآن (${n})`),
+    errPath: back,
+  });
+}
+
 /** Delete every card of one company (all its values). */
 export async function removeFamily(fd) {
   await requireOwner();

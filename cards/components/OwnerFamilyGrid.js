@@ -11,7 +11,7 @@ import SubmitButton from "./SubmitButton";
 export default function OwnerFamilyGrid({ families, openKey, actions, currency }) {
   const [key, setKey] = useState(openKey || null);
   const fam = families.find((f) => f.key === key) || null;
-  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily } = actions;
+  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock } = actions;
 
   useEffect(() => {
     if (!fam) return undefined;
@@ -56,6 +56,19 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
                 <span className="muted small">{fam.count} {fam.count === 1 ? "فئة" : "فئات"} · عدّل ثم اضغط «حفظ»</span>
               </div>
               <button type="button" className="sheet-close" aria-label="إغلاق" onClick={close}>✕</button>
+            </div>
+            <div className="fam-bulk">
+              {[["0", "⛔ غير متوفر للكل"], ["1", "✅ متوفر للكل"]].map(([v, label]) => (
+                <form key={v} action={familyStock}>
+                  {fam.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />)}
+                  <input type="hidden" name="f" value={fam.key} />
+                  <input type="hidden" name="inStock" value={v} />
+                  <SubmitButton className={v === "0" ? "btn btn-small btn-ghost" : "btn btn-small"} pendingText="…"
+                    confirm={v === "0" ? `جعل كل كروت «${fam.title}» (${fam.count}) غير متوفرة؟` : undefined}>
+                    {label}
+                  </SubmitButton>
+                </form>
+              ))}
             </div>
             <div className="sheet-list">
               {fam.options.map((o) => (

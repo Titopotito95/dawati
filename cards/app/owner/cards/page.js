@@ -4,7 +4,7 @@ import { CURRENCY } from "@/lib/money";
 import { flash } from "@/lib/format";
 import { families } from "@/lib/families";
 import {
-  addProduct, quickSave, toggleProduct, toggleStock, removeProduct, removeFamily, restoreCards,
+  addProduct, quickSave, toggleProduct, toggleStock, removeProduct, removeFamily, familyStock, restoreCards,
 } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
@@ -46,7 +46,7 @@ export default async function OwnerCards({ searchParams }) {
           families={groups}
           openKey={openKey}
           currency={CURRENCY}
-          actions={{ quickSave, toggleStock, toggleProduct, removeProduct, removeFamily }}
+          actions={{ quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock }}
         />
       )}
     </OwnerShell>
