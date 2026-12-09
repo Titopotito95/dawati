@@ -72,12 +72,10 @@ const $ = (n) => Math.round(n * 100);
 // [brand, name, category, price in $, label printed on the card, unit printed under it, description, sort?]
 // Rows added later carry their own sort number so cards already in a store keep their order.
 const ROWS = [
-  ["libyana", "ليبيانا 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد ليبيانا"],
   ["libyana", "ليبيانا 50 دينار", TELECOM, 7.3, "50", "LYD", "كرت تعبئة رصيد ليبيانا", 45],
-  ["almadar", "المدار 5 دينار", TELECOM, 0.75, "5", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 10 دينار", TELECOM, 1.5, "10", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 20 دينار", TELECOM, 3, "20", "LYD", "كرت تعبئة رصيد المدار الجديد"],
   ["almadar", "المدار 30 دينار", TELECOM, 4.4, "30", "LYD", "كرت تعبئة رصيد المدار الجديد"],
@@ -210,7 +208,6 @@ let n = 0;
  * shows that picture; the others show the drawn card until the owner sets one with «تعديل».
  */
 export const PICTURES = {
-  "ليبيانا 5 دينار": "/cards/libyana-5.webp",
   "ليبيانا 10 دينار": "/cards/libyana-10.webp",
   "ليبيانا 20 دينار": "/cards/libyana-20.webp",
   "ليبيانا 30 دينار": "/cards/libyana-30.webp",

@@ -183,8 +183,8 @@ test("owner account from OWNER_EMAIL / OWNER_PASSWORD, only when none exists", a
 
 test("real card pictures: ready-made cards get them, an uploaded picture wins, whole-brand picture", async () => {
   const all = await store.listProducts({ includeHidden: true });
-  const lib5 = all.find((p) => p.name === "ليبيانا 5 دينار");
-  assert.equal(lib5.picture, "/cards/libyana-5.webp");
+  const lib5 = all.find((p) => p.name === "ليبيانا 10 دينار");
+  assert.equal(lib5.picture, "/cards/libyana-10.webp");
   assert.ok(all.some((p) => p.name === "المدار 40 دينار"));
   const img = { bytes: Buffer.from([0x89, 0x50, 0x4e, 0x47]), type: "image/png" };
   await store.updateProduct(lib5.id, { name: lib5.name, category: lib5.category, description: "", price: lib5.price, image: img });
