@@ -175,4 +175,18 @@ select * from (
     id: "008_in_stock",
     sql: `alter table cs_products add column in_stock boolean not null default true;`,
   },
+  {
+    // Deleted cards are kept here (a copy of the rows) so the owner can undo a delete for 10 minutes.
+    id: "009_card_trash",
+    sql: `
+create table cs_trash (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  label text not null,
+  items jsonb not null,
+  restored_at timestamptz
+);
+alter table cs_trash enable row level security;
+`,
+  },
 ];

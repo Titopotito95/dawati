@@ -438,3 +438,26 @@ test("«غير متوفر للكل»: every value of a company at once", async (
   assert.equal(await store.setProductsInStock([a, b], true), 2);
   assert.equal((await store.getProduct(b)).in_stock, true);
 });
+
+test("undo a delete within 10 minutes: the card comes back exactly as it was", async () => {
+  const id = await store.createProduct({ name: "Undo Me", category: "u", description: "keep", price: 777 });
+  await store.setProductInStock(id, false);
+  await store.deleteProduct(id);
+  assert.equal(await store.getProduct(id), null);
+  const [t] = await store.listRecentDeletes();
+  assert.equal(t.label, "Undo Me");
+  assert.ok(t.mins_left >= 9 && t.mins_left <= 10);
+  assert.equal(await store.undoDelete(t.id), 1);
+  const back = await store.getProduct(id);
+  assert.deepEqual([back.name, Number(back.price), back.description, back.in_stock], ["Undo Me", 777, "keep", false]);
+  await assert.rejects(store.undoDelete(t.id), /لا يمكن الاسترجاع/);
+  // too late
+  const id2 = await store.createProduct({ name: "Too Late", category: "u", description: "", price: 100 });
+  await store.deleteProducts([id2]);
+  const { getDb } = await import("../lib/db.js");
+  await (await getDb()).query(`update cs_trash set at = now() - interval '11 minutes' where label = 'Too Late'`);
+  assert.ok(!(await store.listRecentDeletes()).some((x) => x.label === "Too Late"));
+  // hide all
+  assert.equal(await store.setProductsActive([id], false), 1);
+  assert.equal((await store.getProduct(id)).active, false);
+});

@@ -1,10 +1,10 @@
 import { requireOwner } from "@/lib/auth";
-import { listProducts } from "@/lib/store";
+import { listProducts, listRecentDeletes } from "@/lib/store";
 import { CURRENCY } from "@/lib/money";
 import { flash } from "@/lib/format";
 import { families } from "@/lib/families";
 import {
-  addProduct, quickSave, toggleProduct, toggleStock, removeProduct, removeFamily, familyStock, restoreCards,
+  addProduct, quickSave, toggleProduct, toggleStock, removeProduct, removeFamily, familyStock, familyActive, undoDelete, restoreCards,
 } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
@@ -20,12 +20,25 @@ export default async function OwnerCards({ searchParams }) {
   const owner = await requireOwner();
   const sp = await searchParams;
   const f = flash(sp);
-  const products = await listProducts({ includeHidden: true });
+  const [products, deleted] = await Promise.all([listProducts({ includeHidden: true }), listRecentDeletes()]);
   const groups = families(products);
   const openKey = typeof sp?.f === "string" && groups.some((g) => g.key === sp.f) ? sp.f : null;
   return (
     <OwnerShell active="cards" owner={owner}>
       <Flash {...f} />
+      {deleted.length ? (
+        <section className="panel undo-panel">
+          <b>🗑 حُذف مؤخراً، تستطيع استرجاعه</b>
+          {deleted.map((d) => (
+            <form key={d.id} action={undoDelete} className="undo-row">
+              <input type="hidden" name="id" value={d.id} />
+              <span className="undo-label">{d.label}</span>
+              <span className="muted small">باقي {d.mins_left} {d.mins_left === 1 ? "دقيقة" : "دقائق"}</span>
+              <SubmitButton className="btn btn-small" pendingText="…">↩️ استرجاع</SubmitButton>
+            </form>
+          ))}
+        </section>
+      ) : null}
       <details className="panel add-panel">
         <summary><h2>+ إضافة كرت جديد</h2></summary>
         <ProductForm action={addProduct} submitLabel="إضافة الكرت" />
@@ -46,7 +59,7 @@ export default async function OwnerCards({ searchParams }) {
           families={groups}
           openKey={openKey}
           currency={CURRENCY}
-          actions={{ quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock }}
+          actions={{ quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock, familyActive }}
         />
       )}
     </OwnerShell>

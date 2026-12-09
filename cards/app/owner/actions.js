@@ -283,13 +283,36 @@ export async function familyStock(fd) {
   });
 }
 
+/** Hide or show every value of one company. */
+export async function familyActive(fd) {
+  await requireOwner();
+  const ids = fd.getAll("ids").filter((x) => typeof x === "string" && isUuid(x));
+  const active = str(fd, "active") === "1";
+  const back = cardsBack(fd);
+  await attempt(() => store.setProductsActive(ids, active), {
+    okPath: back,
+    okMsg: (n) => (active ? `تم إظهار كل الكروت (${n})` : `تم إخفاء كل الكروت (${n})`),
+    errPath: back,
+  });
+}
+
+/** Undo a delete of the last 10 minutes. */
+export async function undoDelete(fd) {
+  await requireOwner();
+  await attempt(() => store.undoDelete(str(fd, "id")), {
+    okPath: "/owner/cards",
+    okMsg: (n) => `تم استرجاع ${n === 1 ? "الكرت" : `${n} كرت`} كما كان`,
+    errPath: "/owner/cards",
+  });
+}
+
 /** Delete every card of one company (all its values). */
 export async function removeFamily(fd) {
   await requireOwner();
   const ids = fd.getAll("ids").filter((x) => typeof x === "string" && isUuid(x));
   await attempt(() => store.deleteProducts(ids), {
     okPath: "/owner/cards",
-    okMsg: (n) => `تم حذف ${n} كرت`,
+    okMsg: (n) => `تم حذف ${n} كرت. تستطيع استرجاعها خلال ${store.UNDO_MINUTES} دقائق`,
     errPath: "/owner/cards",
   });
 }
@@ -328,7 +351,7 @@ export async function removeProduct(fd) {
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
   await store.deleteProduct(id);
-  redirect(withMsg(cardsBack(fd), "ok", "تم حذف الكرت"));
+  redirect(withMsg(cardsBack(fd), "ok", `تم حذف الكرت. تستطيع استرجاعه خلال ${store.UNDO_MINUTES} دقائق`));
 }
 
 export async function removeSelected(fd) {

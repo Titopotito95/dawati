@@ -11,7 +11,8 @@ import SubmitButton from "./SubmitButton";
 export default function OwnerFamilyGrid({ families, openKey, actions, currency }) {
   const [key, setKey] = useState(openKey || null);
   const fam = families.find((f) => f.key === key) || null;
-  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock } = actions;
+  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock, familyActive } = actions;
+  const ids = (f) => f.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />);
 
   useEffect(() => {
     if (!fam) return undefined;
@@ -56,19 +57,6 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
                 <span className="muted small">{fam.count} {fam.count === 1 ? "فئة" : "فئات"} · عدّل ثم اضغط «حفظ»</span>
               </div>
               <button type="button" className="sheet-close" aria-label="إغلاق" onClick={close}>✕</button>
-            </div>
-            <div className="fam-bulk">
-              {[["0", "⛔ غير متوفر للكل"], ["1", "✅ متوفر للكل"]].map(([v, label]) => (
-                <form key={v} action={familyStock}>
-                  {fam.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />)}
-                  <input type="hidden" name="f" value={fam.key} />
-                  <input type="hidden" name="inStock" value={v} />
-                  <SubmitButton className={v === "0" ? "btn btn-small btn-ghost" : "btn btn-small"} pendingText="…"
-                    confirm={v === "0" ? `جعل كل كروت «${fam.title}» (${fam.count}) غير متوفرة؟` : undefined}>
-                    {label}
-                  </SubmitButton>
-                </form>
-              ))}
             </div>
             <div className="sheet-list">
               {fam.options.map((o) => (
@@ -116,12 +104,29 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
                   </div>
                 </div>
               ))}
-              <form action={removeFamily} className="fam-delete">
-                {fam.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />)}
-                <SubmitButton className="btn btn-small btn-danger btn-block" confirm={`حذف كل كروت «${fam.title}» (${fam.count}) نهائياً؟`}>
-                  🗑 حذف كل كروت {fam.title}
-                </SubmitButton>
-              </form>
+              <div className="fam-bulk">
+                <b className="fam-bulk-title">كل كروت {fam.title} ({fam.count})</b>
+                <form action={familyStock}>
+                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="0" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`جعل كل كروت «${fam.title}» غير متوفرة؟`}>⛔ غير متوفر للكل</SubmitButton>
+                </form>
+                <form action={familyStock}>
+                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="inStock" value="1" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">✅ متوفر للكل</SubmitButton>
+                </form>
+                <form action={familyActive}>
+                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="0" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…" confirm={`إخفاء كل كروت «${fam.title}»؟`}>🙈 إخفاء الكل</SubmitButton>
+                </form>
+                <form action={familyActive}>
+                  {ids(fam)}<input type="hidden" name="f" value={fam.key} /><input type="hidden" name="active" value="1" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">👁 إظهار الكل</SubmitButton>
+                </form>
+                <form action={removeFamily}>
+                  {ids(fam)}
+                  <SubmitButton className="btn btn-small btn-danger" confirm={`حذف كل كروت «${fam.title}» (${fam.count})؟ تستطيع استرجاعها خلال 10 دقائق.`}>🗑 حذف الكل</SubmitButton>
+                </form>
+              </div>
             </div>
           </div>
         </div>

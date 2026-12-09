@@ -482,6 +482,18 @@ export async function setProductsInStock(ids, inStock) {
   return r.rowCount;
 }
 
+/** Hide or show several cards at once (all values of one company). Returns how many. */
+export async function setProductsActive(ids, active) {
+  const list = (ids || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (!list.length) throw new UserError("لا توجد كروت");
+  const db = await getDb();
+  const r = await db.query(`update cs_products set active = $2, updated_at = now() where id = any($1::uuid[]) returning name`, [list, !!active]);
+  if (r.rowCount) {
+    await logEvent(db, { actor: "owner", kind: "card", message: `${active ? "إظهار" : "إخفاء"} ${r.rowCount} كرت`, detail: r.rows.map((x) => x.name).join("\n") });
+  }
+  return r.rowCount;
+}
+
 export async function setProductActive(id, active) {
   const db = await getDb();
   const r = await db.query(`update cs_products set active = $2, updated_at = now() where id = $1 returning name`, [id, !!active]);
@@ -491,8 +503,61 @@ export async function setProductActive(id, active) {
 /** Delete a card. Past orders keep the card's name and price (they store a copy). */
 export async function deleteProduct(id) {
   const db = await getDb();
-  const r = await db.query(`delete from cs_products where id = $1 returning name`, [id]);
-  if (r.rows[0]) await logEvent(db, { actor: "owner", kind: "card", message: `حذف كرت: ${r.rows[0].name}` });
+  return db.tx(async (q) => {
+    const names = await trashAndDelete(q, `p.id = $1`, [id]);
+    if (names.length) await logEvent(q, { actor: "owner", kind: "card", message: `حذف كرت: ${names[0]}` });
+    return names.length;
+  });
+}
+
+/** How long a deleted card can be brought back. */
+export const UNDO_MINUTES = 10;
+
+/**
+ * Deletes the cards matching `where`, keeping a copy in cs_trash so the owner can undo it for
+ * UNDO_MINUTES. Returns the names deleted.
+ */
+async function trashAndDelete(q, where, params) {
+  const rows = (await q.query(`select to_jsonb(p) as j, p.name from cs_products p where ${where} order by p.sort`, params)).rows;
+  if (!rows.length) return [];
+  const names = rows.map((r) => r.name);
+  const label = names.length === 1 ? names[0] : `${names.length} كرت: ${names.slice(0, 3).join("، ")}${names.length > 3 ? "…" : ""}`;
+  await q.query(`insert into cs_trash(label, items) values ($1, $2::jsonb)`, [label, JSON.stringify(rows.map((r) => r.j))]);
+  await q.query(`delete from cs_products p where ${where}`, params);
+  await q.query(`delete from cs_trash where at < now() - interval '1 day'`);
+  return names;
+}
+
+/** Deletes of the last UNDO_MINUTES that can still be undone, newest first. */
+export async function listRecentDeletes() {
+  const db = await getDb();
+  const r = await db.query(
+    `select id, at, label, jsonb_array_length(items)::int as n,
+            greatest(0, ceil(extract(epoch from (at + make_interval(mins => $1::int) - now())) / 60))::int as mins_left
+       from cs_trash where restored_at is null and at > now() - make_interval(mins => $1::int)
+      order by id desc`,
+    [UNDO_MINUTES],
+  );
+  return r.rows;
+}
+
+/** Brings deleted cards back exactly as they were (same id, price, picture…). Returns how many. */
+export async function undoDelete(trashId) {
+  const db = await getDb();
+  return db.tx(async (q) => {
+    const t = (await q.query(
+      `update cs_trash set restored_at = now()
+        where id = $1 and restored_at is null and at > now() - make_interval(mins => $2::int) returning items, label`,
+      [Number(trashId), UNDO_MINUTES],
+    )).rows[0];
+    if (!t) throw new UserError(`لا يمكن الاسترجاع: مرّت أكثر من ${UNDO_MINUTES} دقائق، أو تم الاسترجاع مسبقاً`);
+    const r = await q.query(
+      `insert into cs_products select * from jsonb_populate_recordset(null::cs_products, $1::jsonb) on conflict (id) do nothing returning name`,
+      [JSON.stringify(t.items)],
+    );
+    await logEvent(q, { actor: "owner", kind: "card", message: `استرجاع ${r.rowCount === 1 ? `كرت: ${r.rows[0].name}` : `${r.rowCount} كرت`}`, detail: r.rows.map((x) => x.name).join("\n") });
+    return r.rowCount;
+  });
 }
 
 export async function listProducts({ includeHidden = false } = {}) {
@@ -535,17 +600,21 @@ export async function deleteProducts(ids) {
   const list = (ids || []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
   if (!list.length) throw new UserError("اختر كرتاً واحداً على الأقل");
   const db = await getDb();
-  const r = await db.query(`delete from cs_products where id = any($1::uuid[]) returning name`, [list]);
-  if (r.rowCount) await logEvent(db, { actor: "owner", kind: "card", message: `حذف ${r.rowCount} كرت`, detail: r.rows.map((x) => x.name).join("\n") });
-  return r.rowCount;
+  return db.tx(async (q) => {
+    const names = await trashAndDelete(q, `p.id = any($1::uuid[])`, [list]);
+    if (names.length) await logEvent(q, { actor: "owner", kind: "card", message: `حذف ${names.length} كرت`, detail: names.join("\n") });
+    return names.length;
+  });
 }
 
 /** Delete every card in one section (category). */
 export async function deleteCategory(category) {
   const db = await getDb();
-  const r = await db.query(`delete from cs_products where category = $1 returning name`, [String(category)]);
-  if (r.rowCount) await logEvent(db, { actor: "owner", kind: "card", message: `حذف قسم ${category} (${r.rowCount} كرت)`, detail: r.rows.map((x) => x.name).join("\n") });
-  return r.rowCount;
+  return db.tx(async (q) => {
+    const names = await trashAndDelete(q, `p.category = $1`, [String(category)]);
+    if (names.length) await logEvent(q, { actor: "owner", kind: "card", message: `حذف قسم ${category} (${names.length} كرت)`, detail: names.join("\n") });
+    return names.length;
+  });
 }
 
 /** Bring back the ready-made Libya cards that are missing (deleted ones come back). */
