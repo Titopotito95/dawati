@@ -14,7 +14,7 @@ export async function addMissingCatalog(q, only) {
     await q.query(
       `insert into cs_products(name, category, description, price, art_brand, art_label, art_unit, sort, art_image)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [c.name, c.category, c.description, c.price, c.brand, c.label, c.unit, c.sort, c.picture],
+      [c.name, c.category, c.description, null, c.brand, c.label, c.unit, c.sort, c.picture],
     );
     added++;
   }

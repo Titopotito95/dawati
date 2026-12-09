@@ -45,6 +45,7 @@ export function families(products) {
     const first = items[0];
     const brand = first.art_brand;
     const inStock = items.filter((p) => p.in_stock);
+    const priced = inStock.filter((p) => p.price != null);
     const title = brand
       ? FAMILY_TITLE[brand] || (BRANDS[brand]?.ar || first.name).replace(/^بطاقة\s+/, "")
       : first.name;
@@ -55,15 +56,16 @@ export function families(products) {
       count: items.length,
       available: inStock.length > 0,
       hidden: items.every((p) => p.active === false),
-      from: inStock.length ? formatMoney(Math.min(...inStock.map((p) => Number(p.price)))) : "",
+      from: priced.length ? formatMoney(Math.min(...priced.map((p) => Number(p.price)))) : "",
       options: items.map((p) => ({
         id: p.id,
         name: p.name,
-        price: formatMoney(p.price),
+        price: p.price == null ? "" : formatMoney(p.price),
+        priced: p.price != null,
         inStock: !!p.in_stock,
         img: imageSrc(p),
         active: p.active !== false,
-        priceInput: centsToInput(p.price),
+        priceInput: p.price == null ? "" : centsToInput(p.price),
         description: p.description || "",
       })),
     };

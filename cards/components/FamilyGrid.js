@@ -33,7 +33,7 @@ export default function FamilyGrid({ families }) {
             </div>
             <b className="fam-title">{f.title}</b>
             <span className="fam-meta">
-              {f.available ? <>من <bdi>{f.from}</bdi></> : "غير متوفر حالياً"}
+              {!f.available ? "غير متوفر حالياً" : f.from ? <>من <bdi>{f.from}</bdi></> : null}
             </span>
           </button>
         ))}
@@ -55,10 +55,12 @@ export default function FamilyGrid({ families }) {
                 <div key={o.id} className={o.inStock ? "opt" : "opt opt-out"}>
                   <div className="opt-img">{o.img ? <img src={o.img.src} alt="" loading="lazy" /> : null}</div>
                   <div className="opt-name">{o.name}</div>
-                  <div className="opt-price"><bdi>{o.price}</bdi></div>
-                  {o.inStock
-                    ? <Link href={`/agent/buy/${o.id}`} className="btn btn-small opt-buy">شراء</Link>
-                    : <span className="opt-na">غير متوفر</span>}
+                  <div className="opt-price">{o.price ? <bdi>{o.price}</bdi> : null}</div>
+                  {!o.inStock
+                    ? <span className="opt-na">غير متوفر</span>
+                    : o.priced
+                      ? <Link href={`/agent/buy/${o.id}`} className="btn btn-small opt-buy">شراء</Link>
+                      : <span className="opt-na">قريباً</span>}
                 </div>
               ))}
             </div>

@@ -11,8 +11,8 @@ export default function ProductForm({ action, product, submitLabel }) {
       <label>القسم (اختياري)
         <input name="category" maxLength={40} defaultValue={product?.category} placeholder="مثلاً: اشتراكات / ألعاب / شحن" />
       </label>
-      <label>السعر للوكيل
-        <input name="price" required inputMode="decimal" dir="ltr" defaultValue={product ? centsToInput(product.price) : ""} placeholder="10" />
+      <label>السعر للوكيل (اتركه فارغاً إذا لم تحدده بعد)
+        <input name="price" inputMode="decimal" dir="ltr" defaultValue={product && product.price != null ? centsToInput(product.price) : ""} placeholder="بدون سعر" />
       </label>
       <label>صورة الكرت من جهازك (اختياري، حتى 1.5 ميغابايت)
         <input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />

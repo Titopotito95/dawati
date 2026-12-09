@@ -93,7 +93,7 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
                         <input name="name" defaultValue={o.name} required maxLength={80} />
                       </label>
                       <label className="oopt-price">السعر ({currency})
-                        <input name="price" defaultValue={o.priceInput} inputMode="decimal" dir="ltr" required />
+                        <input name="price" defaultValue={o.priceInput} inputMode="decimal" dir="ltr" placeholder="بدون سعر" />
                       </label>
                     </div>
                     <label className="oopt-desc">الوصف

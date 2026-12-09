@@ -205,12 +205,20 @@ async function readImage(fd) {
   return link ? imageFromLink(link) : null;
 }
 
+/** Empty box = no price yet; anything else must be a valid amount. */
+function priceOrNull(text) {
+  if (!String(text || "").trim()) return null;
+  const price = parseMoney(text);
+  if (!price) throw new store.UserError("السعر غير صحيح");
+  return price;
+}
+
 function productFields(fd) {
   return {
     name: str(fd, "name"),
     category: str(fd, "category"),
     description: str(fd, "description"),
-    price: parseMoney(str(fd, "price")) ?? 0,
+    price: priceOrNull(str(fd, "price")),
   };
 }
 
@@ -258,8 +266,7 @@ export async function quickSave(fd) {
   await attempt(async () => {
     const p = await store.getProduct(id);
     if (!p) throw new store.UserError("الكرت غير موجود");
-    const price = parseMoney(str(fd, "price"));
-    if (!price) throw new store.UserError("السعر غير صحيح");
+    const price = priceOrNull(str(fd, "price"));
     await store.updateProduct(id, {
       name: str(fd, "name") || p.name,
       category: p.category,
@@ -321,7 +328,7 @@ export async function quickPrice(fd) {
   await requireOwner();
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
-  await attempt(() => store.setProductPrice(id, parseMoney(str(fd, "price")) ?? 0), {
+  await attempt(() => store.setProductPrice(id, priceOrNull(str(fd, "price"))), {
     okPath: cardsBack(fd),
     okMsg: "تم حفظ السعر الجديد",
     errPath: cardsBack(fd),

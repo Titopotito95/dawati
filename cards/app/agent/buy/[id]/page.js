@@ -37,8 +37,10 @@ export default async function BuyCard({ params, searchParams }) {
           {p.category ? <span className="cat">{p.category}</span> : null}
           <h1>{p.name}</h1>
           {p.description ? <p className="muted">{p.description}</p> : null}
-          <div className="price big">{formatMoney(p.price)} <span className="muted small">للكرت الواحد</span></div>
-          {p.in_stock ? (
+          {p.price != null ? <div className="price big">{formatMoney(p.price)} <span className="muted small">للكرت الواحد</span></div> : null}
+          {p.in_stock && p.price == null ? (
+            <p className="notice">⏳ سعر هذا الكرت لم يُحدَّد بعد. سيتوفر للشراء قريباً.</p>
+          ) : p.in_stock ? (
             <BuyForm
               action={buy}
               productId={p.id}

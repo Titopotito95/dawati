@@ -189,4 +189,11 @@ create table cs_trash (
 alter table cs_trash enable row level security;
 `,
   },
+  {
+    // A card can have no price yet (the owner sets it); such a card cannot be bought.
+    id: "010_price_optional",
+    sql: `alter table cs_products alter column price drop not null;
+create table cs_price_backup (product_id uuid primary key, name text not null, price bigint, saved_at timestamptz not null default now());
+alter table cs_price_backup enable row level security;`,
+  },
 ];

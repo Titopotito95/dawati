@@ -401,7 +401,7 @@ export function checkImage(file) {
 export async function createProduct({ name, category, description, price, image }) {
   name = clip(name, 80);
   if (name.length < 2) throw new UserError("اكتب اسم الكرت");
-  if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
+  if (price != null && (!Number.isInteger(price) || price <= 0)) throw new UserError("السعر غير صحيح");
   const db = await getDb();
   const r = await db.query(
     `insert into cs_products(name, category, description, price, image, image_type) values ($1,$2,$3,$4,$5,$6) returning id`,
@@ -414,7 +414,7 @@ export async function createProduct({ name, category, description, price, image 
 export async function updateProduct(id, { name, category, description, price, image }) {
   name = clip(name, 80);
   if (name.length < 2) throw new UserError("اكتب اسم الكرت");
-  if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
+  if (price != null && (!Number.isInteger(price) || price <= 0)) throw new UserError("السعر غير صحيح");
   const db = await getDb();
   const old = (await db.query(`select name, price from cs_products where id = $1`, [id])).rows[0];
   await db.query(
@@ -428,7 +428,7 @@ export async function updateProduct(id, { name, category, description, price, im
   if (old) {
     const changes = [];
     if (old.name !== name) changes.push(`الاسم كان: ${old.name}`);
-    if (Number(old.price) !== price) changes.push(`السعر من ${formatMoney(old.price)} إلى ${formatMoney(price)}`);
+    if ((old.price == null ? null : Number(old.price)) !== price) changes.push(`السعر من ${old.price == null ? "بدون سعر" : formatMoney(old.price)} إلى ${price == null ? "بدون سعر" : formatMoney(price)}`);
     if (image) changes.push("صورة جديدة");
     await logEvent(db, { actor: "owner", kind: "card", message: `تعديل كرت: ${name}`, detail: changes.join(" · ") });
   }
@@ -446,15 +446,24 @@ export async function setBrandImage(brand, image) {
   return r.rowCount;
 }
 
+/** Remove the price of every card (the owner sets them again one by one). Returns how many. */
+export async function clearAllPrices() {
+  const db = await getDb();
+  const r = await db.query(`update cs_products set price = null, updated_at = now() where price is not null returning name`);
+  if (r.rowCount) await logEvent(db, { actor: "owner", kind: "card", message: `حذف أسعار ${r.rowCount} كرت` });
+  return r.rowCount;
+}
+
 /** Quick price change from the owner's card grid. */
 export async function setProductPrice(id, price) {
-  if (!Number.isInteger(price) || price <= 0) throw new UserError("السعر غير صحيح");
+  if (price != null && (!Number.isInteger(price) || price <= 0)) throw new UserError("السعر غير صحيح");
   const db = await getDb();
   const old = (await db.query(`select price from cs_products where id = $1`, [id])).rows[0];
   const r = await db.query(`update cs_products set price = $2, updated_at = now() where id = $1 returning name`, [id, price]);
   if (!r.rows[0]) throw new UserError("الكرت غير موجود");
-  if (old && Number(old.price) !== price) {
-    await logEvent(db, { actor: "owner", kind: "card", message: `تغيير سعر ${r.rows[0].name}`, detail: `من ${formatMoney(old.price)} إلى ${formatMoney(price)}`, amount: price });
+  if (old && (old.price == null ? null : Number(old.price)) !== price) {
+    const fmt = (v) => (v == null ? "بدون سعر" : formatMoney(v));
+    await logEvent(db, { actor: "owner", kind: "card", message: `تغيير سعر ${r.rows[0].name}`, detail: `من ${fmt(old.price)} إلى ${fmt(price)}`, amount: price });
   }
 }
 
@@ -640,6 +649,7 @@ export async function placeOrder({ agentId, productId, quantity, note, idempoten
   const db = await getDb();
   return db.tx(async (q) => {
     const p = (await q.query(`select id, name, price, active, in_stock from cs_products where id = $1`, [productId])).rows[0];
+    if (p && p.active && p.price == null) throw new UserError("هذا الكرت بدون سعر حالياً، جرّب لاحقاً");
     if (!p || !p.active || !p.in_stock) throw new UserError("هذا الكرت غير متوفر حالياً، جرّب لاحقاً");
     const total = Number(p.price) * quantity;
     const ins = await q.query(

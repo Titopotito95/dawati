@@ -461,3 +461,17 @@ test("undo a delete within 10 minutes: the card comes back exactly as it was", a
   assert.equal(await store.setProductsActive([id], false), 1);
   assert.equal((await store.getProduct(id)).active, false);
 });
+
+test("a card without a price shows but cannot be bought until the owner sets one", async () => {
+  const ag = await store.createAgent({ username: "NoPrice", phone: "0957771234", password: "secret9" });
+  await store.adjustWallet(ag, 5000, "topup", "");
+  const id = await store.createProduct({ name: "No price card", category: "", description: "", price: null });
+  assert.equal((await store.getProduct(id)).price, null);
+  await assert.rejects(store.placeOrder({ agentId: ag, productId: id, quantity: 1, note: "", idempotencyKey: "np1" }), /بدون سعر/);
+  await store.setProductPrice(id, 700);
+  const o = await store.placeOrder({ agentId: ag, productId: id, quantity: 1, note: "", idempotencyKey: "np2" });
+  assert.equal(Number(o.total), 700);
+  await store.setProductPrice(id, null);
+  assert.equal((await store.getProduct(id)).price, null);
+  assert.equal(await store.clearAllPrices() >= 1, true);
+});
