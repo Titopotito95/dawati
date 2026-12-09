@@ -25,8 +25,8 @@ export default async function AgentLogin({ searchParams }) {
         {next ? <p className="notice">سجّل الدخول لإكمال الشراء.</p> : null}
         <form action={agentLogin} className="form">
           {next ? <input type="hidden" name="next" value={next} /> : null}
-          <label>اسم الوكيل
-            <input name="username" required autoComplete="username" />
+          <label>اسم الوكيل أو رقم الهاتف
+            <input name="username" required autoComplete="username" placeholder="مثلاً: Soso12 أو 0923452226" />
           </label>
           <label>الرمز (كلمة المرور)
             <input name="password" type="password" required autoComplete="current-password" dir="ltr" />

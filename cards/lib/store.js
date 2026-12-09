@@ -31,6 +31,27 @@ export function usernameKey(s) {
   return cleanUsername(s).toLowerCase();
 }
 
+/**
+ * Phone number reduced to its national digits, so «0912345678», «+218 91 234 5678», «00218912345678»
+ * and Arabic digits all match. Empty when it does not look like a phone number.
+ */
+export function phoneKey(s) {
+  let d = String(s ?? "")
+    .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
+    .replace(/\D/g, "");
+  d = d.replace(/^00/, "").replace(/^218/, "").replace(/^0+/, "");
+  return d.length >= 7 && d.length <= 12 ? d : "";
+}
+
+/** Another agent already has this phone number? */
+async function phoneTaken(db, phone, exceptId) {
+  const key = phoneKey(phone);
+  if (!key) return false;
+  const r = await db.query(`select id, phone from cs_agents where phone is not null and phone <> ''`);
+  return r.rows.some((a) => a.id !== exceptId && phoneKey(a.phone) === key);
+}
+
 function clip(s, n) {
   return String(s ?? "").trim().slice(0, n);
 }
@@ -204,6 +225,7 @@ export async function createAgent({ username, phone, password }) {
   const problem = agentPasswordProblem(password);
   if (problem) throw new UserError(problem);
   const db = await getDb();
+  if (await phoneTaken(db, phone)) throw new UserError("يوجد وكيل بنفس رقم الهاتف");
   const hash = await hashPassword(password);
   const r = await db.query(
     `insert into cs_agents(username, username_key, phone, password_hash, password_box) values ($1,$2,$3,$4,$5)
@@ -232,10 +254,15 @@ export async function getAgent(id) {
   return r.rows[0] || null;
 }
 
+/** Agent login with the agent's name or phone number, and the code. */
 export async function checkAgentLogin(username, password) {
   const db = await getDb();
-  const r = await db.query(`select id, password_hash, active from cs_agents where username_key = $1`, [usernameKey(username)]);
-  const row = r.rows[0];
+  let row = (await db.query(`select id, password_hash, active from cs_agents where username_key = $1`, [usernameKey(username)])).rows[0];
+  const pk = phoneKey(username);
+  if (!row && pk) {
+    const r = await db.query(`select id, password_hash, active, phone from cs_agents where phone is not null and phone <> ''`);
+    row = r.rows.find((a) => phoneKey(a.phone) === pk);
+  }
   const ok = await verifyPassword(password, row ? row.password_hash : await dummyHash());
   if (!row || !ok) return { ok: false };
   if (!row.active) return { ok: false, disabled: true };
@@ -273,6 +300,7 @@ export async function updateAgent(agentId, { username, phone }) {
   const db = await getDb();
   const clash = await db.query(`select 1 from cs_agents where username_key = $1 and id <> $2`, [usernameKey(name), agentId]);
   if (clash.rows[0]) throw new UserError("يوجد وكيل بنفس الاسم، اختر اسماً آخر");
+  if (await phoneTaken(db, phone, agentId)) throw new UserError("يوجد وكيل بنفس رقم الهاتف");
   const old = (await db.query(`select username, phone from cs_agents where id = $1`, [agentId])).rows[0];
   await db.query(`update cs_agents set username = $2, username_key = $3, phone = $4 where id = $1`, [agentId, name, usernameKey(name), clip(phone, 30)]);
   if (!old) return;

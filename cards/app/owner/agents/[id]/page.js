@@ -40,7 +40,7 @@ export default async function OwnerAgent({ params, searchParams }) {
     getAgentCode(id),
   ]);
   const code = newPw || savedCode;
-  const loginText = `اسم الوكيل: ${agent.username}\nالرمز: ${code}\nرابط الدخول: https://cards.titosh19952.workers.dev/agent/login`;
+  const loginText = `اسم الوكيل: ${agent.username}${agent.phone ? `\nأو رقم الهاتف: ${agent.phone}` : ""}\nالرمز: ${code}\nرابط الدخول: https://cards.titosh19952.workers.dev/agent/login`;
 
   return (
     <OwnerShell active="agents" owner={owner}>

@@ -406,3 +406,17 @@ test("«غير متوفر»: the card stays in the list but cannot be bought unt
   assert.equal((await store.getAgent(ag)).balance, 900);
   assert.ok((await store.listHistory({ group: "cards" })).some((e) => e.message === "الكرت غير متوفر: Stock card"));
 });
+
+test("agents log in with their name or their phone number (any format), phone numbers stay unique", async () => {
+  const ag = await store.createAgent({ username: "Phone Agent", phone: "0923452299", password: "phone123" });
+  assert.equal((await store.checkAgentLogin("Phone Agent", "phone123")).id, ag);
+  assert.equal((await store.checkAgentLogin("0923452299", "phone123")).id, ag);
+  assert.equal((await store.checkAgentLogin("+218 92 345 2299", "phone123")).id, ag);
+  assert.equal((await store.checkAgentLogin("٠٩٢٣٤٥٢٢٩٩", "phone123")).id, ag);
+  assert.equal((await store.checkAgentLogin("0923452299", "wrong")).ok, false);
+  await assert.rejects(store.createAgent({ username: "Other Phone", phone: "00218923452299", password: "phone456" }), /نفس رقم الهاتف/);
+  const other = await store.createAgent({ username: "Other Phone", phone: "0911112222", password: "phone456" });
+  await assert.rejects(store.updateAgent(other, { username: "Other Phone", phone: "0923452299" }), /نفس رقم الهاتف/);
+  assert.equal(store.phoneKey("0923452299"), "923452299");
+  assert.equal(store.phoneKey("Soso12"), "");
+});
