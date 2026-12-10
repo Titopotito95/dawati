@@ -2,6 +2,9 @@ import { cardSvg } from "./cardArt.js";
 
 /** One picture for every card of a company (public/cards/brand-*.webp), unless the owner uploaded one. */
 export const BRAND_PICTURES = {
+  fbverified: "/cards/brand-fbverified.webp?v=1",
+  waverified: "/cards/brand-waverified.webp?v=1",
+  igverified: "/cards/brand-igverified.webp?v=1",
   temu: "/cards/brand-temu.webp?v=1",
   aliexpress: "/cards/brand-aliexpress.webp?v=1",
   alibaba: "/cards/brand-alibaba.webp?v=1",
