@@ -4,6 +4,7 @@ import { ownerExists } from "@/lib/store";
 import { flash } from "@/lib/format";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
+import PasswordInput from "@/components/PasswordInput";
 
 export const dynamic = "force-dynamic";
 
@@ -31,16 +32,16 @@ export default async function OwnerSetup({ searchParams }) {
         ) : (
           <form action={ownerSetup} className="form">
             <label>رمز الإعداد
-              <input name="token" type="password" required dir="ltr" autoComplete="off" />
+              <PasswordInput name="token" required dir="ltr" autoComplete="off" />
             </label>
             <label>البريد الإلكتروني
               <input name="email" type="email" required dir="ltr" autoComplete="username" />
             </label>
             <label>كلمة المرور (8 أحرف على الأقل، حروف وأرقام)
-              <input name="password" type="password" required minLength={8} dir="ltr" autoComplete="new-password" />
+              <PasswordInput name="password" required minLength={8} dir="ltr" autoComplete="new-password" />
             </label>
             <label>تأكيد كلمة المرور
-              <input name="password2" type="password" required minLength={8} dir="ltr" autoComplete="new-password" />
+              <PasswordInput name="password2" required minLength={8} dir="ltr" autoComplete="new-password" />
             </label>
             <SubmitButton className="btn btn-block">حفظ</SubmitButton>
           </form>

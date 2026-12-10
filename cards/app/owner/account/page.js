@@ -4,6 +4,7 @@ import { changeOwnerAccount } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
+import PasswordInput from "@/components/PasswordInput";
 
 export const dynamic = "force-dynamic";
 
@@ -22,13 +23,13 @@ export default async function OwnerAccount({ searchParams }) {
             <input name="email" type="email" required defaultValue={owner.email} dir="ltr" autoComplete="username" />
           </label>
           <label>كلمة مرور جديدة (اتركها فارغة إن لم ترد تغييرها)
-            <input name="newPassword" type="password" minLength={8} dir="ltr" autoComplete="new-password" />
+            <PasswordInput name="newPassword" minLength={8} dir="ltr" autoComplete="new-password" />
           </label>
           <label>تأكيد كلمة المرور الجديدة
-            <input name="newPassword2" type="password" minLength={8} dir="ltr" autoComplete="new-password" />
+            <PasswordInput name="newPassword2" minLength={8} dir="ltr" autoComplete="new-password" />
           </label>
           <label>كلمة المرور الحالية (مطلوبة للحفظ)
-            <input name="currentPassword" type="password" required dir="ltr" autoComplete="current-password" />
+            <PasswordInput name="currentPassword" required dir="ltr" autoComplete="current-password" />
           </label>
           <SubmitButton className="btn">حفظ</SubmitButton>
         </form>

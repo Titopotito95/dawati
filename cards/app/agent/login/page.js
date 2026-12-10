@@ -5,6 +5,7 @@ import { STORE_NAME } from "@/lib/brand";
 import { flash } from "@/lib/format";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
+import PasswordInput from "@/components/PasswordInput";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function AgentLogin({ searchParams }) {
             <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" />
           </label>
           <label>الرمز (كلمة المرور)
-            <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
+            <PasswordInput name="password" required autoComplete="current-password" dir="ltr" />
           </label>
           <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
         </form>

@@ -745,3 +745,11 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .rank-bar { position: absolute; bottom: 0; inset-inline-start: 0; height: 3px; background: var(--accent); opacity: .7; border-radius: 0 3px 3px 0; }
 .chart-col:hover, .chart-col:focus { z-index: 6; }
 @media (max-width: 480px) { .stat-value, .stat-main .stat-value { font-size: 1.15rem; white-space: nowrap; } .stat-tile { padding: .8rem; } }
+
+/* password box with 👁 show / hide */
+.pw-box { position: relative; display: block; }
+.pw-box input { width: 100%; padding-right: 2.9rem; }
+.pw-eye { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--accent); }
+.pw-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

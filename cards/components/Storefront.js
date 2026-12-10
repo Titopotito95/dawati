@@ -10,6 +10,7 @@ import MenuCloser from "./MenuCloser";
 import FamilyGrid from "./FamilyGrid";
 import AdHero from "./AdHero";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
+import PasswordInput from "./PasswordInput";
 
 /** Arabic-friendly match: أ/إ/آ→ا, ة→ه, ى→ي, no diacritics, any case. */
 function norm(t) {
@@ -90,7 +91,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
                   <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" />
                 </label>
                 <label>الرمز
-                  <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
+                  <PasswordInput name="password" required autoComplete="current-password" dir="ltr" />
                 </label>
                 <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
               </form>

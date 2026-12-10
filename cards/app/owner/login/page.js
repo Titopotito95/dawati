@@ -6,6 +6,7 @@ import { ownerExists } from "@/lib/store";
 import { flash } from "@/lib/format";
 import Flash from "@/components/Flash";
 import SubmitButton from "@/components/SubmitButton";
+import PasswordInput from "@/components/PasswordInput";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function OwnerLogin({ searchParams }) {
             <input name="email" type="email" required autoComplete="username" dir="ltr" />
           </label>
           <label>كلمة المرور
-            <input name="password" type="password" required autoComplete="current-password" dir="ltr" />
+            <PasswordInput name="password" required autoComplete="current-password" dir="ltr" />
           </label>
           <SubmitButton className="btn btn-block" pendingText="جارٍ الدخول…">دخول</SubmitButton>
         </form>
