@@ -15,6 +15,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+html, body { overflow-x: clip; }
 body {
   background: radial-gradient(1200px 600px at 100% -10%, #1b2a4d 0%, transparent 60%), var(--bg);
   color: var(--text);
@@ -422,7 +423,10 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 /* ---------- public website */
 .site { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem 2rem; }
 .site-nav { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: .9rem 0;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  background: var(--bg); }
+/* solid, edge to edge: the bar and its bottom line span the whole screen, even zoomed in */
+.site-nav::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax;
+  background: var(--bg); border-bottom: 1px solid var(--line); pointer-events: none; }
 .site-brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 800; font-size: 1.2rem; color: var(--text); }
 .site-logo { font-size: 1.5rem; }
 .menu { position: relative; }
