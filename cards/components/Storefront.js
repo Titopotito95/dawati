@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listProducts } from "@/lib/store";
+import { listProducts, listAds } from "@/lib/store";
 import { currentAgentId } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import { STORE_NAME } from "@/lib/brand";
@@ -8,6 +8,7 @@ import CardImage from "./CardImage";
 import SubmitButton from "./SubmitButton";
 import MenuCloser from "./MenuCloser";
 import FamilyGrid from "./FamilyGrid";
+import AdHero from "./AdHero";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
 
 /** Arabic-friendly match: أ/إ/آ→ا, ة→ه, ى→ي, no diacritics, any case. */
@@ -43,7 +44,8 @@ function heroCards(all) {
  */
 export default async function Storefront({ searchParams, base = "/" }) {
   const sp = await searchParams;
-  const [all, agentId] = await Promise.all([listProducts(), currentAgentId()]);
+  const [all, agentId, adRows] = await Promise.all([listProducts(), currentAgentId(), listAds({ activeOnly: true }).catch(() => [])]);
+  const ads = adRows.map((a) => ({ id: a.id, kind: a.kind, src: a.media_key, title: a.title, subtitle: a.subtitle, buttonText: a.button_text }));
   const q = typeof sp?.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const words = norm(q).split(" ").filter(Boolean);
   const products = words.length
@@ -97,7 +99,15 @@ export default async function Storefront({ searchParams, base = "/" }) {
         </details>
       </header>
 
-      {q ? null : (
+      {q ? null : ads.length ? (
+        <AdHero ads={ads}>
+        <form className="site-search" action={`${base}#cards`} role="search">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
+          <button className="btn btn-small" type="submit">بحث</button>
+        </form>
+        </AdHero>
+      ) : (
         <section className="hero">
           <div className="hero-text">
             <span className="hero-tag">🇱🇾 ليبيا</span>
@@ -116,11 +126,13 @@ export default async function Storefront({ searchParams, base = "/" }) {
       )}
 
       <section id="cards" className="site-cards">
-        <form className="site-search" action={`${base}#cards`} role="search">
+        {q || !ads.length ? (
+          <form className="site-search" action={`${base}#cards`} role="search">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
           <button className="btn btn-small" type="submit">بحث</button>
         </form>
+        ) : null}
         {q ? (
           <div className="search-head">
             <h2>نتائج البحث عن «{q}»</h2>

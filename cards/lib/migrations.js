@@ -196,4 +196,25 @@ alter table cs_trash enable row level security;
 create table cs_price_backup (product_id uuid primary key, name text not null, price bigint, saved_at timestamptz not null default now());
 alter table cs_price_backup enable row level security;`,
   },
+  {
+    // Ads (videos or pictures) shown in the big banner at the top of the website. The files live in
+    // Workers KV on Cloudflare; cs_ad_media keeps them only where there is no KV (local tests).
+    id: "011_ads",
+    sql: `create table cs_ads (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('video', 'image')),
+  media_key text not null,
+  mime text not null,
+  size_bytes bigint not null default 0,
+  title text not null default '',
+  subtitle text not null default '',
+  button_text text not null default '',
+  active boolean not null default true,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table cs_ads enable row level security;
+create table cs_ad_media (key text primary key, mime text not null, bytes bytea not null, created_at timestamptz not null default now());
+alter table cs_ad_media enable row level security;`,
+  },
 ];

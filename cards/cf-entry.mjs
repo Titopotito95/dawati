@@ -42,11 +42,38 @@ async function fromKv(env, pathname, version) {
   });
 }
 
+/** Ad videos and pictures (/ads/<id>.mp4 …) straight from KV, with Range support for iPhone/iPad video. */
+async function adFile(request, env, pathname) {
+  if (!env.STATIC || !/^\/ads\/[0-9a-f-]{36}\.(mp4|webm|mov|jpg|png|webp)$/i.test(pathname)) return null;
+  const r = await env.STATIC.getWithMetadata(pathname, { type: "arrayBuffer", cacheTtl: 86400 });
+  if (!r || !r.value) return null;
+  const bytes = new Uint8Array(r.value);
+  const total = bytes.byteLength;
+  const headers = {
+    "Content-Type": r.metadata?.type || "application/octet-stream",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+  };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+    if (start >= total || start > end) return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
+    return new Response(bytes.slice(start, end + 1), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(end - start + 1) } });
+  }
+  return new Response(request.method === "HEAD" ? null : bytes, { headers: { ...headers, "Content-Length": String(total) } });
+}
+
 const isStatic = (p) => p.startsWith("/_next/static/") || p.startsWith("/cards/") || p === "/favicon.ico";
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname.startsWith("/ads/")) {
+      const ad = await adFile(request, env, url.pathname);
+      if (ad) return ad;
+    }
     if ((request.method === "GET" || request.method === "HEAD") && isStatic(url.pathname)) {
       return (await fromKv(env, url.pathname, url.searchParams.get("v"))) || new Response("Not found", { status: 404 });
     }

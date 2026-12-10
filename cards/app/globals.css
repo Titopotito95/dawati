@@ -657,3 +657,45 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .fam-ghost { position: fixed; z-index: 1000; pointer-events: none; margin: 0; transform: scale(1.06); opacity: .95; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); transition: none; }
 .fam-ghost > .fam { animation: none !important; border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .fam-grid-order .fam-cell > .fam { animation: none !important; } }
+
+/* ---------- ad banner at the top of the website (owner's videos and pictures) */
+.ad-hero { position: relative; overflow: hidden; border-radius: 26px; margin: 1.2rem 0 1.6rem; aspect-ratio: 16 / 8; min-height: 300px; max-height: 620px;
+  background: #0d1426; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px rgba(0,0,0,.45); isolation: isolate; }
+.ad-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.ad-slide-on { opacity: 1; }
+.ad-slide video, .ad-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(8,12,24,.88) 0%, rgba(8,12,24,.35) 38%, rgba(8,12,24,0) 60%),
+              linear-gradient(to left, rgba(8,12,24,.55), rgba(8,12,24,0) 55%); }
+.ad-text { position: absolute; inset-inline-start: 2.2rem; bottom: 6.4rem; max-width: min(560px, 80%); z-index: 2; }
+.ad-text h1 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.25; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.ad-text p { margin: 0 0 1rem; color: #e2e8f0; font-size: clamp(.95rem, 1.6vw, 1.15rem); line-height: 1.8; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.ad-btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .6rem 1.3rem; }
+.ad-sound { position: absolute; top: 1rem; inset-inline-end: 1rem; z-index: 3; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(8,12,24,.55); color: #fff; font-size: 1.15rem; cursor: pointer; backdrop-filter: blur(6px); }
+.ad-dots { position: absolute; top: 1.2rem; inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: .4rem; z-index: 3; }
+[dir="ltr"] .ad-dots { transform: translateX(-50%); }
+.ad-dot { width: .55rem; height: .55rem; border-radius: 999px; border: 0; padding: 0; background: rgba(255,255,255,.45); cursor: pointer; transition: width .3s; }
+.ad-dot-on { width: 1.6rem; background: var(--accent); }
+.ad-search { position: absolute; z-index: 3; bottom: 1.3rem; inset-inline: 0; display: flex; justify-content: center; padding: 0 1rem; }
+.ad-search .site-search { width: min(640px, 100%); margin: 0; background: rgba(13,20,38,.72); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+@media (max-width: 700px) {
+  .ad-hero { aspect-ratio: auto; height: 440px; min-height: 0; border-radius: 20px; margin-top: .8rem; }
+  .ad-text { inset-inline: 1.2rem; bottom: 5.4rem; max-width: none; }
+  .ad-search { bottom: 1rem; }
+}
+
+/* owner: ads page */
+.ad-form { max-width: 640px; }
+.ad-list { display: grid; gap: 1rem; }
+.ad-item { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 1rem; align-items: start; padding: .8rem; border: 1px solid var(--line); border-radius: 16px; background: var(--bg2); }
+.ad-off { opacity: .6; }
+.ad-preview { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.ad-preview video, .ad-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-badge { position: absolute; bottom: .4rem; inset-inline-start: .4rem; background: rgba(0,0,0,.65); color: #fff; font-size: .78rem; padding: .15rem .5rem; border-radius: 999px; }
+.ad-badge-off { bottom: auto; top: .4rem; background: var(--danger, #dc2626); }
+.ad-edit { display: grid; gap: .5rem; }
+.ad-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ad-actions form { margin: 0; }
+@media (max-width: 700px) { .ad-item { grid-template-columns: 1fr; } }

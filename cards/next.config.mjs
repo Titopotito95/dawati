@@ -8,6 +8,7 @@ const csp = [
   "default-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
+  "media-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
   "connect-src 'self'",
@@ -25,7 +26,7 @@ const nextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   // Card pictures are uploaded through server actions (limit checked again in code).
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  experimental: { serverActions: { bodySizeLimit: "26mb" } },
   async headers() {
     const base = [
       { key: "Content-Security-Policy", value: csp },

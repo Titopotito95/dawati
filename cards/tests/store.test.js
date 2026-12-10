@@ -487,3 +487,20 @@ test("the owner's card order: companies in the order given, values kept in order
   assert.equal(all.findIndex((p) => p.name === "Order B1"), 0);
   await assert.rejects(store.saveCardOrder([]), store.UserError);
 });
+
+test("ads: add a video and a picture, order, hide and delete; only shown ones are listed for the website", async () => {
+  const vid = await store.createAd({ file: { bytes: new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]), type: "video/mp4", size: 8 }, title: "عرض ببجي", subtitle: "خصم", buttonText: "تسوق الآن" });
+  const img = await store.createAd({ file: { bytes: new Uint8Array([255, 216, 255]), type: "image/jpeg", size: 3 }, title: "", subtitle: "", buttonText: "" });
+  let ads = await store.listAds();
+  assert.deepEqual(ads.map((a) => a.id), [vid, img]);
+  assert.match(ads[0].media_key, /^\/ads\/[0-9a-f-]{36}\.mp4$/);
+  await store.moveAd(img, -1);
+  assert.deepEqual((await store.listAds()).map((a) => a.id), [img, vid]);
+  await store.setAdActive(img, false);
+  assert.deepEqual((await store.listAds({ activeOnly: true })).map((a) => a.id), [vid]);
+  await assert.rejects(store.createAd({ file: { bytes: new Uint8Array(1), type: "application/pdf", size: 1 } }), store.UserError);
+  await assert.rejects(store.createAd({ file: { bytes: new Uint8Array(1), type: "video/mp4", size: store.MAX_AD_VIDEO + 1 } }), store.UserError);
+  await store.deleteAd(img);
+  await store.deleteAd(vid);
+  assert.equal((await store.listAds()).length, 0);
+});

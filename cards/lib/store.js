@@ -3,6 +3,7 @@ import { addMissingCatalog } from "./seed.js";
 import { cardSvg } from "./cardArt.js";
 import { formatMoney } from "./money.js";
 import { seal, open as openBox } from "./secretBox.js";
+import { putMedia, deleteMedia } from "./media.js";
 import { hashPassword, verifyPassword, dummyHash, agentPasswordProblem, ownerPasswordProblem } from "./password.js";
 
 /**
@@ -929,4 +930,85 @@ export async function stats(salesPeriod = "month") {
     [days],
   );
   return r.rows[0];
+}
+
+
+/* ---------- ads: videos or pictures in the big banner at the top of the website */
+
+const AD_TYPES = {
+  "video/mp4": ["video", "mp4"],
+  "video/webm": ["video", "webm"],
+  "video/quicktime": ["video", "mov"],
+  "image/jpeg": ["image", "jpg"],
+  "image/png": ["image", "png"],
+  "image/webp": ["image", "webp"],
+};
+export const MAX_AD_VIDEO = 24 * 1024 * 1024;
+export const MAX_AD_IMAGE = 5 * 1024 * 1024;
+
+export async function listAds({ activeOnly = false } = {}) {
+  const db = await getDb();
+  const r = await db.query(
+    `select id, kind, media_key, mime, size_bytes, title, subtitle, button_text, active, sort, created_at
+       from cs_ads ${activeOnly ? "where active" : ""} order by sort, created_at`,
+  );
+  return r.rows;
+}
+
+/** file: { bytes: Uint8Array, type, size }. Saves the file first, then the ad. */
+export async function createAd({ file, title, subtitle, buttonText }) {
+  if (!file || !file.size) throw new UserError("اختر فيديو أو صورة للإعلان");
+  const t = AD_TYPES[file.type];
+  if (!t) throw new UserError("الملف يجب أن يكون فيديو (MP4 أو MOV أو WEBM) أو صورة (JPG أو PNG أو WEBP)");
+  const [kind, ext] = t;
+  if (kind === "video" && file.size > MAX_AD_VIDEO) throw new UserError("الفيديو كبير، الحد الأقصى 24 ميغابايت. قصّره أو صغّر جودته ثم ارفعه.");
+  if (kind === "image" && file.size > MAX_AD_IMAGE) throw new UserError("الصورة كبيرة، الحد الأقصى 5 ميغابايت");
+  const id = crypto.randomUUID();
+  const key = `/ads/${id}.${ext}`;
+  await putMedia(key, file.bytes, file.type);
+  const db = await getDb();
+  return db.tx(async (q) => {
+    const next = (await q.query(`select coalesce(max(sort), 0) + 1 as s from cs_ads`)).rows[0].s;
+    await q.query(
+      `insert into cs_ads(id, kind, media_key, mime, size_bytes, title, subtitle, button_text, sort)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [id, kind, key, file.type, file.size, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30), next],
+    );
+    await logEvent(q, { actor: "owner", kind: "card", message: kind === "video" ? "إضافة إعلان فيديو" : "إضافة إعلان صورة", detail: clip(title, 80) });
+    return id;
+  });
+}
+
+export async function setAdActive(id, active) {
+  const db = await getDb();
+  const r = await db.query(`update cs_ads set active = $2 where id = $1 returning title`, [id, !!active]);
+  if (!r.rows[0]) throw new UserError("الإعلان غير موجود");
+}
+
+export async function updateAdText(id, { title, subtitle, buttonText }) {
+  const db = await getDb();
+  const r = await db.query(`update cs_ads set title = $2, subtitle = $3, button_text = $4 where id = $1 returning id`,
+    [id, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30)]);
+  if (!r.rows[0]) throw new UserError("الإعلان غير موجود");
+}
+
+/** dir: -1 earlier, +1 later. */
+export async function moveAd(id, dir) {
+  const db = await getDb();
+  return db.tx(async (q) => {
+    const ads = (await q.query(`select id from cs_ads order by sort, created_at`)).rows.map((r) => r.id);
+    const i = ads.indexOf(id);
+    const j = i + (dir < 0 ? -1 : 1);
+    if (i < 0 || j < 0 || j >= ads.length) return;
+    [ads[i], ads[j]] = [ads[j], ads[i]];
+    await q.query(`update cs_ads a set sort = v.s from (select unnest($1::uuid[]) id, generate_series(1, $2::int) s) v where a.id = v.id`, [ads, ads.length]);
+  });
+}
+
+export async function deleteAd(id) {
+  const db = await getDb();
+  const ad = (await db.query(`delete from cs_ads where id = $1 returning media_key, title, kind`, [id])).rows[0];
+  if (!ad) throw new UserError("الإعلان غير موجود");
+  await deleteMedia(ad.media_key);
+  await logEvent(db, { actor: "owner", kind: "card", message: "حذف إعلان", detail: ad.title || ad.kind });
 }

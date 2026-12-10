@@ -394,3 +394,46 @@ export async function restoreCards() {
   const n = await store.restoreCatalog();
   redirect(withMsg("/owner/cards", "ok", n ? `تمت إضافة ${n} كرت جاهز` : "كل الكروت الجاهزة موجودة بالفعل"));
 }
+
+
+/* ---------- ads (the big banner on the website) */
+
+export async function addAd(fd) {
+  await requireOwner();
+  await attempt(async () => {
+    const f = fd.get("media");
+    if (!f || typeof f === "string" || !f.size) throw new store.UserError("اختر فيديو أو صورة للإعلان");
+    const file = { bytes: new Uint8Array(await f.arrayBuffer()), type: f.type, size: f.size };
+    return store.createAd({ file, title: str(fd, "title"), subtitle: str(fd, "subtitle"), buttonText: str(fd, "buttonText") });
+  }, { okPath: "/owner/ads", okMsg: "تمت إضافة الإعلان، وهو ظاهر الآن في أعلى الموقع", errPath: "/owner/ads" });
+}
+
+export async function saveAd(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.updateAdText(id, { title: str(fd, "title"), subtitle: str(fd, "subtitle"), buttonText: str(fd, "buttonText") }),
+    { okPath: "/owner/ads", okMsg: "تم حفظ الإعلان", errPath: "/owner/ads" });
+}
+
+export async function toggleAd(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  const active = str(fd, "active") === "1";
+  await attempt(() => store.setAdActive(id, active), { okPath: "/owner/ads", okMsg: active ? "الإعلان ظاهر في الموقع" : "تم إخفاء الإعلان", errPath: "/owner/ads" });
+}
+
+export async function moveAdAction(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.moveAd(id, str(fd, "dir") === "-1" ? -1 : 1), { okPath: "/owner/ads", okMsg: "تم تغيير ترتيب الإعلانات", errPath: "/owner/ads" });
+}
+
+export async function removeAd(fd) {
+  await requireOwner();
+  const id = str(fd, "id");
+  if (!isUuid(id)) throw new Error("bad id");
+  await attempt(() => store.deleteAd(id), { okPath: "/owner/ads", okMsg: "تم حذف الإعلان", errPath: "/owner/ads" });
+}
