@@ -627,3 +627,18 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .wallet-card-small .wc-chip-gold { width: 38px; }
 .period-select { display: inline-flex; align-items: center; gap: .5rem; margin: .3rem 0 .7rem; }
 .period-select select { width: auto; min-width: 9.5rem; padding: .45rem 2rem .45rem .8rem; border-radius: 10px; font-size: .95rem; cursor: pointer; }
+
+/* ---------- owner cards: «تحديد» and «ترتيب» */
+.fam-tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; margin-bottom: .6rem; background: var(--bg); }
+.fam-tools form { margin: 0; }
+.fam-tools-title { margin-inline-end: auto; font-size: .95rem; }
+.fam-cell { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.fam-cell > .fam { position: relative; flex: 1; }
+.fam-check { position: absolute; top: .9rem; inset-inline-start: .9rem; z-index: 2; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.45); color: #111; font-weight: 800; display: grid; place-items: center; }
+.fam-picked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.fam-picked .fam-check { background: var(--accent); border-color: var(--accent); }
+.fam-pos { position: absolute; top: .9rem; inset-inline-start: .9rem; z-index: 2; min-width: 1.9rem; height: 1.9rem; padding: 0 .4rem; border-radius: 999px; background: var(--accent); color: #111; font-weight: 800; display: grid; place-items: center; }
+.fam-grid-order .fam { cursor: default; }
+.fam-grid-order .fam:hover { transform: none; }
+.fam-move { display: flex; gap: .3rem; justify-content: center; flex-wrap: wrap; }
+.fam-move .btn { padding: .3rem .5rem; }

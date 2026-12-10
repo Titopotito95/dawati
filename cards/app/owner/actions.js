@@ -303,6 +303,18 @@ export async function familyActive(fd) {
   });
 }
 
+/** The owner's new order of the cards (from «ترتيب الكروت»). */
+export async function saveOrder(fd) {
+  await requireOwner();
+  let groups = [];
+  try { groups = JSON.parse(str(fd, "groups") || "[]"); } catch { groups = []; }
+  await attempt(() => store.saveCardOrder(groups), {
+    okPath: "/owner/cards",
+    okMsg: "تم حفظ ترتيب الكروت، وهو نفس الترتيب في الموقع",
+    errPath: "/owner/cards",
+  });
+}
+
 /** Undo a delete of the last 10 minutes. */
 export async function undoDelete(fd) {
   await requireOwner();

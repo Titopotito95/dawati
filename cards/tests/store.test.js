@@ -475,3 +475,15 @@ test("a card without a price shows but cannot be bought until the owner sets one
   assert.equal((await store.getProduct(id)).price, null);
   assert.equal(await store.clearAllPrices() >= 1, true);
 });
+
+test("the owner's card order: companies in the order given, values kept in order", async () => {
+  const a1 = await store.createProduct({ name: "Order A1", category: "", description: "", price: 100 });
+  const a2 = await store.createProduct({ name: "Order A2", category: "", description: "", price: 200 });
+  const b1 = await store.createProduct({ name: "Order B1", category: "", description: "", price: 300 });
+  await store.saveCardOrder([[b1], [a1, a2]]);
+  const names = (await store.listProducts({ includeHidden: true })).map((p) => p.name).filter((n) => n.startsWith("Order "));
+  assert.deepEqual(names, ["Order B1", "Order A1", "Order A2"]);
+  const all = await store.listProducts({ includeHidden: true });
+  assert.equal(all.findIndex((p) => p.name === "Order B1"), 0);
+  await assert.rejects(store.saveCardOrder([]), store.UserError);
+});

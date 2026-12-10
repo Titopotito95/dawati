@@ -616,6 +616,37 @@ export async function deleteProducts(ids) {
   });
 }
 
+/**
+ * The owner's order of the cards: groups = [[id, id, …], …], one list per company, in the order
+ * they should show. Every card gets a new sort number; cards not listed keep theirs, after these.
+ */
+export async function saveCardOrder(groups) {
+  const ids = [];
+  const sorts = [];
+  (Array.isArray(groups) ? groups : []).forEach((g, gi) => {
+    (Array.isArray(g) ? g : []).forEach((id, i) => {
+      if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) && !ids.includes(id)) {
+        ids.push(id);
+        sorts.push((gi + 1) * 100 + Math.min(i, 99));
+      }
+    });
+  });
+  if (!ids.length) throw new UserError("لا يوجد ترتيب لحفظه");
+  const db = await getDb();
+  return db.tx(async (q) => {
+    const r = await q.query(
+      `update cs_products p set sort = v.s, updated_at = now()
+         from (select unnest($1::uuid[]) as id, unnest($2::int[]) as s) v
+        where p.id = v.id`,
+      [ids, sorts],
+    );
+    const top = groups.length * 100 + 100;
+    await q.query(`update cs_products set sort = $2 + sort where not (id = any($1::uuid[])) and sort < $2`, [ids, top]);
+    await logEvent(q, { actor: "owner", kind: "card", message: "تغيير ترتيب الكروت" });
+    return r.rowCount;
+  });
+}
+
 /** Delete every card in one section (category). */
 export async function deleteCategory(category) {
   const db = await getDb();

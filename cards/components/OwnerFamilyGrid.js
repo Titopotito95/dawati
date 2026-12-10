@@ -11,8 +11,29 @@ import SubmitButton from "./SubmitButton";
 export default function OwnerFamilyGrid({ families, openKey, actions, currency }) {
   const [key, setKey] = useState(openKey || null);
   const fam = families.find((f) => f.key === key) || null;
-  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock, familyActive } = actions;
+  const { quickSave, toggleStock, toggleProduct, removeProduct, removeFamily, familyStock, familyActive, saveOrder } = actions;
   const ids = (f) => f.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />);
+
+  // «تحديد»: pick several companies, then delete / hide / «غير متوفر» them together.
+  // «ترتيب»: move companies earlier or later, then save the order (the website uses it too).
+  const [mode, setMode] = useState(null);
+  const [picked, setPicked] = useState(() => new Set());
+  const [order, setOrder] = useState(() => families.map((f) => f.key));
+  useEffect(() => { setOrder(families.map((f) => f.key)); setPicked(new Set()); setMode(null); }, [families]);
+  const byKey = new Map(families.map((f) => [f.key, f]));
+  const shown = mode === "order" ? order.map((k) => byKey.get(k)).filter(Boolean) : families;
+  const pickedFams = families.filter((f) => picked.has(f.key));
+  const pickedCount = pickedFams.reduce((n, f) => n + f.count, 0);
+  const pickedIds = () => pickedFams.flatMap((f) => f.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />));
+  const togglePick = (k) => setPicked((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const move = (k, to) => setOrder((o) => {
+    const i = o.indexOf(k);
+    const j = to === "first" ? 0 : to === "last" ? o.length - 1 : i + to;
+    if (i < 0 || j < 0 || j >= o.length || i === j) return o;
+    const n = o.slice(); n.splice(i, 1); n.splice(j, 0, k); return n;
+  });
+  const changed = order.some((k, i) => k !== families[i]?.key);
+  const groupsJson = () => JSON.stringify(order.map((k) => (byKey.get(k)?.options || []).map((o) => o.id)));
 
   useEffect(() => {
     if (!fam) return undefined;
@@ -33,9 +54,55 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
 
   return (
     <>
-      <div className="fam-grid">
-        {families.map((f) => (
-          <button key={f.key} type="button" className={`fam${f.available ? "" : " fam-out"}${f.hidden ? " fam-hidden" : ""}`} onClick={() => setKey(f.key)}>
+      <div className="fam-tools">
+        {mode === null ? (
+          <>
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => setMode("select")}>☑ تحديد</button>
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => setMode("order")}>↕ ترتيب الكروت</button>
+          </>
+        ) : mode === "select" ? (
+          <>
+            <b className="fam-tools-title">{picked.size ? `تم تحديد ${picked.size} (${pickedCount} كرت)` : "اضغط على الكروت لتحديدها"}</b>
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => setPicked(picked.size === families.length ? new Set() : new Set(families.map((f) => f.key)))}>
+              {picked.size === families.length ? "إلغاء تحديد الكل" : "تحديد الكل"}
+            </button>
+            {picked.size ? (
+              <>
+                <form action={familyStock}>{pickedIds()}<input type="hidden" name="inStock" value="0" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">⛔ غير متوفر</SubmitButton></form>
+                <form action={familyStock}>{pickedIds()}<input type="hidden" name="inStock" value="1" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">✅ متوفر</SubmitButton></form>
+                <form action={familyActive}>{pickedIds()}<input type="hidden" name="active" value="0" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">🙈 إخفاء</SubmitButton></form>
+                <form action={familyActive}>{pickedIds()}<input type="hidden" name="active" value="1" />
+                  <SubmitButton className="btn btn-small btn-ghost" pendingText="…">👁 إظهار</SubmitButton></form>
+                <form action={removeFamily}>{pickedIds()}
+                  <SubmitButton className="btn btn-small btn-danger" pendingText="…" confirm={`حذف ${pickedCount} كرت (${picked.size} شركة)؟ تستطيع استرجاعها خلال 10 دقائق.`}>🗑 حذف المحدد</SubmitButton></form>
+              </>
+            ) : null}
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => { setMode(null); setPicked(new Set()); }}>✕ إلغاء</button>
+          </>
+        ) : (
+          <>
+            <b className="fam-tools-title">حرّك الكروت بالأسهم، ثم اضغط «حفظ الترتيب»</b>
+            <form action={saveOrder}>
+              <input type="hidden" name="groups" value={groupsJson()} />
+              <SubmitButton className="btn btn-small" pendingText="…" disabled={!changed}>💾 حفظ الترتيب</SubmitButton>
+            </form>
+            <button type="button" className="btn btn-small btn-ghost" onClick={() => { setMode(null); setOrder(families.map((f) => f.key)); }}>✕ إلغاء</button>
+          </>
+        )}
+      </div>
+
+      <div className={`fam-grid${mode ? ` fam-grid-${mode}` : ""}`}>
+        {shown.map((f, idx) => (
+          <div key={f.key} className="fam-cell">
+          <button type="button"
+            className={`fam${f.available ? "" : " fam-out"}${f.hidden ? " fam-hidden" : ""}${picked.has(f.key) ? " fam-picked" : ""}`}
+            aria-pressed={mode === "select" ? picked.has(f.key) : undefined}
+            onClick={() => (mode === "select" ? togglePick(f.key) : mode === "order" ? null : setKey(f.key))}>
+            {mode === "select" ? <span className="fam-check" aria-hidden="true">{picked.has(f.key) ? "✓" : ""}</span> : null}
+            {mode === "order" ? <span className="fam-pos" aria-hidden="true">{idx + 1}</span> : null}
             <div className="fam-img">
               {f.img ? <img src={f.img.src} alt="" className={f.img.photo ? "fam-photo" : ""} decoding="async" loading="lazy" /> : <span className="fam-empty">🎴</span>}
             </div>
@@ -44,6 +111,15 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
               {f.count} {f.count === 1 ? "فئة" : "فئات"}{f.hidden ? " · مخفي" : !f.available ? " · غير متوفر" : ""}
             </span>
           </button>
+          {mode === "order" ? (
+            <div className="fam-move">
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, "first")} disabled={idx === 0} aria-label="الأول">أول</button>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, -1)} disabled={idx === 0} aria-label="قبل">→ قبل</button>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, 1)} disabled={idx === shown.length - 1} aria-label="بعد">بعد ←</button>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, "last")} disabled={idx === shown.length - 1} aria-label="الأخير">آخر</button>
+            </div>
+          ) : null}
+          </div>
         ))}
       </div>
 
