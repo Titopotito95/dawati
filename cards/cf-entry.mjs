@@ -22,9 +22,15 @@ const TYPES = {
   txt: "text/plain; charset=utf-8",
 };
 
-async function fromKv(env, pathname) {
+async function fromKv(env, pathname, version) {
   const key = decodeURIComponent(pathname);
-  const value = EMBEDDED[key] || (env.STATIC ? await env.STATIC.get(key, { type: "arrayBuffer", cacheTtl: 3600 }) : null);
+  let value = EMBEDDED[key] || null;
+  // Card pictures are stored once per version (/cards/brand-x.webp?v=6), so a new picture never
+  // comes from a Cloudflare location's cached copy of the old one.
+  if (!value && env.STATIC && version && /^\d{1,6}$/.test(version)) {
+    value = await env.STATIC.get(`${key}?v=${version}`, { type: "arrayBuffer", cacheTtl: 3600 });
+  }
+  if (!value && env.STATIC) value = await env.STATIC.get(key, { type: "arrayBuffer", cacheTtl: 300 });
   if (!value) return null;
   const ext = key.split(".").pop().toLowerCase();
   return new Response(value, {
@@ -42,7 +48,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if ((request.method === "GET" || request.method === "HEAD") && isStatic(url.pathname)) {
-      return (await fromKv(env, url.pathname)) || new Response("Not found", { status: 404 });
+      return (await fromKv(env, url.pathname, url.searchParams.get("v"))) || new Response("Not found", { status: 404 });
     }
     const ASSETS = { fetch: async (r) => (await fromKv(env, new URL(r.url ?? r).pathname)) || new Response("Not found", { status: 404 }) };
     return openNext.fetch(request, { ...env, ASSETS }, ctx);

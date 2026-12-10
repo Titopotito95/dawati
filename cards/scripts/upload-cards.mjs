@@ -18,14 +18,22 @@ const dir = new URL("../public/cards/", import.meta.url).pathname;
 const stateFile = new URL("../.cards-uploaded.json", import.meta.url).pathname;
 const done = !process.argv.includes("--all") && fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : {};
 
+// The version each picture is linked with (lib/cardImage.js: "/cards/brand-x.webp?v=6").
+const versions = {};
+const ci = fs.readFileSync(new URL("../lib/cardImage.js", import.meta.url), "utf8");
+for (const m of ci.matchAll(/\/cards\/(brand-[a-z0-9-]+\.webp)\?v=(\d+)/g)) versions[m[1]] = m[2];
+
 const items = [];
 const hashes = { ...done };
 for (const f of fs.readdirSync(dir).filter((n) => n.startsWith("brand-") && n.endsWith(".webp")).sort()) {
   const buf = fs.readFileSync(path.join(dir, f));
   const h = crypto.createHash("sha256").update(buf).digest("hex");
-  if (done[f] === h) continue;
+  const v = versions[f];
+  const stamp = `${h}@${v || ""}`;
+  if (done[f] === stamp) continue;
   items.push({ key: `/cards/${f}`, value: buf.toString("base64"), base64: true });
-  hashes[f] = h;
+  if (v) items.push({ key: `/cards/${f}?v=${v}`, value: buf.toString("base64"), base64: true });
+  hashes[f] = stamp;
 }
 for (let i = 0; i < items.length; i += 50) {
   const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${ns}/bulk`, {
@@ -37,4 +45,4 @@ for (let i = 0; i < items.length; i += 50) {
   if (!j.success) throw new Error("KV upload failed: " + JSON.stringify(j.errors));
 }
 fs.writeFileSync(stateFile, JSON.stringify(hashes, null, 1));
-console.log(`Uploaded ${items.length} card pictures to KV`);
+console.log(`Uploaded ${items.length} card picture entries to KV`);
