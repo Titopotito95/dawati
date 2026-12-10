@@ -504,3 +504,21 @@ test("ads: add a video and a picture, order, hide and delete; only shown ones ar
   await store.deleteAd(vid);
   assert.equal((await store.listAds()).length, 0);
 });
+
+test("statistics: sales net of refunds, cards sold, top cards and agents, a series to draw", async () => {
+  const ag = await store.createAgent({ username: "StatsAgent", phone: "0944440001", password: "secret7" });
+  await store.adjustWallet(ag, 100000, "topup", "");
+  const pid = await store.createProduct({ name: "Stats card", category: "", description: "", price: 500 });
+  const o = await store.placeOrder({ agentId: ag, productId: pid, quantity: 3, note: "", idempotencyKey: "st1" });
+  await store.deliverOrder(o.id, ["A", "B"], "");
+  await store.refundMissing(o.id, "");
+  const s = await store.ownerStats("week");
+  assert.ok(Number(s.sales) >= 1000);
+  assert.ok(s.top.some((t) => t.name === "Stats card" && t.qty === 2 && Number(t.sales) === 1000));
+  assert.ok(s.topAgents.some((a) => a.name === "StatsAgent"));
+  assert.equal(s.unit, "day");
+  assert.ok(s.series.length >= 7 && s.series.some((r) => Number(r.sales) >= 1000));
+  const allTime = await store.ownerStats("");
+  assert.equal(allTime.unit, "month");
+  assert.equal((await store.ownerStats("today")).unit, "hour");
+});

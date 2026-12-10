@@ -7,6 +7,7 @@ export default async function OwnerShell({ active, owner, children }) {
   const pending = await countPending();
   const items = [
     ["orders", "/owner", "الطلبات"],
+    ["stats", "/owner/stats", "الإحصائيات"],
     ["agents", "/owner/agents", "الوكلاء"],
     ["cards", "/owner/cards", "الكروت"],
     ["ads", "/owner/ads", "الإعلانات"],

@@ -1012,3 +1012,65 @@ export async function deleteAd(id) {
   await deleteMedia(ad.media_key);
   await logEvent(db, { actor: "owner", kind: "card", message: "حذف إعلان", detail: ad.title || ad.kind });
 }
+
+/* ---------- statistics page for the owner */
+
+/**
+ * Everything the «الإحصائيات» page shows for one period (a HISTORY_PERIODS key, or "" for all time):
+ * totals, a sales series (by hour / day / week / month), best-selling cards and top agents.
+ * Sales = delivered orders minus the cards refunded in them.
+ */
+export async function ownerStats(period = "month") {
+  const days = HISTORY_PERIODS[period]?.[1];
+  const all = days == null;
+  const db = await getDb();
+  const P = all ? [] : [days];
+  const cond = (col) => (all ? "true" : `${col} > ${SINCE("$1")}`);
+  const NET = "(o.total - o.refunded * o.unit_price)";
+
+  const [tot, money, now, top, agents] = await Promise.all([
+    db.query(
+      `select coalesce(sum(${NET}) filter (where o.status = 'delivered'), 0)::bigint as sales,
+              count(*) filter (where o.status = 'delivered')::int as delivered,
+              coalesce(sum(o.quantity - o.refunded) filter (where o.status = 'delivered'), 0)::int as cards,
+              count(*) filter (where o.status = 'cancelled')::int as cancelled,
+              count(*)::int as orders,
+              count(distinct o.agent_id) filter (where o.status = 'delivered')::int as buyers
+         from cs_orders o where ${cond("o.created_at")}`, P),
+    db.query(
+      `select coalesce(sum(amount) filter (where kind = 'topup'), 0)::bigint as topups,
+              coalesce(sum(amount) filter (where kind = 'refund'), 0)::bigint as refunds
+         from cs_wallet_tx where ${cond("created_at")}`, P),
+    db.query(
+      `select (select count(*)::int from cs_orders o where ${TODO}) as pending,
+              (select coalesce(sum(balance), 0)::bigint from cs_agents) as wallets,
+              (select count(*)::int from cs_agents where active) as agents`),
+    db.query(
+      `select o.product_name as name, sum(o.quantity - o.refunded)::int as qty, sum(${NET})::bigint as sales
+         from cs_orders o where o.status = 'delivered' and ${cond("o.created_at")}
+        group by o.product_name having sum(o.quantity - o.refunded) > 0 order by sales desc, qty desc limit 8`, P),
+    db.query(
+      `select a.username as name, count(o.id)::int as orders, sum(${NET})::bigint as sales
+         from cs_orders o join cs_agents a on a.id = o.agent_id
+        where o.status = 'delivered' and ${cond("o.created_at")}
+        group by a.id, a.username order by sales desc limit 8`, P),
+  ]);
+
+  // The chart: hours for «اليوم», days up to a month, weeks up to 6 months, months beyond.
+  const unit = days === 0 ? "hour" : !all && days <= 31 ? "day" : !all && days <= 182 ? "week" : "month";
+  const startSql = all
+    ? `coalesce((select min(created_at) from cs_orders where status = 'delivered'), now() - interval '30 days')`
+    : SINCE("$1");
+  const series = await db.query(
+    `with b as (
+       select generate_series(date_trunc('${unit}', ${startSql} at time zone 'Africa/Tripoli'),
+                              date_trunc('${unit}', now() at time zone 'Africa/Tripoli'),
+                              interval '1 ${unit}') as t)
+     select to_char(b.t, 'YYYY-MM-DD"T"HH24:MI') as t,
+            coalesce(sum(${NET}), 0)::bigint as sales, count(o.id)::int as orders
+       from b left join cs_orders o
+         on o.status = 'delivered' and date_trunc('${unit}', o.created_at at time zone 'Africa/Tripoli') = b.t
+      group by b.t order by b.t`, P);
+
+  return { ...tot.rows[0], ...money.rows[0], ...now.rows[0], unit, series: series.rows, top: top.rows, topAgents: agents.rows };
+}

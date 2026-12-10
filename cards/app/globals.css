@@ -699,3 +699,49 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
 .ad-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
 .ad-actions form { margin: 0; }
 @media (max-width: 700px) { .ad-item { grid-template-columns: 1fr; } }
+
+/* ---------- owner: statistics */
+.stats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
+.stats-head h2 { margin: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+.stat-grid-now { grid-template-columns: repeat(3, 1fr); margin-top: .8rem; }
+.stat-tile { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); min-width: 0; }
+.stat-label { color: var(--muted); font-size: .88rem; }
+.stat-value { font-size: 1.45rem; line-height: 1.3; }
+.stat-note { color: var(--muted); font-size: .8rem; }
+.stat-main { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.stat-main .stat-value { color: var(--accent); font-size: 1.7rem; }
+.stat-warn .stat-value { color: #fbbf24; }
+@media (max-width: 800px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } .stat-grid-now { grid-template-columns: repeat(3, 1fr); } .stat-value { font-size: 1.2rem; } }
+@media (max-width: 480px) { .stat-grid-now { grid-template-columns: 1fr 1fr; } }
+
+.chart-title { margin-top: 0; }
+.chart { position: relative; height: 260px; margin: 1.2rem 0 2.2rem; padding-left: 5.2rem; }
+.chart-grid { position: absolute; inset: 0; pointer-events: none; }
+.chart-grid span { position: absolute; left: 5.2rem; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--line) 85%, transparent); }
+.chart-y { position: absolute; right: calc(100% + .5rem); top: 0; transform: translateY(-50%); font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.chart-bars { position: absolute; inset: 0 0 0 5.2rem; display: flex; align-items: flex-end; gap: 2px; }
+.chart-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; outline: none; cursor: default; }
+.chart-bar { position: relative; width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; transition: filter .15s; }
+.chart-zero { background: var(--line); }
+.chart-col:hover .chart-bar, .chart-col:focus .chart-bar { filter: brightness(1.25); }
+.chart-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 4; display: none; white-space: nowrap; color: var(--text);
+  background: #0f172a; border: 1px solid var(--line); border-radius: 8px; padding: .35rem .55rem; font-size: .8rem; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.chart-col:hover .chart-tip, .chart-col:focus .chart-tip { display: block; }
+.chart-col:first-child .chart-tip { left: 0; transform: none; }
+.chart-col:last-child .chart-tip { left: auto; right: 0; transform: none; }
+.chart-x { position: absolute; top: calc(100% + .4rem); left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.chart-table summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+
+.stats-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 800px) { .stats-two { grid-template-columns: 1fr; } }
+.stats-two h3 { margin-top: 0; }
+.rank { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.rank li { position: relative; display: grid; grid-template-columns: 1.8rem 1fr auto auto; align-items: center; gap: .6rem; padding: .55rem .7rem; border-radius: 10px; background: var(--bg2); overflow: hidden; }
+.rank-no { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; background: var(--line); }
+.rank li:first-child .rank-no { background: var(--accent); color: #111; }
+.rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-meta { color: var(--muted); font-size: .82rem; }
+.rank-bar { position: absolute; bottom: 0; inset-inline-start: 0; height: 3px; background: var(--accent); opacity: .7; border-radius: 0 3px 3px 0; }
+.chart-col:hover, .chart-col:focus { z-index: 6; }
+@media (max-width: 480px) { .stat-value, .stat-main .stat-value { font-size: 1.15rem; white-space: nowrap; } .stat-tile { padding: .8rem; } }
