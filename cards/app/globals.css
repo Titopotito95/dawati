@@ -753,3 +753,93 @@ details.sub summary { cursor: pointer; color: var(--muted); margin-bottom: .75re
   border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
 .pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--accent); }
 .pw-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* =====================================================================
+   Glossy glass buttons (like the user's reference): a shine on the top
+   half, a coloured glow underneath, pressed state on tap.
+   ===================================================================== */
+.btn {
+  position: relative; border-radius: 999px; color: #1f1400; font-weight: 800;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.16) 44%, rgba(255,255,255,0) 52%),
+    radial-gradient(120% 90% at 50% 125%, rgba(255,226,140,.95), rgba(255,226,140,0) 62%),
+    linear-gradient(135deg, #ffd23f 0%, #f5a901 48%, #f07a12 100%);
+  border: 1px solid rgba(255,238,175,.8);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -4px 10px rgba(150,60,0,.38),
+    0 10px 22px -8px rgba(245,140,10,.8),
+    0 2px 4px rgba(0,0,0,.35);
+  text-shadow: 0 1px 0 rgba(255,255,255,.35);
+  transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
+}
+.btn:hover { filter: brightness(1.06) saturate(1.05); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(.985); box-shadow: inset 0 1px 1px rgba(255,255,255,.8), inset 0 -2px 6px rgba(150,60,0,.4), 0 4px 10px -6px rgba(245,140,10,.8); }
+.btn:disabled { opacity: .5; filter: grayscale(.35); transform: none; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid #fff3c4; outline-offset: 2px; }
+
+.btn-ghost {
+  color: var(--text); text-shadow: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.06) 44%, rgba(255,255,255,0) 54%),
+    linear-gradient(180deg, rgba(34,46,80,.9), rgba(12,18,36,.95));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.4),
+    inset 0 -3px 10px rgba(0,0,0,.45),
+    0 10px 22px -10px rgba(99,102,241,.8),
+    0 2px 4px rgba(0,0,0,.45);
+}
+.btn-ghost:active { box-shadow: inset 0 1px 1px rgba(255,255,255,.3), inset 0 -2px 6px rgba(0,0,0,.5), 0 4px 10px -6px rgba(99,102,241,.8); }
+.btn-danger {
+  color: #fecaca; text-shadow: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 44%, rgba(255,255,255,0) 54%),
+    linear-gradient(180deg, rgba(90,22,32,.9), rgba(40,10,18,.95));
+  border: 1px solid rgba(248,113,113,.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255,200,200,.35),
+    inset 0 -3px 10px rgba(0,0,0,.45),
+    0 10px 22px -10px rgba(239,68,68,.85),
+    0 2px 4px rgba(0,0,0,.45);
+}
+
+/* round glass icon buttons (👤, 🔇, ✕) */
+.icon-btn, .ad-sound, .sheet-close {
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 56%),
+    linear-gradient(180deg, rgba(34,46,80,.9), rgba(12,18,36,.95));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.4), inset 0 -3px 8px rgba(0,0,0,.45), 0 8px 18px -10px rgba(99,102,241,.8);
+}
+.icon-btn { width: 46px; height: 46px; }
+
+/* glass search bar */
+.site-search {
+  border-radius: 999px; padding: .35rem .4rem .35rem 1rem;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 50%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, rgba(24,34,62,.92), rgba(11,17,34,.95));
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.3), inset 0 -3px 10px rgba(0,0,0,.4), 0 12px 26px -14px rgba(99,102,241,.85);
+}
+.site-search:focus-within { border-color: rgba(245,179,1,.75); box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 0 0 3px rgba(245,179,1,.18), 0 12px 26px -14px rgba(245,179,1,.8); }
+
+/* inset glass fields */
+input, textarea, select {
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(255,255,255,.02)), var(--bg2);
+  border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.05);
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: rgba(245,179,1,.7); box-shadow: inset 0 2px 6px rgba(0,0,0,.45), 0 0 0 3px rgba(245,179,1,.18); }
+.site-search input, .site-search input:focus { box-shadow: none; background: transparent; border: 0; }
+input[type="file"] { border-radius: 14px; }
+
+/* the selected dashboard tab as a small glass pill */
+.tab-on {
+  border-bottom-color: transparent; border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 0 var(--accent);
+}
