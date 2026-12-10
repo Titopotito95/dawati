@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SubmitButton from "./SubmitButton";
 
@@ -26,12 +26,75 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
   const pickedCount = pickedFams.reduce((n, f) => n + f.count, 0);
   const pickedIds = () => pickedFams.flatMap((f) => f.options.map((o) => <input key={o.id} type="hidden" name="ids" value={o.id} />));
   const togglePick = (k) => setPicked((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const move = (k, to) => setOrder((o) => {
-    const i = o.indexOf(k);
-    const j = to === "first" ? 0 : to === "last" ? o.length - 1 : i + to;
-    if (i < 0 || j < 0 || j >= o.length || i === j) return o;
+  // Drag to reorder, like arranging apps on a phone: hold a card (or press it with the mouse),
+  // then drag it; the others make room as it passes over them.
+  const [dragKey, setDragKey] = useState(null);
+  const drag = useRef(null);
+  const moveBefore = (k, target) => setOrder((o) => {
+    const i = o.indexOf(k); const j = o.indexOf(target);
+    if (i < 0 || j < 0 || i === j) return o;
     const n = o.slice(); n.splice(i, 1); n.splice(j, 0, k); return n;
   });
+  const endDrag = () => {
+    const d = drag.current;
+    if (!d) return;
+    clearTimeout(d.timer);
+    if (d.ghost) d.ghost.remove();
+    drag.current = null;
+    setDragKey(null);
+  };
+  const activate = () => {
+    const d = drag.current;
+    if (!d || d.active) return;
+    const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true);
+    g.classList.add("fam-ghost");
+    Object.assign(g.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
+    document.body.appendChild(g);
+    d.ghost = g; d.dx = d.x - r.left; d.dy = d.y - r.top; d.active = true;
+    setDragKey(d.key);
+    if (navigator.vibrate) navigator.vibrate(15);
+  };
+  const dragMove = (x, y) => {
+    const d = drag.current;
+    if (!d) return false;
+    if (!d.active) {
+      if (Math.hypot(x - d.x, y - d.y) > 8) {
+        if (d.mouse) activate(); else { endDrag(); return false; } // a finger that moves first is scrolling
+      } else return false;
+    }
+    d.ghost.style.left = `${x - d.dx}px`;
+    d.ghost.style.top = `${y - d.dy}px`;
+    const under = document.elementFromPoint(x, y)?.closest?.("[data-fam-key]");
+    const target = under?.getAttribute("data-fam-key");
+    if (target && target !== d.key) moveBefore(d.key, target);
+    if (y < 90) window.scrollBy(0, -14); else if (y > window.innerHeight - 90) window.scrollBy(0, 14);
+    return true;
+  };
+  const startDrag = (e, k, x, y, mouse) => {
+    if (mode !== "order") return;
+    drag.current = { key: k, el: e.currentTarget, x, y, mouse, active: false };
+    if (!mouse) drag.current.timer = setTimeout(activate, 260);
+  };
+  useEffect(() => {
+    if (mode !== "order") return undefined;
+    const tm = (e) => { const t = e.touches[0]; if (t && dragMove(t.clientX, t.clientY)) e.preventDefault(); };
+    const mm = (e) => { if (drag.current?.mouse) dragMove(e.clientX, e.clientY); };
+    const up = () => endDrag();
+    document.addEventListener("touchmove", tm, { passive: false });
+    document.addEventListener("touchend", up);
+    document.addEventListener("touchcancel", up);
+    document.addEventListener("mousemove", mm);
+    document.addEventListener("mouseup", up);
+    return () => {
+      document.removeEventListener("touchmove", tm);
+      document.removeEventListener("touchend", up);
+      document.removeEventListener("touchcancel", up);
+      document.removeEventListener("mousemove", mm);
+      document.removeEventListener("mouseup", up);
+      endDrag();
+    };
+  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const changed = order.some((k, i) => k !== families[i]?.key);
   const groupsJson = () => JSON.stringify(order.map((k) => (byKey.get(k)?.options || []).map((o) => o.id)));
 
@@ -84,7 +147,7 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
           </>
         ) : (
           <>
-            <b className="fam-tools-title">حرّك الكروت بالأسهم، ثم اضغط «حفظ الترتيب»</b>
+            <b className="fam-tools-title">اضغط على الكرت قليلاً ثم اسحبه إلى مكانه، وبعدها اضغط «حفظ الترتيب»</b>
             <form action={saveOrder}>
               <input type="hidden" name="groups" value={groupsJson()} />
               <SubmitButton className="btn btn-small" pendingText="…" disabled={!changed}>💾 حفظ الترتيب</SubmitButton>
@@ -96,7 +159,10 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
 
       <div className={`fam-grid${mode ? ` fam-grid-${mode}` : ""}`}>
         {shown.map((f, idx) => (
-          <div key={f.key} className="fam-cell">
+          <div key={f.key} data-fam-key={f.key} className={`fam-cell${dragKey === f.key ? " fam-dragging" : ""}`}
+            onTouchStart={(e) => { const t = e.touches[0]; startDrag(e, f.key, t.clientX, t.clientY, false); }}
+            onMouseDown={(e) => { if (e.button === 0) startDrag(e, f.key, e.clientX, e.clientY, true); }}
+            onContextMenu={(e) => { if (mode === "order") e.preventDefault(); }}>
           <button type="button"
             className={`fam${f.available ? "" : " fam-out"}${f.hidden ? " fam-hidden" : ""}${picked.has(f.key) ? " fam-picked" : ""}`}
             aria-pressed={mode === "select" ? picked.has(f.key) : undefined}
@@ -104,21 +170,13 @@ export default function OwnerFamilyGrid({ families, openKey, actions, currency }
             {mode === "select" ? <span className="fam-check" aria-hidden="true">{picked.has(f.key) ? "✓" : ""}</span> : null}
             {mode === "order" ? <span className="fam-pos" aria-hidden="true">{idx + 1}</span> : null}
             <div className="fam-img">
-              {f.img ? <img src={f.img.src} alt="" className={f.img.photo ? "fam-photo" : ""} decoding="async" loading="lazy" /> : <span className="fam-empty">🎴</span>}
+              {f.img ? <img src={f.img.src} alt="" draggable={false} className={f.img.photo ? "fam-photo" : ""} decoding="async" loading="lazy" /> : <span className="fam-empty">🎴</span>}
             </div>
             <b className="fam-title">{f.title}</b>
             <span className="fam-meta">
               {f.count} {f.count === 1 ? "فئة" : "فئات"}{f.hidden ? " · مخفي" : !f.available ? " · غير متوفر" : ""}
             </span>
           </button>
-          {mode === "order" ? (
-            <div className="fam-move">
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, "first")} disabled={idx === 0} aria-label="الأول">أول</button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, -1)} disabled={idx === 0} aria-label="قبل">→ قبل</button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, 1)} disabled={idx === shown.length - 1} aria-label="بعد">بعد ←</button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => move(f.key, "last")} disabled={idx === shown.length - 1} aria-label="الأخير">آخر</button>
-            </div>
-          ) : null}
           </div>
         ))}
       </div>

@@ -2,6 +2,9 @@ import { cardSvg } from "./cardArt.js";
 
 /** One picture for every card of a company (public/cards/brand-*.webp), unless the owner uploaded one. */
 export const BRAND_PICTURES = {
+  temu: "/cards/brand-temu.webp?v=1",
+  aliexpress: "/cards/brand-aliexpress.webp?v=1",
+  alibaba: "/cards/brand-alibaba.webp?v=1",
   bloodstrike: "/cards/brand-bloodstrike.webp?v=1",
   identityv: "/cards/brand-identityv.webp?v=1",
   hsr: "/cards/brand-hsr.webp?v=1",
@@ -11,6 +14,7 @@ export const BRAND_PICTURES = {
   wow: "/cards/brand-wow.webp?v=1",
   coc: "/cards/brand-coc.webp?v=2",
   gemini: "/cards/brand-gemini.webp?v=2",
+  almadar: "/cards/brand-almadar.webp?v=1",
   libyana: "/cards/brand-libyana.webp?v=2",
   spotify: "/cards/brand-spotify.webp?v=2",
   youtube: "/cards/brand-youtube.webp?v=3",
@@ -33,7 +37,7 @@ export const BRAND_PICTURES = {
   psplus: "/cards/brand-psplus.webp?v=3",
   gamepass: "/cards/brand-gamepass.webp?v=5",
   steam: "/cards/brand-steam.webp?v=4",
-  shein: "/cards/brand-shein.webp?v=3",
+  shein: "/cards/brand-shein.webp?v=4",
   pubg: "/cards/brand-pubg.webp?v=8",
   freefire: "/cards/brand-freefire.webp?v=7",
   valorant: "/cards/brand-valorant.webp?v=4",
@@ -69,7 +73,7 @@ export function imageSrc(p) {
 }
 
 /** Pictures used only for the one card per company on the home page (the values keep their own). */
-const HOME_TILES = { almadar: "/cards/brand-almadar-tile.webp?v=2" };
+const HOME_TILES = {};
 
 /** The brand's picture without a value on it (for the one card per brand on the home page). */
 export function brandSrc(p) {
