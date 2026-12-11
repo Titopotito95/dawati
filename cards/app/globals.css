@@ -850,3 +850,44 @@ input[type="file"] { border-radius: 14px; }
 .site-logo { font-size: 1.2rem; }
 .site-nav .icon-btn { width: 38px; height: 38px; }
 .site-nav .icon-btn svg { width: 19px; height: 19px; }
+
+/* =====================================================================
+   Dark glass buttons like the reference (3rd picture): thick clear glass
+   rim, dark body, a shine on top and coloured light glowing underneath.
+   ===================================================================== */
+.btn, .btn-ghost, .btn-danger, .icon-btn, .ad-sound, .sheet-close, .wallet-pill, .period-select select, .site-search, .tab-on {
+  --glow: 245, 169, 1;               /* colour of the light under the button (r, g, b) */
+  --body-top: #1b2136; --body-bottom: #06080f;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 42%, rgba(255,255,255,0) 52%) padding-box,
+    radial-gradient(90% 70% at 50% 115%, rgba(var(--glow), .55), rgba(var(--glow), 0) 70%) padding-box,
+    linear-gradient(180deg, var(--body-top), var(--body-bottom)) padding-box,
+    linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(210,220,255,.28) 38%, rgba(255,255,255,.12) 60%, rgba(var(--glow), .95) 100%) border-box;
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.35),
+    inset 0 -7px 14px -6px rgba(var(--glow), .95),
+    0 16px 26px -12px rgba(var(--glow), .9),
+    0 6px 12px rgba(0,0,0,.5);
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.btn { color: #ffe9a8; }
+.btn-ghost { --glow: 59, 130, 246; color: #eef2ff; }
+.btn-danger { --glow: 239, 68, 68; color: #fecaca; }
+.icon-btn, .ad-sound, .sheet-close { --glow: 99, 102, 241; }
+.wallet-pill { --glow: 34, 197, 94; padding: .35rem 1rem; }
+.period-select select { --glow: 168, 85, 247; border-radius: 999px; color: #fff; }
+.site-search { --glow: 99, 102, 241; }
+.site-search .btn { --glow: 245, 169, 1; }
+.tab-on { --glow: 245, 169, 1; border-radius: 999px; padding: .5rem 1.1rem; color: #fff; }
+.tabs { border-bottom: 0; gap: .5rem; padding-bottom: .6rem; align-items: center; }
+
+.btn:hover, .btn-ghost:hover, .btn-danger:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn:active, .btn-ghost:active, .btn-danger:active, .icon-btn:active {
+  transform: translateY(1px) scale(.985);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.25), inset 0 -4px 10px -4px rgba(var(--glow), .9), 0 6px 12px -8px rgba(var(--glow), .9), 0 2px 5px rgba(0,0,0,.5);
+}
+.btn:disabled { filter: grayscale(.6) brightness(.8); opacity: .6; }
+.btn-small { padding: .38rem .9rem; }
+/* the sheen stays above, so the text on light buttons stays readable */
+.site-search:focus-within { --glow: 245, 169, 1; }
