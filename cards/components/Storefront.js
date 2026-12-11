@@ -9,6 +9,7 @@ import SubmitButton from "./SubmitButton";
 import MenuCloser from "./MenuCloser";
 import FamilyGrid from "./FamilyGrid";
 import AdHero from "./AdHero";
+import HeroAurora from "./HeroAurora";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
 import PasswordInput from "./PasswordInput";
 
@@ -109,25 +110,17 @@ export default async function Storefront({ searchParams, base = "/" }) {
         </form>
         </AdHero>
       ) : (
-        <section className="hero">
-          <div className="hero-text">
-            <span className="hero-tag">🇱🇾 ليبيا</span>
-            <h1>كل كروت الشحن والألعاب <span>في مكان واحد</span></h1>
-            <p>
-              ليبيانا، المدار، LTT، beIN، شاهد، ببجي، بلايستيشن، جوجل بلاي وأكثر.
-              {" "}{available} كرت متوفر الآن، والكود يصلك بسرعة.
-            </p>
-          </div>
-          <div className="hero-cards" aria-hidden="true">
-            {heroCards(all).map((p, i) => (
-              <div key={p.id} className={`hero-card hero-card-${i}`}><CardImage product={p} eager /></div>
-            ))}
-          </div>
-        </section>
+        <HeroAurora available={available}>
+          <form className="site-search" action={`${base}#cards`} role="search">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
+            <button className="btn btn-small" type="submit">بحث</button>
+          </form>
+        </HeroAurora>
       )}
 
       <section id="cards" className="site-cards">
-        {q || !ads.length ? (
+        {q ? (
           <form className="site-search" action={`${base}#cards`} role="search">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
