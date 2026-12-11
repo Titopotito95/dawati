@@ -7,6 +7,7 @@ export default function AgentShell({ active, agent, children }) {
   const items = [
     ["orders", "/agent/orders", "طلباتي"],
     ["wallet", "/agent/wallet", "محفظتي"],
+    ["stats", "/agent/stats", "إحصائياتي"],
     ["refunds", "/agent/refunds", "المرتجعات"],
     ["history", "/agent/history", "السجل"],
   ];

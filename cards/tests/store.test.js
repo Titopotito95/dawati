@@ -522,3 +522,26 @@ test("statistics: sales net of refunds, cards sold, top cards and agents, a seri
   assert.equal(allTime.unit, "month");
   assert.equal((await store.ownerStats("today")).unit, "hour");
 });
+
+test("an agent's own statistics count only that agent", async () => {
+  const a = await store.createAgent({ username: "StatsA", phone: "0944440011", password: "secret7" });
+  const b = await store.createAgent({ username: "StatsB", phone: "0944440012", password: "secret7" });
+  await store.adjustWallet(a, 50000, "topup", "");
+  await store.adjustWallet(b, 50000, "topup", "");
+  const pid = await store.createProduct({ name: "Own stats card", category: "", description: "", price: 300 });
+  const oa = await store.placeOrder({ agentId: a, productId: pid, quantity: 2, note: "", idempotencyKey: "os1" });
+  await store.deliverOrder(oa.id, ["X", "Y"], "");
+  const ob = await store.placeOrder({ agentId: b, productId: pid, quantity: 1, note: "", idempotencyKey: "os2" });
+  await store.deliverOrder(ob.id, ["Z"], "");
+  await store.placeOrder({ agentId: a, productId: pid, quantity: 1, note: "", idempotencyKey: "os3" });
+  for (const period of ["", "week"]) {
+    const s = await store.ownerStats(period, { agentId: a });
+    assert.equal(Number(s.sales), 600);
+    assert.equal(s.cards, 2);
+    assert.equal(s.pending, 1);
+    assert.equal(Number(s.topups), 50000);
+    assert.equal(Number(s.wallets), 50000 - 600 - 300);
+    assert.deepEqual(s.topAgents.map((x) => x.name), ["StatsA"]);
+    assert.equal(s.series.reduce((n, r) => n + Number(r.sales), 0), 600);
+  }
+});
