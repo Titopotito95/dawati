@@ -7,7 +7,9 @@ import Link from "next/link";
  * value of that brand, its price and «شراء». Close with ✕, a tap outside, or Escape.
  * families: [{ key, title, img: {src, photo}, from, count, available, options: [{ id, name, price, inStock, img }] }]
  */
-export default function FamilyGrid({ families, initialKey = null }) {
+const AR = { from: "من", unavailable: "غير متوفر", unavailableNow: "غير متوفر حالياً", buy: "شراء", soon: "قريباً", close: "إغلاق", one: "فئة", many: "فئات" };
+
+export default function FamilyGrid({ families, initialKey = null, labels = AR }) {
   // ?f=<card> (from an ad's «اطلب» button) opens that card's window straight away.
   const [openKey, setOpenKey] = useState(families.some((f) => f.key === initialKey) ? initialKey : null);
   const fam = families.find((f) => f.key === openKey) || null;
@@ -15,6 +17,17 @@ export default function FamilyGrid({ families, initialKey = null }) {
     setOpenKey(null);
     if (typeof window !== "undefined" && window.location.search.includes("f=")) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
   };
+
+  // a choice from the search suggestions opens that card here
+  useEffect(() => {
+    const onOpen = (e) => {
+      if (!families.some((f) => f.key === e.detail)) return;
+      e.preventDefault();
+      setOpenKey(e.detail);
+    };
+    window.addEventListener("open-family", onOpen);
+    return () => window.removeEventListener("open-family", onOpen);
+  }, [families]);
 
   useEffect(() => {
     if (!fam) return undefined;
@@ -38,7 +51,7 @@ export default function FamilyGrid({ families, initialKey = null }) {
             </div>
             <b className="fam-title">{f.title}</b>
             <span className="fam-meta">
-              {!f.available ? "غير متوفر حالياً" : f.from ? <>من <bdi>{f.from}</bdi></> : null}
+              {!f.available ? labels.unavailableNow : f.from ? <>{labels.from} <bdi>{f.from}</bdi></> : null}
             </span>
           </button>
         ))}
@@ -51,9 +64,9 @@ export default function FamilyGrid({ families, initialKey = null }) {
               <div className="sheet-img">{fam.img ? <img src={fam.img.src} alt="" /> : null}</div>
               <div className="sheet-title">
                 <b>{fam.title}</b>
-                <span className="muted small">{fam.count} {fam.count === 1 ? "فئة" : "فئات"}</span>
+                <span className="muted small">{fam.count} {fam.count === 1 ? labels.one : labels.many}</span>
               </div>
-              <button type="button" className="sheet-close" aria-label="إغلاق" onClick={() => close()}>✕</button>
+              <button type="button" className="sheet-close" aria-label={labels.close} onClick={() => close()}>✕</button>
             </div>
             <div className="sheet-list">
               {fam.options.map((o) => (
@@ -62,10 +75,10 @@ export default function FamilyGrid({ families, initialKey = null }) {
                   <div className="opt-name">{o.name}</div>
                   <div className="opt-price">{o.price ? <bdi>{o.price}</bdi> : null}</div>
                   {!o.inStock
-                    ? <span className="opt-na">غير متوفر</span>
+                    ? <span className="opt-na">{labels.unavailable}</span>
                     : o.priced
-                      ? <Link href={`/agent/buy/${o.id}`} className="btn btn-small opt-buy">شراء</Link>
-                      : <span className="opt-na">قريباً</span>}
+                      ? <Link href={`/agent/buy/${o.id}`} className="btn btn-small opt-buy">{labels.buy}</Link>
+                      : <span className="opt-na">{labels.soon}</span>}
                 </div>
               ))}
             </div>

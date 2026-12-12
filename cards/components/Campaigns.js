@@ -14,17 +14,29 @@ export const CAMPAIGNS = [
   // The streaming campaign shows only the services the store has right now (first ones in this list).
   { id: "c-cinema", theme: "cinema", pick: ["netflix", "shahid", "osn", "shahidsport", "tod", "bein"], tab: "اشتراكات المشاهدة",
     tag: "مشاهدة بلا حدود", title: "اشتراكات المشاهدة", sub: "أفلام ومسلسلات ومباريات، اشتراكك جاهز خلال دقائق.", chips: [] },
-  { id: "c-shein", theme: "shein", family: "shein", cards: ["shein"], tab: "شي إن",
-    tag: "بطاقة هدايا", title: "بطاقات شي إن", sub: "رصيد تسوق رقمي لأحدث الأزياء، هدية أنيقة تصل بكود.", chips: ["25$", "50$", "100$"] },
+  { id: "c-shein", theme: "shein", pick: ["shein", "temu", "alibaba", "aliexpress", "amazon"], max: 3, tab: "بطاقات التسوق",
+    tag: "تسوق أونلاين", title: "بطاقات التسوق", sub: "شي إن وتيمو وعلي بابا — رصيد تسوق رقمي يصلك بكود.", chips: [] },
   { id: "c-gamepass", theme: "gamepass", family: "gamepass", cards: ["gamepass", "xbox"], tab: "جيم باس",
     tag: "اشتراك رقمي", title: "إكس بوكس جيم باس", sub: "مئات الألعاب في اشتراك واحد، على الجهاز والكمبيوتر والسحابة.", chips: ["Ultimate", "PC", "Core"] },
   { id: "c-steam", theme: "steam", family: "steam", cards: ["steam"], tab: "ستيم",
     tag: "محفظة رقمية", title: "رصيد ستيم", sub: "اشحن محفظة ستيم واشترِ ألعاب الكمبيوتر التي تحبها.", chips: ["5$", "10$", "20$", "50$"] },
-  { id: "c-chatgpt", theme: "ai", family: "chatgpt", cards: ["chatgpt"], tab: "ChatGPT",
-    tag: "ذكاء اصطناعي", title: "ChatGPT Plus", sub: "أقوى نماذج الذكاء الاصطناعي للدراسة والعمل والإبداع، يُفعَّل على حسابك.", chips: ["شهر", "3 أشهر"] },
+  { id: "c-chatgpt", theme: "ai", pick: ["chatgpt", "claude", "gemini"], max: 3, tab: "الذكاء الاصطناعي",
+    tag: "ذكاء اصطناعي", title: "اشتراكات الذكاء الاصطناعي", sub: "ChatGPT وClaude وGemini — للدراسة والعمل والإبداع، يُفعَّل على حسابك.", chips: [] },
   { id: "c-offers", theme: "offers", family: "", cards: ["libyana", "googleplay", "razer", "fortnite", "roblox", "almadar"], tab: "عروض خاصة",
     tag: "عروض خاصة", title: "كل الكروت في مكان واحد", sub: "بطاقات ألعاب، شحن رصيد، اشتراكات وهدايا رقمية — الكود يصلك بسرعة.", chips: ["بطاقات", "اشتراكات", "شحن ألعاب"] },
 ];
+
+/** The same campaigns in English (chips that are card names come from the cards themselves). */
+export const CAMPAIGNS_EN = {
+  "c-psplus": { tab: "PlayStation Plus", tag: "Digital subscription", title: "PlayStation Plus", sub: "Monthly games and online play with friends. Your code arrives in your dashboard.", chips: ["1 Month", "3 Months", "12 Months"] },
+  "c-pubg": { tab: "PUBG UC", tag: "Instant top-up", title: "PUBG Mobile UC", sub: "Top up UC on your account, fast and safe, in every amount.", chips: ["60", "325", "660", "1800 UC"] },
+  "c-cinema": { tab: "Streaming", tag: "Watch without limits", title: "Streaming subscriptions", sub: "Movies, series and matches — your subscription is ready in minutes.", chips: [] },
+  "c-shein": { tab: "Shopping cards", tag: "Online shopping", title: "Shopping gift cards", sub: "SHEIN, Temu and Alibaba — digital shopping credit delivered as a code.", chips: [] },
+  "c-gamepass": { tab: "Game Pass", tag: "Digital subscription", title: "Xbox Game Pass", sub: "Hundreds of games in one subscription, on console, PC and cloud.", chips: ["Ultimate", "PC", "Core"] },
+  "c-steam": { tab: "Steam", tag: "Digital wallet", title: "Steam Wallet", sub: "Top up your Steam wallet and buy the PC games you love.", chips: ["5$", "10$", "20$", "50$"] },
+  "c-chatgpt": { tab: "AI", tag: "Artificial intelligence", title: "AI subscriptions", sub: "ChatGPT, Claude and Gemini — for study, work and creativity, activated on your account.", chips: [] },
+  "c-offers": { tab: "Special offers", tag: "Special offers", title: "Every card in one place", sub: "Game cards, mobile top-ups, subscriptions and digital gifts — your code arrives fast.", chips: ["Gift cards", "Subscriptions", "Game top-ups"] },
+};
 
 const img = (k) => BRAND_PICTURES[k] || "";
 const code = "XXXX-XXXX-XXXX";
@@ -62,8 +74,9 @@ export function CampaignScene({ theme, cards }) {
       ) : theme === "shein" ? (
         <>
           <span className="camp-silk" />
-          <img className="camp-card c-elegant" src={c[0]} alt="" />
-          <img className="camp-card c-reflect" src={c[0]} alt="" />
+          {c[2] ? <img className="camp-card c-elegant e3" src={c[2]} alt="" /> : null}
+          {c[1] ? <img className="camp-card c-elegant e2" src={c[1]} alt="" /> : null}
+          <img className="camp-card c-elegant e1" src={c[0]} alt="" />
           {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={`camp-spark p${i}`} />)}
         </>
       ) : theme === "gamepass" ? (
@@ -80,7 +93,7 @@ export function CampaignScene({ theme, cards }) {
           <div className="camp-wallet">
             <b>STEAM WALLET CODE</b>
             <span>{code}</span>
-            <i className="camp-ok">✓ جاهز</i>
+            <i className="camp-ok">✓ <span className="ar-only">جاهز</span><span className="en-only">Ready</span></i>
           </div>
         </>
       ) : theme === "ai" ? (
@@ -91,8 +104,10 @@ export function CampaignScene({ theme, cards }) {
             ))}
             {[[80, 80], [220, 160], [380, 90], [300, 300], [520, 180], [80, 300]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" style={{ animationDelay: `${i * 0.4}s` }} />)}
           </svg>
-          <img className="camp-card c-float" src={c[0]} alt="" />
-          <div className="camp-typing"><span>&gt; اكتب سؤالك…</span><i /></div>
+          {c[2] ? <img className="camp-card c-float a3" src={c[2]} alt="" /> : null}
+          {c[1] ? <img className="camp-card c-float a2" src={c[1]} alt="" /> : null}
+          <img className="camp-card c-float a1" src={c[0]} alt="" />
+          <div className="camp-typing"><span>&gt; <span className="ar-only">اكتب سؤالك…</span><span className="en-only">Ask anything…</span></span><i /></div>
         </>
       ) : (
         <>

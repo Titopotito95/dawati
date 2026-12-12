@@ -14,12 +14,12 @@ export default function AgentShell({ active, agent, children }) {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">
+        <Link href="/" className="brand" title="الصفحة الرئيسية">
           <span className="logo-small">🎴</span>
           <span>لوحة الوكيل</span>
-        </div>
+        </Link>
         <div className="topbar-side">
-          <Link href="/#cards" className="btn btn-small shop-btn">🛒 الكروت</Link>
+          <Link href="/" className="btn btn-small shop-btn">🏠 الصفحة الرئيسية</Link>
           <Link href="/agent/wallet" className="wallet-pill" title="رصيد المحفظة">
             <span className="muted small">رصيدك</span> <b>{formatMoney(agent.balance)}</b>
           </Link>

@@ -77,6 +77,7 @@ export function families(products) {
       count: items.length,
       available: inStock.length > 0,
       hidden: items.every((p) => p.active === false),
+      minPrice: priced.length ? Math.min(...priced.map((p) => Number(p.price))) : null,
       from: priced.length ? formatMoney(Math.min(...priced.map((p) => Number(p.price)))) : "",
       options: items.map((p) => ({
         id: p.id,

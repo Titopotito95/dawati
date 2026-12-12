@@ -18,11 +18,12 @@ export default async function OwnerShell({ active, owner, children }) {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">
+        <Link href="/" className="brand" title="الصفحة الرئيسية">
           <span className="logo-small">🎴</span>
           <span>لوحة الإدارة</span>
-        </div>
+        </Link>
         <div className="topbar-side">
+          <Link href="/" className="btn btn-small shop-btn" title="فتح الموقع كما يراه الناس">🏠 الصفحة الرئيسية</Link>
           <span className="muted small hide-sm">{owner.email}</span>
           <form action={ownerLogout}>
             <SubmitButton className="btn btn-small btn-ghost" pendingText="…">تسجيل الخروج</SubmitButton>

@@ -1211,3 +1211,59 @@ input[type="file"] { border-radius: 14px; }
 }
 /* phones: the small extras would sit on the title */
 @media (max-width: 700px) { .camp-code, .camp-wallet, .camp-typing, .camp-sym { display: none; } }
+
+/* shopping and AI banners: three brands together */
+.camp-shein .c-elegant { box-shadow: 0 30px 70px -10px rgba(0,0,0,.85), 0 0 0 1px rgba(233,207,154,.35); }
+.camp-shein .e1 { --w: 30%; --r: -5deg; left: 22%; top: 30%; animation: cfloat 8s ease-in-out infinite; }
+.camp-shein .e2 { --w: 26%; --r: 7deg; left: 3%; top: 12%; animation: cfloat 8s ease-in-out infinite 1.3s; opacity: .95; }
+.camp-shein .e3 { --w: 26%; --r: -9deg; left: 34%; top: 6%; animation: cfloat 8s ease-in-out infinite 2.4s; opacity: .9; }
+.camp-ai .a1 { --w: 30%; --r: -4deg; left: 20%; top: 32%; }
+.camp-ai .a2 { --w: 25%; --r: 8deg; left: 3%; top: 12%; animation-delay: 1.1s; }
+.camp-ai .a3 { --w: 25%; --r: -8deg; left: 33%; top: 8%; animation-delay: 2.2s; }
+@media (max-width: 700px) {
+  .camp-shein .e1, .camp-ai .a1 { --w: 27%; left: 34%; top: 12%; }
+  .camp-shein .e2, .camp-ai .a2 { --w: 24%; left: 4%; top: 4%; }
+  .camp-shein .e3, .camp-ai .a3 { --w: 24%; left: 64%; top: 3%; }
+}
+
+/* ads like a story: bars at the top of the box, tap for the next one, hold to pause */
+.promo-story { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.story-bars { position: absolute; z-index: 4; top: 12px; inset-inline: 16px; display: flex; gap: 5px; pointer-events: none; }
+.story-bar { position: relative; flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.28); }
+.story-bar.story-done { background: rgba(255,255,255,.92); }
+.story-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; background: #fff; border-radius: 3px;
+  animation: story-fill linear forwards; box-shadow: 0 0 8px rgba(255,255,255,.6); }
+@keyframes story-fill { to { width: 100%; } }
+.promo-tab-on::after { content: ""; position: absolute; bottom: 5px; inset-inline-start: 25%; width: 50%; height: 3px; border-radius: 3px; background: var(--accent); }
+[dir="ltr"] .promo-arrow { display: inline-block; transform: scaleX(-1); }
+
+/* search suggestions under the box, narrowing with every letter */
+.search-wrap { position: relative; z-index: 6; }
+.suggest { position: absolute; top: calc(100% - .4rem); inset-inline: .6rem; margin: 0; padding: .4rem; list-style: none; border-radius: 18px;
+  background: rgba(15, 20, 42, .97); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 60px -12px rgba(0,0,0,.8);
+  backdrop-filter: blur(14px); max-height: min(60vh, 460px); overflow-y: auto; }
+.suggest-item { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .45rem .6rem; border: 0; border-radius: 12px; background: none;
+  color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.suggest-item:hover, .suggest-hi { background: rgba(255,255,255,.08); }
+.suggest-img { flex: 0 0 64px; height: 40px; border-radius: 7px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.05); }
+.suggest-img img { width: 100%; height: 100%; object-fit: cover; }
+.suggest-title { flex: 1; font-weight: 700; }
+.suggest-meta { color: var(--accent); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.suggest-none { padding: .8rem 1rem; color: var(--muted); }
+
+/* EN / ع language switch */
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); margin: 0; }
+.lang-switch button { min-width: 44px; padding: .3rem .7rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
+.lang-switch .lang-on { background: var(--accent); color: #1a1405; box-shadow: 0 2px 10px -2px var(--accent); }
+.topbar a.brand { color: inherit; text-decoration: none; }
+/* English: the pictures keep their place, so the text moves to the other side (still read left to right) */
+@media (min-width: 701px) {
+  [dir="ltr"] .promo-text { inset-inline-start: auto; left: auto; right: 2.6rem; }
+  [dir="ltr"] .promo-shade { transform: none; }
+  .camp-shein .e1, .camp-ai .a1 { --w: 27%; left: 16%; top: 34%; }
+  .camp-shein .e2, .camp-ai .a2 { --w: 22%; left: 2%; top: 10%; }
+  .camp-shein .e3, .camp-ai .a3 { --w: 22%; left: 26%; top: 6%; }
+}
+.en-only { display: none; }
+[lang="en"] .en-only { display: inline; }
+[lang="en"] .ar-only { display: none; }
