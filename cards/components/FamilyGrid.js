@@ -51,7 +51,7 @@ export default function FamilyGrid({ families, initialKey = null, labels = AR })
             </div>
             <b className="fam-title">{f.title}</b>
             <span className="fam-meta">
-              {!f.available ? labels.unavailableNow : f.from ? <>{labels.from} <bdi>{f.from}</bdi></> : null}
+              {!f.available ? labels.unavailableNow : f.from ? <>{labels.from} <bdi>{f.from}</bdi></> : "\u00a0"}
             </span>
           </button>
         ))}

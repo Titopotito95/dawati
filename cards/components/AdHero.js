@@ -93,13 +93,6 @@ export default function AdHero({ ads, children, labels = AR }) {
           {ad.tag ? <span className="promo-tag"><i />{ad.tag}</span> : null}
           {ad.title ? <h1>{ad.title}</h1> : null}
           {ad.subtitle ? <p>{ad.subtitle}</p> : null}
-          {ad.chips.length ? <div className="promo-chips">{ad.chips.map((c) => <span key={c}>{c}</span>)}</div> : null}
-          {ad.href || ad.from ? (
-            <div className="promo-buy">
-              {ad.href ? <a className="btn promo-btn" href={ad.href}>{ad.buttonText || labels.orderNow} <span className="promo-arrow">←</span></a> : null}
-              {ad.from ? <div className="promo-price"><span>{labels.priceFrom}</span><b><bdi>{ad.from}</bdi></b></div> : null}
-            </div>
-          ) : ad.buttonText ? <a className="btn promo-btn" href="#cards">{ad.buttonText} <span className="promo-arrow">←</span></a> : null}
         </div>
         {ad.kind === "video" ? (
           <button type="button" className="ad-sound" onClick={() => setMuted((m) => !m)} aria-label={muted ? labels.sound : labels.mute}>
@@ -107,15 +100,6 @@ export default function AdHero({ ads, children, labels = AR }) {
           </button>
         ) : null}
       </div>
-      {many ? (
-        <div className="promo-tabs">
-          {ads.map((a, n) => (
-            <button key={a.id} type="button" className={n === i ? "promo-tab promo-tab-on" : "promo-tab"} onClick={() => setI(n)}>
-              <span>{a.tabLabel || a.title || `إعلان ${n + 1}`}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
       {children ? <div className="promo-search">{children}</div> : null}
     </section>
   );

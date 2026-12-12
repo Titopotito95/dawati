@@ -1267,3 +1267,13 @@ input[type="file"] { border-radius: 14px; }
 .en-only { display: none; }
 [lang="en"] .en-only { display: inline; }
 [lang="en"] .ar-only { display: none; }
+
+/* every card the same: same picture size, the name on up to two lines, the price always on the bottom line */
+.fam-grid { align-items: stretch; }
+.fam { height: 100%; }
+.fam-img { flex: 0 0 auto; width: 100%; aspect-ratio: 1.6; }
+.fam-img img, .fam-img .fam-photo { width: 100%; height: 100%; object-fit: cover; }
+.fam-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; display: -webkit-box;
+  align-content: center; }
+.fam-meta { margin-top: auto; min-height: 1.4em; }
+@media (max-width: 700px) { .promo-stage { height: 390px; } .camp { inset: 0 0 34% 0; } }
