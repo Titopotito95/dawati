@@ -2,6 +2,14 @@ import { cardSvg } from "./cardArt.js";
 
 /** One picture for every card of a company (public/cards/brand-*.webp), unless the owner uploaded one. */
 export const BRAND_PICTURES = {
+  igviews: "/cards/brand-igviews.webp?v=1",
+  iglikes: "/cards/brand-iglikes.webp?v=1",
+  igfollowers: "/cards/brand-igfollowers.webp?v=1",
+  fbviews: "/cards/brand-fbviews.webp?v=1",
+  fblikes: "/cards/brand-fblikes.webp?v=1",
+  fbfollowers: "/cards/brand-fbfollowers.webp?v=1",
+  igads: "/cards/brand-igads.webp?v=1",
+  fbads: "/cards/brand-fbads.webp?v=1",
   fbverified: "/cards/brand-fbverified.webp?v=1",
   waverified: "/cards/brand-waverified.webp?v=1",
   igverified: "/cards/brand-igverified.webp?v=1",
