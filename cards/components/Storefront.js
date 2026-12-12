@@ -10,6 +10,7 @@ import MenuCloser from "./MenuCloser";
 import FamilyGrid from "./FamilyGrid";
 import AdHero from "./AdHero";
 import HeroAurora from "./HeroAurora";
+import { CAMPAIGNS } from "./Campaigns";
 import { agentLogin, agentLogout } from "@/app/agent/actions";
 import PasswordInput from "./PasswordInput";
 
@@ -57,6 +58,22 @@ export default async function Storefront({ searchParams, base = "/" }) {
     };
   });
   const openKey = typeof sp?.f === "string" ? sp.f.slice(0, 60) : null;
+  // Built-in campaigns for the store's real digital products (after the owner's own ads).
+  for (const c of CAMPAIGNS) {
+    let { family, cards, chips } = c;
+    if (c.pick) {
+      const have = c.pick.map((k) => allFams.get(k)).filter((g) => g && g.available).slice(0, 2);
+      if (!have.length) continue;
+      family = have[0].key; cards = have.map((g) => g.key); chips = have.map((g) => g.title);
+    }
+    const fam = family ? allFams.get(family) : null;
+    if (family && (!fam || !fam.available)) continue;
+    ads.push({
+      id: c.id, kind: "scene", theme: c.theme, cards, title: c.title, subtitle: c.sub, tag: c.tag, tabLabel: c.tab,
+      chips, buttonText: family ? "اطلب الآن" : "تصفح الكروت",
+      from: fam?.from || "", href: fam ? `${base}?f=${encodeURIComponent(fam.key)}#cards` : `${base}#cards`,
+    });
+  }
   const q = typeof sp?.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const words = norm(q).split(" ").filter(Boolean);
   const products = words.length

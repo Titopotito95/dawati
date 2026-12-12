@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { CampaignScene } from "./Campaigns";
 
 /**
  * The owner's ads at the top of the website, like a games store: one big picture (or video) per ad
@@ -16,7 +17,7 @@ export default function AdHero({ ads, children }) {
   const many = ads.length > 1;
   const ad = ads[i] || ads[0];
   const next = () => setI((n) => (n + 1) % ads.length);
-  const seconds = ad.kind === "video" ? dur[ad.id] || 12 : 7;
+  const seconds = ad.kind === "video" ? dur[ad.id] || 12 : ad.kind === "scene" ? 6.5 : 7;
 
   useEffect(() => {
     for (const [id, v] of Object.entries(vids.current)) {
@@ -35,8 +36,10 @@ export default function AdHero({ ads, children }) {
     <section className="promo" aria-roledescription="إعلانات">
       <div className="promo-stage">
         {ads.map((a, n) => (
-          <div key={a.id} className={`promo-slide${n === i ? " promo-on" : ""}`} aria-hidden={n !== i}>
-            {a.kind === "video" ? (
+          <div key={a.id} className={`promo-slide${n === i ? " promo-on" : ""}${a.theme ? ` promo-${a.theme}` : ""}`} aria-hidden={n !== i}>
+            {a.kind === "scene" ? (
+              <CampaignScene theme={a.theme} cards={a.cards} />
+            ) : a.kind === "video" ? (
               <video
                 ref={(el) => { vids.current[a.id] = el; }}
                 src={a.src} muted={muted || n !== i} playsInline autoPlay={n === 0} loop={!many}

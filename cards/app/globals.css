@@ -1028,3 +1028,186 @@ input[type="file"] { border-radius: 14px; }
 .aurora { min-height: 340px; }
 @media (max-width: 600px) { .aurora { min-height: 300px; } }
 .site-cards > .site-search { margin: 0 0 1.1rem; }
+
+/* =====================================================================
+   Built-in campaigns: one scene per digital product (cards, codes, coins,
+   light). Visuals sit on the left; the text sits on the right.
+   ===================================================================== */
+.camp { position: absolute; inset: 0; overflow: hidden; --m: 1; }
+.promo-slide:not(.promo-on) .camp * { animation-play-state: paused !important; }
+.camp-glow { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; filter: blur(70px); opacity: .55; mix-blend-mode: screen; }
+.camp-glow-a { left: -12%; top: -25%; animation: cglow 12s ease-in-out infinite alternate; }
+.camp-glow-b { left: 22%; bottom: -45%; animation: cglow 15s ease-in-out infinite alternate-reverse; }
+@keyframes cglow { to { transform: translate(14%, 10%) scale(1.15); } }
+.camp-card { position: absolute; width: calc(var(--w, 34%) * var(--m)); height: auto; border-radius: 6% / 9.5%;
+  box-shadow: 0 30px 60px -10px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.12); will-change: transform; }
+@keyframes cfloat { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 1.5deg)); } }
+.camp-code { position: absolute; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 800; letter-spacing: .14em; direction: ltr;
+  padding: .45rem 1rem; border-radius: 12px; color: #e0f2fe; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(8px); text-shadow: 0 0 12px currentColor; animation: ccode 2.6s ease-in-out infinite; }
+@keyframes ccode { 50% { box-shadow: 0 0 26px rgba(125,211,252,.55); } }
+.camp-trail { position: absolute; height: 2px; width: 45%; border-radius: 2px; opacity: 0; animation: ctrail 3.2s ease-in infinite; }
+@keyframes ctrail { 0% { transform: translateX(-60%); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(160%); opacity: 0; } }
+
+/* 1 · PlayStation Plus — deep blue, glowing floor, membership cards, digital code */
+.camp-psplus { background: radial-gradient(90% 80% at 25% 30%, #0d2a7a 0%, #050b26 55%, #02040f 100%); }
+.camp-psplus .camp-glow-a { background: radial-gradient(circle, #1e5bff, transparent 65%); }
+.camp-psplus .camp-glow-b { background: radial-gradient(circle, #00c3ff, transparent 65%); }
+.camp-floor { position: absolute; left: -20%; right: 30%; bottom: -10%; height: 55%; transform: perspective(500px) rotateX(70deg); transform-origin: bottom;
+  background: repeating-linear-gradient(90deg, rgba(96,165,250,.35) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(96,165,250,.35) 0 1px, transparent 1px 60px);
+  mask-image: linear-gradient(to top, #000, transparent); animation: cfloor 6s linear infinite; }
+@keyframes cfloor { to { background-position: 0 60px, 0 60px; } }
+.camp-rays { position: absolute; left: -10%; top: -30%; width: 70%; height: 130%; background: conic-gradient(from 200deg at 30% 0%, transparent 0deg, rgba(96,165,250,.18) 12deg, transparent 24deg, rgba(56,189,248,.14) 40deg, transparent 52deg);
+  animation: crays 9s ease-in-out infinite alternate; }
+@keyframes crays { to { transform: rotate(6deg); } }
+.camp-psplus .c-back { --w: 30%; --r: -14deg; left: 6%; top: 18%; opacity: .85; animation: cfloat 7s ease-in-out infinite; }
+.camp-psplus .c-front { --w: 35%; --r: -5deg; left: 19%; top: 27%; animation: cfloat 6s ease-in-out infinite .6s; }
+.camp-psplus .camp-code { left: 16%; bottom: 12%; font-size: clamp(.8rem, 1.5vw, 1.05rem); }
+.camp-sym { position: absolute; color: #7dd3fc; font-style: normal; font-weight: 900; text-shadow: 0 0 14px #38bdf8; animation: cfloat 5s ease-in-out infinite; }
+.camp-sym.s0 { left: 8%; top: 12%; font-size: 1.6rem; } .camp-sym.s1 { left: 44%; top: 14%; font-size: 1.2rem; animation-delay: 1s; }
+.camp-sym.s2 { left: 50%; top: 62%; font-size: 1.8rem; animation-delay: 2s; } .camp-sym.s3 { left: 4%; top: 64%; font-size: 1.1rem; animation-delay: .5s; }
+
+/* 2 · PUBG UC — dramatic orange, embers, gold UC coins */
+.camp-pubg { background: radial-gradient(80% 90% at 25% 40%, #4a2504 0%, #1a0d02 55%, #080401 100%); }
+.camp-pubg .camp-glow-a { background: radial-gradient(circle, #ff8a00, transparent 65%); opacity: .6; }
+.camp-pubg .camp-glow-b { background: radial-gradient(circle, #ffcc33, transparent 65%); opacity: .35; }
+.camp-pubg .c-hero { --w: 44%; --r: -8deg; left: 6%; top: 16%; animation: cfloat 6s ease-in-out infinite; box-shadow: 0 30px 70px -10px rgba(0,0,0,.8), 0 0 40px rgba(255,160,0,.35); }
+.camp-pubg .t1 { left: 0; top: 30%; background: linear-gradient(90deg, transparent, #ffcc33, transparent); }
+.camp-pubg .t2 { left: 0; top: 74%; background: linear-gradient(90deg, transparent, #ff8a00, transparent); animation-delay: 1.4s; }
+.camp-coin { position: absolute; width: clamp(34px, 4.4vw, 54px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900;
+  font-size: clamp(.7rem, 1.1vw, .95rem); color: #5a3300; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffcc33 45%, #c98a00 100%);
+  border: 2px solid #ffe28a; box-shadow: 0 0 18px rgba(255,200,0,.65), inset 0 -3px 6px rgba(120,70,0,.5); animation: ccoin 4.5s ease-in-out infinite; }
+@keyframes ccoin { 0%, 100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-18px) rotateY(180deg); } }
+.camp-coin.k0 { left: 4%; top: 10%; } .camp-coin.k1 { left: 46%; top: 12%; animation-delay: .7s; } .camp-coin.k2 { left: 50%; top: 58%; animation-delay: 1.4s; }
+.camp-coin.k3 { left: 3%; top: 70%; animation-delay: 2.1s; } .camp-coin.k4 { left: 30%; top: 4%; animation-delay: 2.8s; } .camp-coin.k5 { left: 36%; top: 80%; animation-delay: 3.4s; }
+.camp-ember { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #ffb547; box-shadow: 0 0 8px 2px #ff8a00; animation: cember 5s linear infinite; }
+@keyframes cember { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-520px) translateX(40px); opacity: 0; } }
+.camp-ember.e0 { left: 5%; } .camp-ember.e1 { left: 12%; animation-delay: .6s; } .camp-ember.e2 { left: 20%; animation-delay: 1.2s; } .camp-ember.e3 { left: 27%; animation-delay: 1.8s; }
+.camp-ember.e4 { left: 34%; animation-delay: 2.4s; } .camp-ember.e5 { left: 41%; animation-delay: 3s; } .camp-ember.e6 { left: 48%; animation-delay: 3.6s; }
+.camp-ember.e7 { left: 16%; animation-delay: 4.2s; } .camp-ember.e8 { left: 38%; animation-delay: 2.1s; } .camp-ember.e9 { left: 52%; animation-delay: .9s; }
+
+/* 3 · Netflix & Shahid — cinema: spotlights, two posters, film strip */
+.camp-cinema { background: radial-gradient(90% 90% at 25% 30%, #2a0507 0%, #0b0303 55%, #000 100%); }
+.camp-cinema .camp-glow-a { background: radial-gradient(circle, #e50914, transparent 65%); opacity: .5; }
+.camp-cinema .camp-glow-b { background: radial-gradient(circle, #10b981, transparent 65%); opacity: .35; }
+.camp-beam { position: absolute; top: -10%; width: 30%; height: 120%; background: linear-gradient(to bottom, rgba(255,240,220,.22), transparent 75%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); transform-origin: top center; animation: cbeam 7s ease-in-out infinite alternate; mix-blend-mode: screen; }
+.camp-beam.b1 { left: 2%; } .camp-beam.b2 { left: 26%; animation-delay: -3.5s; }
+@keyframes cbeam { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.camp-cinema .c-left { --w: 31%; --r: -7deg; left: 5%; top: 20%; animation: cfloat 7s ease-in-out infinite; }
+.camp-cinema .c-right { --w: 31%; --r: 6deg; left: 28%; top: 32%; animation: cfloat 7s ease-in-out infinite 1.2s; }
+.camp-film { position: absolute; left: -5%; width: 70%; bottom: 6%; height: 34px; transform: rotate(-4deg); opacity: .5;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 14px, transparent 14px 26px) top / 100% 7px no-repeat,
+              repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 14px, transparent 14px 26px) bottom / 100% 7px no-repeat, rgba(20,20,20,.85);
+  animation: cfilm 4s linear infinite; }
+@keyframes cfilm { to { background-position: 26px 0, 26px 100%, 0 0; } }
+
+/* 4 · SHEIN — black & champagne, silk light, card with reflection */
+.camp-shein { background: radial-gradient(90% 90% at 30% 40%, #2a2218 0%, #0c0b0a 55%, #050505 100%); }
+.camp-shein .camp-glow-a { background: radial-gradient(circle, #e9cf9a, transparent 65%); opacity: .35; }
+.camp-shein .camp-glow-b { background: radial-gradient(circle, #f5d0c5, transparent 65%); opacity: .2; }
+.camp-silk { position: absolute; left: -30%; top: 30%; width: 110%; height: 40%; transform: rotate(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(233,207,154,.2), rgba(255,255,255,.12), rgba(233,207,154,.18), transparent); filter: blur(8px); animation: csilk 8s ease-in-out infinite alternate; }
+@keyframes csilk { to { transform: rotate(-12deg) translateX(8%); } }
+.camp-shein .c-elegant { --w: 38%; --r: -4deg; left: 12%; top: 14%; animation: cfloat 8s ease-in-out infinite; box-shadow: 0 30px 70px -10px rgba(0,0,0,.85), 0 0 0 1px rgba(233,207,154,.4); }
+.camp-shein .c-reflect { --w: 38%; left: 12%; top: calc(14% + 2px); transform: translateY(100%) scaleY(-1) rotate(4deg); transform-origin: bottom;
+  opacity: .18; mask-image: linear-gradient(to top, #000, transparent 45%); box-shadow: none; filter: blur(1px); }
+.camp-spark { position: absolute; width: 5px; height: 5px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255,236,190,.9); opacity: 0; animation: cspark 3.4s ease-in-out infinite; }
+@keyframes cspark { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.3); } }
+.camp-spark.p0 { left: 10%; top: 12%; } .camp-spark.p1 { left: 48%; top: 20%; animation-delay: .6s; } .camp-spark.p2 { left: 44%; top: 66%; animation-delay: 1.2s; }
+.camp-spark.p3 { left: 8%; top: 56%; animation-delay: 1.8s; } .camp-spark.p4 { left: 30%; top: 8%; animation-delay: 2.4s; } .camp-spark.p5 { left: 54%; top: 44%; animation-delay: 3s; }
+
+/* 5 · Xbox Game Pass — futuristic green neon grid and speed trails */
+.camp-gamepass { background: radial-gradient(90% 90% at 25% 40%, #06401c 0%, #021a0b 55%, #010804 100%); }
+.camp-gamepass .camp-glow-a { background: radial-gradient(circle, #16a34a, transparent 65%); }
+.camp-gamepass .camp-glow-b { background: radial-gradient(circle, #84cc16, transparent 65%); opacity: .35; }
+.camp-grid { position: absolute; inset: -20% 25% -20% -20%; transform: perspective(600px) rotateY(28deg);
+  background: repeating-linear-gradient(90deg, rgba(74,222,128,.25) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, rgba(74,222,128,.25) 0 1px, transparent 1px 48px);
+  mask-image: radial-gradient(circle at 40% 50%, #000 20%, transparent 70%); animation: cgrid 5s linear infinite; }
+@keyframes cgrid { to { background-position: 48px 0, 0 48px; } }
+.camp-gamepass .g1 { top: 22%; background: linear-gradient(90deg, transparent, #4ade80, transparent); animation-duration: 2.2s; }
+.camp-gamepass .g2 { top: 56%; background: linear-gradient(90deg, transparent, #a3e635, transparent); animation-duration: 2.8s; animation-delay: .8s; }
+.camp-gamepass .g3 { top: 84%; background: linear-gradient(90deg, transparent, #22c55e, transparent); animation-duration: 2.5s; animation-delay: 1.5s; }
+.camp-gamepass .c-back { --w: 30%; --r: -12deg; left: 5%; top: 18%; opacity: .85; animation: cfloat 6.5s ease-in-out infinite; }
+.camp-gamepass .c-front { --w: 36%; --r: -3deg; left: 20%; top: 30%; animation: cfloat 5.5s ease-in-out infinite .8s; box-shadow: 0 30px 60px -10px rgba(0,0,0,.8), 0 0 40px rgba(74,222,128,.35); }
+
+/* 6 · Steam Wallet — PC blue, network dots, wallet code panel */
+.camp-steam { background: radial-gradient(90% 90% at 25% 35%, #123a63 0%, #08172b 55%, #030913 100%); }
+.camp-steam .camp-glow-a { background: radial-gradient(circle, #1e90ff, transparent 65%); opacity: .5; }
+.camp-steam .camp-glow-b { background: radial-gradient(circle, #66c0f4, transparent 65%); opacity: .3; }
+.camp-net { position: absolute; inset: 0 40% 0 0; background-image: radial-gradient(rgba(102,192,244,.5) 1.2px, transparent 1.5px); background-size: 26px 26px;
+  mask-image: radial-gradient(circle at 40% 45%, #000 15%, transparent 70%); animation: cnet 10s linear infinite; }
+@keyframes cnet { to { background-position: 26px 26px; } }
+.camp-steam .c-tilt { --w: 38%; left: 7%; top: 13%; transform: perspective(900px) rotateY(18deg) rotate(-5deg); animation: ctilt 6s ease-in-out infinite; }
+@keyframes ctilt { 50% { transform: perspective(900px) rotateY(8deg) rotate(-3deg) translateY(-10px); } }
+.camp-wallet { position: absolute; left: 24%; bottom: 10%; display: grid; gap: .2rem; padding: .7rem 1.1rem; border-radius: 14px; direction: ltr; text-align: left;
+  background: rgba(10,25,45,.75); border: 1px solid rgba(102,192,244,.45); backdrop-filter: blur(10px); box-shadow: 0 0 30px rgba(102,192,244,.25); }
+.camp-wallet b { font-size: .7rem; letter-spacing: .18em; color: #93c5fd; }
+.camp-wallet span { font-family: ui-monospace, Menlo, monospace; font-weight: 800; letter-spacing: .14em; color: #fff; font-size: clamp(.85rem, 1.5vw, 1.1rem); text-shadow: 0 0 10px #66c0f4; }
+.camp-ok { font-style: normal; font-size: .75rem; color: #86efac; direction: rtl; text-align: right; }
+
+/* 7 · ChatGPT Plus — emerald AI network, floating card, typing prompt */
+.camp-ai { background: radial-gradient(90% 90% at 25% 40%, #064e3b 0%, #022620 55%, #010d0b 100%); }
+.camp-ai .camp-glow-a { background: radial-gradient(circle, #10b981, transparent 65%); opacity: .5; }
+.camp-ai .camp-glow-b { background: radial-gradient(circle, #2dd4bf, transparent 65%); opacity: .35; }
+.camp-neural { position: absolute; left: 0; top: 0; width: 58%; height: 100%; }
+.camp-neural line { stroke: rgba(52,211,153,.35); stroke-width: 1.5; stroke-dasharray: 6 8; animation: cdash 3s linear infinite; }
+@keyframes cdash { to { stroke-dashoffset: -28; } }
+.camp-neural circle { fill: #34d399; filter: drop-shadow(0 0 8px #34d399); animation: cnode 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes cnode { 50% { transform: scale(1.5); opacity: .6; } }
+.camp-ai .c-float { --w: 36%; --r: -6deg; left: 12%; top: 20%; animation: cfloat 6s ease-in-out infinite; box-shadow: 0 30px 60px -10px rgba(0,0,0,.8), 0 0 40px rgba(16,185,129,.35); }
+.camp-typing { position: absolute; left: 10%; bottom: 10%; display: flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 999px;
+  background: rgba(2,38,32,.8); border: 1px solid rgba(52,211,153,.45); color: #a7f3d0; font-weight: 700; font-size: .9rem; backdrop-filter: blur(8px); }
+.camp-typing i { width: 2px; height: 1.1em; background: #34d399; animation: ccaret 1s steps(1) infinite; }
+@keyframes ccaret { 50% { opacity: 0; } }
+
+/* 8 · Special offers — a fan of gift cards with gold confetti */
+.camp-offers { background: radial-gradient(90% 90% at 25% 40%, #2b1450 0%, #120824 55%, #06030d 100%); }
+.camp-offers .camp-glow-a { background: radial-gradient(circle, #f5b301, transparent 65%); opacity: .4; }
+.camp-offers .camp-glow-b { background: radial-gradient(circle, #ec4899, transparent 65%); opacity: .35; }
+.camp-offers .c-fan { --w: 26%; top: 26%; transform-origin: 50% 120%; animation: cfan 6s ease-in-out infinite; }
+@keyframes cfan { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(calc(var(--r) * 1.15)) translateY(-10px); } }
+.camp-offers .f0 { left: 4%; --r: -24deg; } .camp-offers .f1 { left: 10%; --r: -14deg; animation-delay: .2s; } .camp-offers .f2 { left: 16%; --r: -5deg; animation-delay: .4s; }
+.camp-offers .f3 { left: 22%; --r: 5deg; animation-delay: .6s; } .camp-offers .f4 { left: 28%; --r: 14deg; animation-delay: .8s; } .camp-offers .f5 { left: 34%; --r: 24deg; animation-delay: 1s; }
+.camp-confetti { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; background: #f5b301; animation: cconf 5s linear infinite; }
+@keyframes cconf { from { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } to { transform: translateY(560px) rotate(540deg); opacity: 0; } }
+.camp-confetti.q0 { left: 6%; } .camp-confetti.q1 { left: 14%; background: #ec4899; animation-delay: .7s; } .camp-confetti.q2 { left: 22%; animation-delay: 1.4s; }
+.camp-confetti.q3 { left: 30%; background: #a78bfa; animation-delay: 2.1s; } .camp-confetti.q4 { left: 38%; animation-delay: 2.8s; } .camp-confetti.q5 { left: 46%; background: #22d3ee; animation-delay: 3.5s; }
+.camp-confetti.q6 { left: 18%; background: #fde68a; animation-delay: 4.2s; } .camp-confetti.q7 { left: 52%; background: #ec4899; animation-delay: 1s; }
+
+/* each campaign tints its badge and button glow */
+.promo-pubg .promo-tag, .promo-offers .promo-tag { color: #ffd23f; } .promo-pubg .promo-tag i, .promo-offers .promo-tag i { background: #ffd23f; box-shadow: 0 0 10px #ffd23f; }
+.promo-psplus .promo-tag, .promo-steam .promo-tag { color: #7dd3fc; } .promo-psplus .promo-tag i, .promo-steam .promo-tag i { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+.promo-cinema .promo-tag { color: #fca5a5; } .promo-cinema .promo-tag i { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+.promo-shein .promo-tag { color: #f3dfb5; } .promo-shein .promo-tag i { background: #e9cf9a; box-shadow: 0 0 10px #e9cf9a; }
+.promo-ai .promo-tag, .promo-gamepass .promo-tag { color: #86efac; }
+
+/* phones: the scene uses the top of the banner, bigger cards; the text sits at the bottom */
+@media (max-width: 700px) {
+  .camp { --m: 1.55; inset: 0 0 38% 0; }
+  .camp-psplus .c-front, .camp-gamepass .c-front { left: 30%; top: 22%; }
+  .camp-psplus .c-back, .camp-gamepass .c-back { left: 4%; top: 10%; }
+  .camp-pubg .c-hero { left: 10%; top: 10%; }
+  .camp-cinema .c-left { left: 2%; top: 12%; } .camp-cinema .c-right { left: 46%; top: 22%; }
+  .camp-shein .c-elegant, .camp-shein .c-reflect { left: 20%; top: 10%; }
+  .camp-steam .c-tilt { left: 18%; top: 8%; } .camp-wallet { left: auto; right: 6%; bottom: 4%; padding: .45rem .8rem; }
+  .camp-ai .c-float { left: 20%; top: 12%; } .camp-typing { left: 6%; bottom: 4%; font-size: .8rem; }
+  .camp-psplus .camp-code { left: 6%; bottom: 4%; }
+  .camp-offers .c-fan { --w: 30%; top: 18%; } .camp-offers .f0 { left: 0; } .camp-offers .f1 { left: 12%; } .camp-offers .f2 { left: 24%; }
+  .camp-offers .f3 { left: 36%; } .camp-offers .f4 { left: 48%; } .camp-offers .f5 { left: 60%; }
+  .camp-neural { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .camp * { animation: none !important; } }
+/* campaign cards keep their own size (the uploaded-ad rule makes banner pictures fill the slide) */
+.promo-slide img.camp-card { width: calc(var(--w, 34%) * var(--m, 1)); height: auto; object-fit: contain; }
+/* keep every campaign picture clear of the text on wide screens */
+@media (min-width: 701px) {
+  .camp-psplus .c-back, .camp-gamepass .c-back { --w: 28%; left: 3%; }
+  .camp-psplus .c-front, .camp-gamepass .c-front { --w: 33%; left: 14%; }
+  .camp-cinema .c-left { --w: 28%; left: 3%; } .camp-cinema .c-right { --w: 28%; left: 21%; }
+  .camp-offers .c-fan { --w: 22%; }
+  .camp-offers .f0 { left: 2%; } .camp-offers .f1 { left: 7%; } .camp-offers .f2 { left: 12%; }
+  .camp-offers .f3 { left: 17%; } .camp-offers .f4 { left: 22%; } .camp-offers .f5 { left: 27%; }
+}
+/* phones: the small extras would sit on the title */
+@media (max-width: 700px) { .camp-code, .camp-wallet, .camp-typing, .camp-sym { display: none; } }
