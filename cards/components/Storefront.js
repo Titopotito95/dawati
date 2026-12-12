@@ -47,7 +47,16 @@ function heroCards(all) {
 export default async function Storefront({ searchParams, base = "/" }) {
   const sp = await searchParams;
   const [all, agentId, adRows] = await Promise.all([listProducts(), currentAgentId(), listAds({ activeOnly: true }).catch(() => [])]);
-  const ads = adRows.map((a) => ({ id: a.id, kind: a.kind, src: a.media_key, title: a.title, subtitle: a.subtitle, buttonText: a.button_text }));
+  const allFams = new Map(families(all).map((g) => [g.key, g]));
+  const ads = adRows.map((a) => {
+    const fam = a.family_key ? allFams.get(a.family_key) : null;
+    return {
+      id: a.id, kind: a.kind, src: a.media_key, title: a.title, subtitle: a.subtitle, buttonText: a.button_text,
+      tabLabel: a.tab_label, tag: a.tag, chips: (a.chips || "").split(",").filter(Boolean),
+      from: fam?.from || "", href: fam ? `${base}?f=${encodeURIComponent(fam.key)}#cards` : "",
+    };
+  });
+  const openKey = typeof sp?.f === "string" ? sp.f.slice(0, 60) : null;
   const q = typeof sp?.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const words = norm(q).split(" ").filter(Boolean);
   const products = words.length
@@ -61,7 +70,22 @@ export default async function Storefront({ searchParams, base = "/" }) {
   return (
     <div className="site">
       <MenuCloser />
-      <header className="site-nav">
+      <header className="site-nav site-nav-3">
+        <details className="menu settings">
+          <summary aria-label="الإعدادات" className="icon-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="1.9" fill="currentColor" /><circle cx="12" cy="12" r="1.9" fill="currentColor" /><circle cx="12" cy="19" r="1.9" fill="currentColor" /></svg>
+          </summary>
+          <div className="menu-panel">
+            <div className="menu-login">
+              <b className="menu-title">⚙️ الإعدادات</b>
+              <div className="set-row"><span className="set-label">الدولة</span><span className="set-value">🇱🇾 ليبيا <i className="set-check">✓</i></span></div>
+              <div className="set-row"><span className="set-label">العملة</span><span className="set-value">دولار ($)</span></div>
+              <div className="set-row"><span className="set-label">اللغة</span><span className="set-value">العربية</span></div>
+              <a href={`${base}#cards`} className="menu-item">🎴 كل الكروت</a>
+              {agentId ? <Link href="/agent/orders" className="menu-item">👤 لوحتي</Link> : null}
+            </div>
+          </div>
+        </details>
         <Link href={base} className="site-brand">
           <span className="site-logo" aria-hidden="true">🎴</span>
           <span>{STORE_NAME}</span>
@@ -101,32 +125,15 @@ export default async function Storefront({ searchParams, base = "/" }) {
         </details>
       </header>
 
-      {q ? null : ads.length ? (
-        <AdHero ads={ads}>
+      {q ? null : ads.length ? <AdHero ads={ads} /> : <HeroAurora available={available} />}
+
+      <section id="cards" className="site-cards">
+        {/* the search sits outside the ad box, right above the cards */}
         <form className="site-search" action={`${base}#cards`} role="search">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
           <button className="btn btn-small" type="submit">بحث</button>
         </form>
-        </AdHero>
-      ) : (
-        <HeroAurora available={available}>
-          <form className="site-search" action={`${base}#cards`} role="search">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
-            <button className="btn btn-small" type="submit">بحث</button>
-          </form>
-        </HeroAurora>
-      )}
-
-      <section id="cards" className="site-cards">
-        {q ? (
-          <form className="site-search" action={`${base}#cards`} role="search">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <input name="q" type="search" defaultValue={q} placeholder="ابحث عن كرت: ليبيانا، ببجي، بلايستيشن…" aria-label="بحث" />
-          <button className="btn btn-small" type="submit">بحث</button>
-        </form>
-        ) : null}
         {q ? (
           <div className="search-head">
             <h2>نتائج البحث عن «{q}»</h2>
@@ -136,7 +143,7 @@ export default async function Storefront({ searchParams, base = "/" }) {
         {groups.length === 0 ? (
           <div className="empty">{q ? `لا يوجد كرت باسم «${q}». جرّب كلمة أخرى.` : "لا توجد كروت حالياً"}</div>
         ) : (
-          <FamilyGrid families={groups} />
+          <FamilyGrid families={groups} initialKey={openKey} />
         )}
       </section>
 

@@ -1,5 +1,6 @@
 import { requireOwner } from "@/lib/auth";
-import { listAds } from "@/lib/store";
+import { listAds, listProducts } from "@/lib/store";
+import { families } from "@/lib/families";
 import { flash } from "@/lib/format";
 import { addAd, saveAd, toggleAd, moveAdAction, removeAd } from "../actions";
 import OwnerShell from "@/components/OwnerShell";
@@ -11,10 +12,48 @@ export const metadata = { title: "الإعلانات — لوحة الإدارة
 
 const mb = (n) => `${(Number(n) / 1024 / 1024).toFixed(1)} ميغابايت`;
 
+/** The words of one ad (same boxes when adding and when editing). */
+function AdFields({ ad = {}, fams }) {
+  return (
+    <>
+      <div className="ad-grid">
+        <label>العنوان الكبير
+          <input name="title" defaultValue={ad.title} maxLength={80} placeholder="مثلاً: شدات ببجي" />
+        </label>
+        <label>اسم الزر تحت الإعلان
+          <input name="tabLabel" defaultValue={ad.tab_label} maxLength={24} placeholder="مثلاً: ببجي" />
+        </label>
+        <label>الشارة الصغيرة
+          <input name="tag" defaultValue={ad.tag ?? "متاح الآن"} maxLength={24} placeholder="مثلاً: متاح الآن / عرض خاص" />
+        </label>
+        <label>الكرت الذي يبيعه الإعلان
+          <select name="familyKey" defaultValue={ad.family_key || ""}>
+            <option value="">— بدون —</option>
+            {fams.map((f) => <option key={f.key} value={f.key}>{f.title}</option>)}
+          </select>
+        </label>
+      </div>
+      <label>الجملة تحت العنوان
+        <input name="subtitle" defaultValue={ad.subtitle} maxLength={160} placeholder="مثلاً: اشحن شداتك والكود يصلك بسرعة" />
+      </label>
+      <div className="ad-grid">
+        <label>كلمات صغيرة (افصل بينها بفاصلة)
+          <input name="chips" defaultValue={(ad.chips || "").split(",").filter(Boolean).join("، ")} maxLength={90} placeholder="مثلاً: PS5، Xbox، موبايل" />
+        </label>
+        <label>نص الزر
+          <input name="buttonText" defaultValue={ad.button_text ?? "اطلب الآن"} maxLength={30} placeholder="مثلاً: اطلب الآن" />
+        </label>
+      </div>
+    </>
+  );
+}
+
 export default async function OwnerAds({ searchParams }) {
   const owner = await requireOwner();
   const f = flash(await searchParams);
-  const ads = await listAds();
+  const [ads, products] = await Promise.all([listAds(), listProducts({ includeHidden: true })]);
+  const fams = families(products).map((g) => ({ key: g.key, title: g.title }));
+  const famTitle = Object.fromEntries(fams.map((g) => [g.key, g.title]));
   const shown = ads.filter((a) => a.active).length;
   return (
     <OwnerShell active="ads" owner={owner}>
@@ -22,24 +61,15 @@ export default async function OwnerAds({ searchParams }) {
       <section className="panel">
         <h2>📺 إعلانات أعلى الموقع</h2>
         <p className="muted">
-          الفيديوهات والصور التي تضيفها هنا تظهر في الشريط الكبير في أعلى الموقع، واحداً بعد الآخر.
-          الفيديو يعمل وحده بدون صوت، والزائر يستطيع تشغيل الصوت.
+          كل إعلان صورة كبيرة أو فيديو، وعليه العنوان والسعر وزر «اطلب». تحت الإعلانات صف أزرار بأسمائها،
+          والإعلانات تتبدل وحدها. اختر «الكرت الذي يبيعه الإعلان» فيظهر سعره، وزر «اطلب» يفتح الكرت للزبون.
         </p>
         <form action={addAd} className="form ad-form">
-          <label>الفيديو أو الصورة
+          <label>الصورة أو الفيديو
             <input name="media" type="file" required accept="video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp" />
-            <span className="muted small">فيديو MP4 أو MOV حتى 24 ميغابايت، أو صورة حتى 5 ميغابايت. الأفضل أن يكون عريضاً (أفقي).</span>
+            <span className="muted small">الأفضل صورة عريضة (أفقية) فيها شخصية أو منتج على جهة واحدة، والجهة الأخرى هادئة للكتابة. صورة حتى 5 ميغابايت، أو فيديو MP4 حتى 24 ميغابايت.</span>
           </label>
-          <label>العنوان (اختياري)
-            <input name="title" maxLength={80} placeholder="مثلاً: عروض شدات ببجي" />
-          </label>
-          <label>النص الصغير تحت العنوان (اختياري)
-            <input name="subtitle" maxLength={160} placeholder="مثلاً: الكود يصلك خلال دقائق" />
-          </label>
-          <label>نص الزر (اختياري)
-            <input name="buttonText" maxLength={30} placeholder="مثلاً: تسوق الآن" />
-            <span className="muted small">الزر ينزل بالزائر إلى الكروت. اتركه فارغاً إذا لا تريد زراً.</span>
-          </label>
+          <AdFields fams={fams} />
           <SubmitButton className="btn" pendingText="جارٍ رفع الإعلان… لا تغلق الصفحة">⬆️ إضافة الإعلان</SubmitButton>
         </form>
       </section>
@@ -47,7 +77,7 @@ export default async function OwnerAds({ searchParams }) {
       <section className="panel">
         <h2>الإعلانات ({ads.length}){ads.length ? <span className="muted small"> · الظاهر الآن: {shown}</span> : null}</h2>
         {ads.length === 0 ? (
-          <p className="empty">لا توجد إعلانات بعد. أعلى الموقع يعرض التصميم العادي حتى تضيف إعلاناً.</p>
+          <p className="empty">لا توجد إعلانات بعد. أعلى الموقع يعرض المشهد المتحرك حتى تضيف إعلاناً.</p>
         ) : (
           <div className="ad-list">
             {ads.map((a, i) => (
@@ -58,12 +88,11 @@ export default async function OwnerAds({ searchParams }) {
                     : <img src={a.media_key} alt="" />}
                   <span className="ad-badge">{a.kind === "video" ? "🎬 فيديو" : "🖼 صورة"} · {mb(a.size_bytes)}</span>
                   {!a.active ? <span className="ad-badge ad-badge-off">مخفي</span> : null}
+                  {a.family_key ? <span className="ad-badge ad-badge-fam">🎴 {famTitle[a.family_key] || a.family_key}</span> : null}
                 </div>
                 <form action={saveAd} className="form ad-edit">
                   <input type="hidden" name="id" value={a.id} />
-                  <label>العنوان<input name="title" defaultValue={a.title} maxLength={80} /></label>
-                  <label>النص الصغير<input name="subtitle" defaultValue={a.subtitle} maxLength={160} /></label>
-                  <label>نص الزر<input name="buttonText" defaultValue={a.button_text} maxLength={30} /></label>
+                  <AdFields ad={a} fams={fams} />
                   <SubmitButton className="btn btn-small" pendingText="…">💾 حفظ</SubmitButton>
                 </form>
                 <div className="ad-actions">

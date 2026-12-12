@@ -491,6 +491,13 @@ test("the owner's card order: companies in the order given, values kept in order
 test("ads: add a video and a picture, order, hide and delete; only shown ones are listed for the website", async () => {
   const vid = await store.createAd({ file: { bytes: new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]), type: "video/mp4", size: 8 }, title: "عرض ببجي", subtitle: "خصم", buttonText: "تسوق الآن" });
   const img = await store.createAd({ file: { bytes: new Uint8Array([255, 216, 255]), type: "image/jpeg", size: 3 }, title: "", subtitle: "", buttonText: "" });
+  await store.updateAdText(img, { title: "فري فاير", subtitle: "", buttonText: "اطلب", tabLabel: "فري فاير", tag: "متاح الآن", chips: "موبايل، PC, Xbox", familyKey: "freefire" });
+  const saved = (await store.listAds()).find((x) => x.id === img);
+  assert.equal(saved.chips, "موبايل,PC,Xbox");
+  assert.equal(saved.family_key, "freefire");
+  assert.equal(saved.tab_label, "فري فاير");
+  await store.updateAdText(img, { title: "x", familyKey: "bad key!" });
+  assert.equal((await store.listAds()).find((x) => x.id === img).family_key, "");
   let ads = await store.listAds();
   assert.deepEqual(ads.map((a) => a.id), [vid, img]);
   assert.match(ads[0].media_key, /^\/ads\/[0-9a-f-]{36}\.mp4$/);

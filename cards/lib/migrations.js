@@ -217,4 +217,13 @@ alter table cs_ads enable row level security;
 create table cs_ad_media (key text primary key, mime text not null, bytes bytea not null, created_at timestamptz not null default now());
 alter table cs_ad_media enable row level security;`,
   },
+  {
+    // Ads like a games store: a short name for the button under the banner, a small badge
+    // («متاح الآن»), small words (PS5 · Xbox) and the card it sells (its price shows, «اطلب» opens it).
+    id: "012_ad_details",
+    sql: `alter table cs_ads add column tab_label text not null default '';
+alter table cs_ads add column tag text not null default '';
+alter table cs_ads add column chips text not null default '';
+alter table cs_ads add column family_key text not null default '';`,
+  },
 ];

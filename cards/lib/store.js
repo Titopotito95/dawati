@@ -949,14 +949,20 @@ export const MAX_AD_IMAGE = 5 * 1024 * 1024;
 export async function listAds({ activeOnly = false } = {}) {
   const db = await getDb();
   const r = await db.query(
-    `select id, kind, media_key, mime, size_bytes, title, subtitle, button_text, active, sort, created_at
+    `select id, kind, media_key, mime, size_bytes, title, subtitle, button_text, tab_label, tag, chips, family_key, active, sort, created_at
        from cs_ads ${activeOnly ? "where active" : ""} order by sort, created_at`,
   );
   return r.rows;
 }
 
+/** The ad's extra words, cleaned: chips as «PS5، Xbox» or «PS5, Xbox» → "PS5,Xbox". */
+function adDetails({ tabLabel = "", tag = "", chips = "", familyKey = "" } = {}) {
+  const list = String(chips || "").split(/[,،]/).map((c) => clip(c, 16)).filter(Boolean).slice(0, 5);
+  return [clip(tabLabel, 24), clip(tag, 24), list.join(","), /^[a-z0-9:_-]{0,60}$/i.test(familyKey || "") ? familyKey || "" : ""];
+}
+
 /** file: { bytes: Uint8Array, type, size }. Saves the file first, then the ad. */
-export async function createAd({ file, title, subtitle, buttonText }) {
+export async function createAd({ file, title, subtitle, buttonText, ...details }) {
   if (!file || !file.size) throw new UserError("اختر فيديو أو صورة للإعلان");
   const t = AD_TYPES[file.type];
   if (!t) throw new UserError("الملف يجب أن يكون فيديو (MP4 أو MOV أو WEBM) أو صورة (JPG أو PNG أو WEBP)");
@@ -970,9 +976,9 @@ export async function createAd({ file, title, subtitle, buttonText }) {
   return db.tx(async (q) => {
     const next = (await q.query(`select coalesce(max(sort), 0) + 1 as s from cs_ads`)).rows[0].s;
     await q.query(
-      `insert into cs_ads(id, kind, media_key, mime, size_bytes, title, subtitle, button_text, sort)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [id, kind, key, file.type, file.size, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30), next],
+      `insert into cs_ads(id, kind, media_key, mime, size_bytes, title, subtitle, button_text, sort, tab_label, tag, chips, family_key)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+      [id, kind, key, file.type, file.size, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30), next, ...adDetails(details)],
     );
     await logEvent(q, { actor: "owner", kind: "card", message: kind === "video" ? "إضافة إعلان فيديو" : "إضافة إعلان صورة", detail: clip(title, 80) });
     return id;
@@ -985,10 +991,11 @@ export async function setAdActive(id, active) {
   if (!r.rows[0]) throw new UserError("الإعلان غير موجود");
 }
 
-export async function updateAdText(id, { title, subtitle, buttonText }) {
+export async function updateAdText(id, { title, subtitle, buttonText, ...details }) {
   const db = await getDb();
-  const r = await db.query(`update cs_ads set title = $2, subtitle = $3, button_text = $4 where id = $1 returning id`,
-    [id, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30)]);
+  const r = await db.query(
+    `update cs_ads set title = $2, subtitle = $3, button_text = $4, tab_label = $5, tag = $6, chips = $7, family_key = $8 where id = $1 returning id`,
+    [id, clip(title, 80), clip(subtitle, 160), clip(buttonText, 30), ...adDetails(details)]);
   if (!r.rows[0]) throw new UserError("الإعلان غير موجود");
 }
 

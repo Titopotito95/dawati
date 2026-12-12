@@ -398,13 +398,20 @@ export async function restoreCards() {
 
 /* ---------- ads (the big banner on the website) */
 
+function adFields(fd) {
+  return {
+    title: str(fd, "title"), subtitle: str(fd, "subtitle"), buttonText: str(fd, "buttonText"),
+    tabLabel: str(fd, "tabLabel"), tag: str(fd, "tag"), chips: str(fd, "chips"), familyKey: str(fd, "familyKey"),
+  };
+}
+
 export async function addAd(fd) {
   await requireOwner();
   await attempt(async () => {
     const f = fd.get("media");
     if (!f || typeof f === "string" || !f.size) throw new store.UserError("اختر فيديو أو صورة للإعلان");
     const file = { bytes: new Uint8Array(await f.arrayBuffer()), type: f.type, size: f.size };
-    return store.createAd({ file, title: str(fd, "title"), subtitle: str(fd, "subtitle"), buttonText: str(fd, "buttonText") });
+    return store.createAd({ file, ...adFields(fd) });
   }, { okPath: "/owner/ads", okMsg: "تمت إضافة الإعلان، وهو ظاهر الآن في أعلى الموقع", errPath: "/owner/ads" });
 }
 
@@ -412,7 +419,7 @@ export async function saveAd(fd) {
   await requireOwner();
   const id = str(fd, "id");
   if (!isUuid(id)) throw new Error("bad id");
-  await attempt(() => store.updateAdText(id, { title: str(fd, "title"), subtitle: str(fd, "subtitle"), buttonText: str(fd, "buttonText") }),
+  await attempt(() => store.updateAdText(id, adFields(fd)),
     { okPath: "/owner/ads", okMsg: "تم حفظ الإعلان", errPath: "/owner/ads" });
 }
 
